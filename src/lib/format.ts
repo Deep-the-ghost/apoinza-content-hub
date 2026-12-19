@@ -1,4 +1,12 @@
-import type { ContentItem, ContentStatus, NoteType } from '../types/database'
+import type {
+  ContentItem,
+  ContentStatus,
+  NoteType,
+  OutreachStatus,
+  Priority,
+  StrategyCategory,
+  StrategyStatus,
+} from '../types/database'
 
 export const STATUS_META: Record<
   ContentStatus,
@@ -238,4 +246,316 @@ export function safeExternalUrl(url: string): string {
   if (!trimmed) return ''
   if (/^https?:\/\//i.test(trimmed)) return trimmed
   return `https://${trimmed}`
+}
+
+export const OUTREACH_STATUS_ORDER: OutreachStatus[] = [
+  'not_contacted',
+  'dm_sent',
+  'email_sent',
+  'whatsapp_sent',
+  'replied',
+  'negotiating',
+  'agreed',
+  'completed',
+  'no_response',
+  'declined',
+]
+
+export const OUTREACH_STATUS_META: Record<
+  OutreachStatus,
+  { label: string; bg: string; text: string; dot: string; border: string }
+> = {
+  not_contacted: {
+    label: 'Not Contacted',
+    bg: 'bg-slate-100',
+    text: 'text-slate-700',
+    dot: 'bg-slate-400',
+    border: 'border-slate-200',
+  },
+  dm_sent: {
+    label: 'DM Sent',
+    bg: 'bg-sky-50',
+    text: 'text-sky-800',
+    dot: 'bg-sky-500',
+    border: 'border-sky-200',
+  },
+  email_sent: {
+    label: 'Email Sent',
+    bg: 'bg-indigo-50',
+    text: 'text-indigo-800',
+    dot: 'bg-indigo-500',
+    border: 'border-indigo-200',
+  },
+  whatsapp_sent: {
+    label: 'WhatsApp Sent',
+    bg: 'bg-teal-50',
+    text: 'text-teal-800',
+    dot: 'bg-teal-600',
+    border: 'border-teal-200',
+  },
+  replied: {
+    label: 'Replied',
+    bg: 'bg-cyan-50',
+    text: 'text-cyan-800',
+    dot: 'bg-cyan-600',
+    border: 'border-cyan-200',
+  },
+  negotiating: {
+    label: 'Negotiating',
+    bg: 'bg-amber-50',
+    text: 'text-amber-800',
+    dot: 'bg-amber-500',
+    border: 'border-amber-200',
+  },
+  agreed: {
+    label: 'Agreed',
+    bg: 'bg-emerald-50',
+    text: 'text-emerald-800',
+    dot: 'bg-emerald-500',
+    border: 'border-emerald-200',
+  },
+  completed: {
+    label: 'Completed',
+    bg: 'bg-teal-50',
+    text: 'text-teal-900',
+    dot: 'bg-teal-700',
+    border: 'border-teal-300',
+  },
+  no_response: {
+    label: 'No Response',
+    bg: 'bg-zinc-100',
+    text: 'text-zinc-600',
+    dot: 'bg-zinc-400',
+    border: 'border-zinc-200',
+  },
+  declined: {
+    label: 'Declined',
+    bg: 'bg-rose-50',
+    text: 'text-rose-800',
+    dot: 'bg-rose-500',
+    border: 'border-rose-200',
+  },
+}
+
+export const INFLUENCER_PLATFORMS = [
+  'Instagram',
+  'YouTube',
+  'LinkedIn',
+  'Instagram + YouTube',
+  'X / Twitter',
+  'Website / Blog',
+]
+
+export const STRATEGY_CATEGORY_ORDER: StrategyCategory[] = [
+  'organic',
+  'inorganic',
+  'grexa_analysis',
+  'low_budget',
+  'influencer',
+  'funnel_cro',
+  'retention',
+  'experiment',
+]
+
+export const STRATEGY_CATEGORY_META: Record<
+  StrategyCategory,
+  { label: string; shortLabel: string; prefix: string; bg: string; text: string; border: string; dot: string }
+> = {
+  organic: {
+    label: 'Organic',
+    shortLabel: 'Organic',
+    prefix: 'ORG',
+    bg: 'bg-teal-50',
+    text: 'text-teal-800',
+    border: 'border-teal-200',
+    dot: 'bg-teal-600',
+  },
+  inorganic: {
+    label: 'Inorganic',
+    shortLabel: 'Inorganic',
+    prefix: 'PAID',
+    bg: 'bg-amber-50',
+    text: 'text-amber-800',
+    border: 'border-amber-200',
+    dot: 'bg-amber-500',
+  },
+  grexa_analysis: {
+    label: 'Grexa AI Analysis',
+    shortLabel: 'Grexa AI',
+    prefix: 'GRX',
+    bg: 'bg-rose-50',
+    text: 'text-rose-800',
+    border: 'border-rose-200',
+    dot: 'bg-rose-500',
+  },
+  low_budget: {
+    label: 'Low-Budget Playbook',
+    shortLabel: 'Low-Budget',
+    prefix: 'LOW',
+    bg: 'bg-emerald-50',
+    text: 'text-emerald-800',
+    border: 'border-emerald-200',
+    dot: 'bg-emerald-500',
+  },
+  influencer: {
+    label: 'Influencer',
+    shortLabel: 'Influencer',
+    prefix: 'INF',
+    bg: 'bg-sky-50',
+    text: 'text-sky-800',
+    border: 'border-sky-200',
+    dot: 'bg-sky-500',
+  },
+  funnel_cro: {
+    label: 'Funnel / CRO',
+    shortLabel: 'Funnel / CRO',
+    prefix: 'CRO',
+    bg: 'bg-indigo-50',
+    text: 'text-indigo-800',
+    border: 'border-indigo-200',
+    dot: 'bg-indigo-500',
+  },
+  retention: {
+    label: 'Retention',
+    shortLabel: 'Retention',
+    prefix: 'RET',
+    bg: 'bg-cyan-50',
+    text: 'text-cyan-800',
+    border: 'border-cyan-200',
+    dot: 'bg-cyan-600',
+  },
+  experiment: {
+    label: 'Experiments',
+    shortLabel: 'Experiments',
+    prefix: 'EXP',
+    bg: 'bg-slate-100',
+    text: 'text-slate-700',
+    border: 'border-slate-300',
+    dot: 'bg-slate-500',
+  },
+}
+
+export const STRATEGY_STATUS_ORDER: StrategyStatus[] = [
+  'reference',
+  'planned',
+  'in_progress',
+  'testing',
+  'active',
+  'paused',
+  'won',
+  'dropped',
+]
+
+export const STRATEGY_STATUS_META: Record<
+  StrategyStatus,
+  { label: string; bg: string; text: string; border: string; dot: string }
+> = {
+  reference: {
+    label: 'Reference',
+    bg: 'bg-slate-100',
+    text: 'text-slate-700',
+    border: 'border-slate-200',
+    dot: 'bg-slate-400',
+  },
+  planned: {
+    label: 'Planned',
+    bg: 'bg-sky-50',
+    text: 'text-sky-800',
+    border: 'border-sky-200',
+    dot: 'bg-sky-500',
+  },
+  in_progress: {
+    label: 'In Progress',
+    bg: 'bg-indigo-50',
+    text: 'text-indigo-800',
+    border: 'border-indigo-200',
+    dot: 'bg-indigo-500',
+  },
+  testing: {
+    label: 'Testing',
+    bg: 'bg-amber-50',
+    text: 'text-amber-800',
+    border: 'border-amber-200',
+    dot: 'bg-amber-500',
+  },
+  active: {
+    label: 'Active',
+    bg: 'bg-teal-50',
+    text: 'text-teal-800',
+    border: 'border-teal-200',
+    dot: 'bg-teal-600',
+  },
+  paused: {
+    label: 'Paused',
+    bg: 'bg-zinc-100',
+    text: 'text-zinc-600',
+    dot: 'bg-zinc-400',
+    border: 'border-zinc-200',
+  },
+  won: {
+    label: 'Won',
+    bg: 'bg-emerald-50',
+    text: 'text-emerald-800',
+    border: 'border-emerald-200',
+    dot: 'bg-emerald-500',
+  },
+  dropped: {
+    label: 'Dropped',
+    bg: 'bg-rose-50',
+    text: 'text-rose-800',
+    border: 'border-rose-200',
+    dot: 'bg-rose-500',
+  },
+}
+
+export const PRIORITY_META: Record<
+  Priority,
+  { label: string; bg: string; text: string; border: string; dot: string; rank: number }
+> = {
+  high: {
+    label: 'High',
+    bg: 'bg-rose-50',
+    text: 'text-rose-800',
+    border: 'border-rose-200',
+    dot: 'bg-rose-500',
+    rank: 0,
+  },
+  medium: {
+    label: 'Medium',
+    bg: 'bg-amber-50',
+    text: 'text-amber-800',
+    border: 'border-amber-200',
+    dot: 'bg-amber-500',
+    rank: 1,
+  },
+  low: {
+    label: 'Low',
+    bg: 'bg-slate-100',
+    text: 'text-slate-600',
+    border: 'border-slate-200',
+    dot: 'bg-slate-400',
+    rank: 2,
+  },
+}
+
+export function formatShortDate(iso: string | null | undefined): string {
+  if (!iso) return '—'
+  const d = new Date(iso.length === 10 ? `${iso}T00:00:00` : iso)
+  if (Number.isNaN(d.getTime())) return '—'
+  return new Intl.DateTimeFormat('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
+  }).format(d)
+}
+
+export function isPastDate(iso: string | null | undefined): boolean {
+  if (!iso) return false
+  const target = new Date(`${iso}T23:59:59`)
+  if (Number.isNaN(target.getTime())) return false
+  return target.getTime() < Date.now()
+}
+
+export function sanitizeTelHref(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, '')}`
 }

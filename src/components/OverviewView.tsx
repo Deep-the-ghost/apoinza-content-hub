@@ -10,6 +10,7 @@ import {
 } from 'recharts'
 import {
   ArrowUpRight,
+  Compass,
   Eye,
   Film,
   Lightbulb,
@@ -18,11 +19,14 @@ import {
   Plus,
   Target,
   TrendingUp,
+  Users,
 } from 'lucide-react'
 import type {
   ActivityLog,
   ContentItem,
   ContentStream,
+  GrowthStrategy,
+  Influencer,
   NorthStarSettings,
   Profile,
   QuickIdea,
@@ -41,6 +45,8 @@ export function OverviewView({
   series,
   items,
   ideas,
+  influencers,
+  strategies,
   activity,
   profiles,
   northStar,
@@ -53,6 +59,8 @@ export function OverviewView({
   series: Series[]
   items: ContentItem[]
   ideas: QuickIdea[]
+  influencers: Influencer[]
+  strategies: GrowthStrategy[]
   activity: ActivityLog[]
   profiles: Profile[]
   northStar: NorthStarSettings
@@ -199,6 +207,56 @@ export function OverviewView({
             <span>{northStar.target_clinics - northStar.current_clinics} clinics to go</span>
           </div>
         </div>
+      </div>
+
+      {/* Quick Growth & Outreach Strip */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => onNavigate('strategy')}
+          className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 py-4 text-left transition-colors hover:border-teal-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/30"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+              <Compass className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-slate-500">Growth Strategy</p>
+              <p className="text-sm font-bold text-slate-900 tabular-nums">
+                {strategies.length} {strategies.length === 1 ? 'playbook card' : 'playbook cards'}
+              </p>
+              <p className="text-[11px] text-slate-500 tabular-nums">
+                {strategies.filter((s) => ['active', 'in_progress', 'testing'].includes(s.status)).length}{' '}
+                active or testing
+              </p>
+            </div>
+          </div>
+          <ArrowUpRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('influencers')}
+          className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 py-4 text-left transition-colors hover:border-teal-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/30"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+              <Users className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-slate-500">Influencers</p>
+              <p className="text-sm font-bold text-slate-900 tabular-nums">
+                {influencers.length} {influencers.length === 1 ? 'creator' : 'creators'} tracked
+              </p>
+              <p className="text-[11px] text-slate-500 tabular-nums">
+                {influencers.filter((i) => i.contacted).length} contacted •{' '}
+                {influencers.filter((i) => i.outreach_status === 'agreed' || i.outreach_status === 'completed').length}{' '}
+                agreed
+              </p>
+            </div>
+          </div>
+          <ArrowUpRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
+        </button>
       </div>
 
       {items.length === 0 ? (

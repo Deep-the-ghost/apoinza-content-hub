@@ -167,3 +167,86 @@ export interface NorthStarSettings {
   monthly_video_target: number
   stage: string
 }
+
+export type OutreachStatus =
+  | 'not_contacted'
+  | 'dm_sent'
+  | 'email_sent'
+  | 'whatsapp_sent'
+  | 'replied'
+  | 'negotiating'
+  | 'agreed'
+  | 'declined'
+  | 'no_response'
+  | 'completed'
+
+export interface Influencer {
+  id: string
+  name: string
+  clinic_name: string
+  specialty: string
+  city: string
+  platform: string
+  handle: string
+  social_url: string
+  secondary_url: string
+  followers: string
+  followers_count: number
+  phone_number: string
+  email_address: string
+  contact_source: string
+  contacted: boolean
+  outreach_status: OutreachStatus
+  last_contacted_at: string | null
+  next_followup_date: string | null
+  outcome: string
+  fit_notes: string
+  estimated_fee_inr: number | null
+  priority: Priority
+  created_by: string | null
+  updated_by: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type StrategyCategory =
+  | 'organic'
+  | 'inorganic'
+  | 'grexa_analysis'
+  | 'low_budget'
+  | 'influencer'
+  | 'funnel_cro'
+  | 'retention'
+  | 'experiment'
+
+export type StrategyStatus =
+  | 'reference'
+  | 'planned'
+  | 'in_progress'
+  | 'testing'
+  | 'active'
+  | 'paused'
+  | 'won'
+  | 'dropped'
+
+export interface GrowthStrategy {
+  id: string
+  code: string
+  category: StrategyCategory
+  title: string
+  summary: string
+  details: string
+  channel: string
+  budget_tier: string
+  expected_impact: string
+  kpi_target: string
+  status: StrategyStatus
+  priority: Priority
+  sort_order: number
+  source_url: string
+  owner_id: string | null
+  created_by: string | null
+  updated_by: string | null
+  created_at: string
+  updated_at: string
+}

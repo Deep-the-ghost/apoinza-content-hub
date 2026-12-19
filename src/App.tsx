@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import {
   BarChart3,
+  Compass,
   Film,
   History,
   LayoutDashboard,
@@ -11,6 +12,7 @@ import {
   Menu,
   Plus,
   RefreshCw,
+  Users,
   X,
 } from 'lucide-react'
 import { supabase } from './lib/supabase'
@@ -18,6 +20,8 @@ import type {
   ActivityLog,
   ContentItem,
   ContentStream,
+  GrowthStrategy,
+  Influencer,
   NorthStarSettings,
   Profile,
   QuickIdea,
@@ -30,6 +34,8 @@ import { Avatar } from './components/Badge'
 import { OverviewView } from './components/OverviewView'
 import { LibraryView } from './components/LibraryView'
 import { IdeaInboxView } from './components/IdeaInboxView'
+import { GrowthStrategyView } from './components/GrowthStrategyView'
+import { InfluencersView } from './components/InfluencersView'
 import { AnalyticsView } from './components/AnalyticsView'
 import { ActivityView } from './components/ActivityView'
 import { ScriptEditorModal } from './components/ScriptEditorModal'
@@ -39,7 +45,15 @@ import {
   QuickIdeaModal,
 } from './components/CreateModals'
 
-type NavTab = 'overview' | 'organic' | 'inorganic' | 'ideas' | 'analytics' | 'activity'
+type NavTab =
+  | 'overview'
+  | 'organic'
+  | 'inorganic'
+  | 'ideas'
+  | 'strategy'
+  | 'influencers'
+  | 'analytics'
+  | 'activity'
 
 const DEFAULT_NORTH_STAR: NorthStarSettings = {
   current_clinics: 12,
@@ -61,6 +75,8 @@ export function App() {
   const [series, setSeries] = useState<Series[]>([])
   const [items, setItems] = useState<ContentItem[]>([])
   const [ideas, setIdeas] = useState<QuickIdea[]>([])
+  const [influencers, setInfluencers] = useState<Influencer[]>([])
+  const [strategies, setStrategies] = useState<GrowthStrategy[]>([])
   const [activity, setActivity] = useState<ActivityLog[]>([])
   const [noteCounts, setNoteCounts] = useState<Record<string, number>>({})
   const [northStar, setNorthStar] = useState<NorthStarSettings>(DEFAULT_NORTH_STAR)
@@ -70,6 +86,8 @@ export function App() {
   const [newSeriesStream, setNewSeriesStream] = useState<ContentStream | null>(null)
   const [newContentSeries, setNewContentSeries] = useState<Series | null>(null)
   const [quickIdeaOpen, setQuickIdeaOpen] = useState(false)
+  const [createInfluencerOpen, setCreateInfluencerOpen] = useState(false)
+  const [createStrategyOpen, setCreateStrategyOpen] = useState(false)
 
   const showToast = useCallback((msg: string) => {
     setToast(msg)
@@ -93,7 +111,7 @@ export function App() {
     if (!session) return
     setLoading(true)
     try {
-      const [pRes, sRes, iRes, qRes, aRes, nRes, stRes] = await Promise.all([
+      const [pRes, sRes, iRes, qRes, aRes, nRes, stRes, infRes, gsRes] = await Promise.all([
         supabase.from('profiles').select('*').order('created_at', { ascending: true }),
         supabase.from('series').select('*').order('seq_number', { ascending: true }),
         supabase.from('content_items').select('*').order('code', { ascending: true }),
@@ -105,6 +123,12 @@ export function App() {
           .limit(120),
         supabase.from('content_notes').select('content_id'),
         supabase.from('app_settings').select('*').eq('key', 'north_star').maybeSingle(),
+        supabase.from('influencers').select('*').order('created_at', { ascending: false }),
+        supabase
+          .from('growth_strategies')
+          .select('*')
+          .order('sort_order', { ascending: true })
+          .order('code', { ascending: true }),
       ])
 
       if (pRes.data) setProfiles(pRes.data as Profile[])
@@ -126,6 +150,8 @@ export function App() {
       if (stRes.data?.value) {
         setNorthStar({ ...DEFAULT_NORTH_STAR, ...(stRes.data.value as Partial<NorthStarSettings>) })
       }
+      if (infRes.data) setInfluencers(infRes.data as Influencer[])
+      if (gsRes.data) setStrategies(gsRes.data as GrowthStrategy[])
     } finally {
       setLoading(false)
     }
@@ -370,6 +396,127 @@ export function App() {
     await loadWorkspace()
   }
 
+  async function refreshActivity() {
+    const { data } = await supabase
+      .from('activity_logs')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(120)
+    if (data) setActivity(data as ActivityLog[])
+  }
+
+  async function handleCreateInfluencer(
+    payload: Omit<Influencer, 'id' | 'created_at' | 'updated_at' | 'created_by' | 'updated_by'>,
+  ) {
+    const { data, error } = await supabase
+      .from('influencers')
+      .insert({
+        ...payload,
+        created_by: session?.user.id || null,
+        updated_by: session?.user.id || null,
+      })
+      .select('*')
+      .single()
+    if (error) throw error
+    if (data) {
+      setInfluencers((prev) => [data as Influencer, ...prev])
+    }
+    showToast(`Added ${payload.name}`)
+    void refreshActivity()
+  }
+
+  async function handleUpdateInfluencer(
+    id: string,
+    patch: Partial<Influencer>,
+    toastMsg?: string,
+  ) {
+    const { data, error } = await supabase
+      .from('influencers')
+      .update({
+        ...patch,
+        updated_by: session?.user.id || null,
+      })
+      .eq('id', id)
+      .select('*')
+      .single()
+    if (error) {
+      showToast(error.message)
+      throw error
+    }
+    if (data) {
+      setInfluencers((prev) => prev.map((row) => (row.id === id ? (data as Influencer) : row)))
+    }
+    if (toastMsg) showToast(toastMsg)
+    void refreshActivity()
+  }
+
+  async function handleDeleteInfluencer(target: Influencer) {
+    const { error } = await supabase.from('influencers').delete().eq('id', target.id)
+    if (error) {
+      showToast(error.message)
+      throw error
+    }
+    setInfluencers((prev) => prev.filter((row) => row.id !== target.id))
+    showToast(`Removed ${target.name}`)
+    void refreshActivity()
+  }
+
+  async function handleCreateStrategy(
+    payload: Omit<GrowthStrategy, 'id' | 'created_at' | 'updated_at' | 'created_by' | 'updated_by'>,
+  ) {
+    const { data, error } = await supabase
+      .from('growth_strategies')
+      .insert({
+        ...payload,
+        created_by: session?.user.id || null,
+        updated_by: session?.user.id || null,
+      })
+      .select('*')
+      .single()
+    if (error) throw error
+    if (data) {
+      setStrategies((prev) => [...prev, data as GrowthStrategy])
+    }
+    showToast(`Added ${payload.code}`)
+    void refreshActivity()
+  }
+
+  async function handleUpdateStrategy(
+    id: string,
+    patch: Partial<GrowthStrategy>,
+    toastMsg?: string,
+  ) {
+    const { data, error } = await supabase
+      .from('growth_strategies')
+      .update({
+        ...patch,
+        updated_by: session?.user.id || null,
+      })
+      .eq('id', id)
+      .select('*')
+      .single()
+    if (error) {
+      showToast(error.message)
+      throw error
+    }
+    if (data) {
+      setStrategies((prev) => prev.map((row) => (row.id === id ? (data as GrowthStrategy) : row)))
+    }
+    if (toastMsg) showToast(toastMsg)
+    void refreshActivity()
+  }
+
+  async function handleDeleteStrategy(target: GrowthStrategy) {
+    const { error } = await supabase.from('growth_strategies').delete().eq('id', target.id)
+    if (error) {
+      showToast(error.message)
+      throw error
+    }
+    setStrategies((prev) => prev.filter((row) => row.id !== target.id))
+    showToast(`Deleted ${target.code}`)
+    void refreshActivity()
+  }
+
   async function handleSaveNorthStar(next: NorthStarSettings) {
     setNorthStar(next)
     await supabase.from('app_settings').upsert({
@@ -405,6 +552,8 @@ export function App() {
     { id: 'organic', label: 'Organic Series', icon: Film },
     { id: 'inorganic', label: 'Paid Ads & Specials', icon: Megaphone },
     { id: 'ideas', label: 'Idea Inbox', icon: Lightbulb, badge: inboxCount },
+    { id: 'strategy', label: 'Growth Strategy', icon: Compass },
+    { id: 'influencers', label: 'Influencers', icon: Users },
     { id: 'analytics', label: 'Analytics', icon: BarChart3 },
     { id: 'activity', label: 'Audit Log', icon: History },
   ]
@@ -567,6 +716,8 @@ export function App() {
             <button
               onClick={() => {
                 if (tab === 'ideas') setQuickIdeaOpen(true)
+                else if (tab === 'influencers') setCreateInfluencerOpen(true)
+                else if (tab === 'strategy') setCreateStrategyOpen(true)
                 else setNewSeriesStream(tab === 'inorganic' ? 'inorganic' : 'organic')
               }}
               className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-800"
@@ -581,9 +732,15 @@ export function App() {
                   ? 'New Ad Campaign'
                   : tab === 'ideas'
                     ? 'Quick Idea'
-                    : 'New Series'}
+                    : tab === 'influencers'
+                      ? 'Add Influencer'
+                      : tab === 'strategy'
+                        ? 'Add Strategy'
+                        : 'New Series'}
               </span>
-              <span className="sm:hidden">{tab === 'ideas' ? 'Idea' : 'New'}</span>
+              <span className="sm:hidden">
+                {tab === 'ideas' ? 'Idea' : tab === 'influencers' || tab === 'strategy' ? 'Add' : 'New'}
+              </span>
             </button>
           </div>
         </header>
@@ -594,6 +751,8 @@ export function App() {
               series={series}
               items={items}
               ideas={ideas}
+              influencers={influencers}
+              strategies={strategies}
               activity={activity}
               profiles={profiles}
               northStar={northStar}
@@ -645,6 +804,31 @@ export function App() {
             />
           )}
 
+          {tab === 'strategy' && (
+            <GrowthStrategyView
+              strategies={strategies}
+              northStar={northStar}
+              createOpen={createStrategyOpen}
+              onOpenCreate={() => setCreateStrategyOpen(true)}
+              onCloseCreate={() => setCreateStrategyOpen(false)}
+              onCreate={handleCreateStrategy}
+              onUpdate={handleUpdateStrategy}
+              onDelete={handleDeleteStrategy}
+            />
+          )}
+
+          {tab === 'influencers' && (
+            <InfluencersView
+              influencers={influencers}
+              createOpen={createInfluencerOpen}
+              onOpenCreate={() => setCreateInfluencerOpen(true)}
+              onCloseCreate={() => setCreateInfluencerOpen(false)}
+              onCreate={handleCreateInfluencer}
+              onUpdate={handleUpdateInfluencer}
+              onDelete={handleDeleteInfluencer}
+            />
+          )}
+
           {tab === 'analytics' && (
             <AnalyticsView items={items} onOpenItem={(item) => setActiveItem(item)} />
           )}
@@ -655,7 +839,11 @@ export function App() {
 
       {/* Toast */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-[60] rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-[60] rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg"
+        >
           {toast}
         </div>
       )}
