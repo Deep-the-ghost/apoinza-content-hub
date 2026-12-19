@@ -1,4 +1,4 @@
-import type { ContentItem, ContentStatus, NoteType, UserRole } from '../types/database'
+import type { ContentItem, ContentStatus, NoteType } from '../types/database'
 
 export const STATUS_META: Record<
   ContentStatus,
@@ -109,12 +109,19 @@ export const NOTE_TYPE_META: Record<
   },
 }
 
-export const ROLE_LABELS: Record<UserRole, string> = {
+export const ROLE_LABELS: Record<string, string> = {
   founder: 'Founder',
+  'co-founder': 'Co-Founder',
   admin: 'Admin',
   intern: 'Intern',
   editor: 'Editor',
   team: 'Team',
+}
+
+export function formatRole(role: string | null | undefined): string {
+  const cleaned = (role || '').trim()
+  if (!cleaned) return 'Team'
+  return ROLE_LABELS[cleaned.toLowerCase()] || cleaned
 }
 
 export const PLATFORMS = [

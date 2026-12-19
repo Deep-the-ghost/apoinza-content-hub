@@ -1,4 +1,4 @@
-export type UserRole = 'founder' | 'admin' | 'intern' | 'editor' | 'team'
+export type UserRole = string
 export type ContentStream = 'organic' | 'inorganic'
 export type SeriesKind = 'series' | 'ad_campaign' | 'special_ad'
 export type SeriesStatus = 'active' | 'planned' | 'paused' | 'completed' | 'archived'

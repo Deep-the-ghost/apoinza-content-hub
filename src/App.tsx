@@ -24,7 +24,7 @@ import type {
   Series,
   SeriesKind,
 } from './types/database'
-import { ROLE_LABELS, padSeq } from './lib/format'
+import { formatRole, padSeq } from './lib/format'
 import { AuthView } from './components/AuthView'
 import { Avatar } from './components/Badge'
 import { OverviewView } from './components/OverviewView'
@@ -457,7 +457,7 @@ export function App() {
                 {currentUser?.full_name || session.user.email?.split('@')[0]}
               </p>
               <p className="truncate text-[10px] text-slate-500">
-                {currentUser ? ROLE_LABELS[currentUser.role] : 'Team'}
+                {formatRole(currentUser?.role)}
               </p>
             </div>
             <button

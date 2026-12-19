@@ -1,14 +1,13 @@
 import { type FormEvent, useState } from 'react'
 import { ArrowRight, CheckCircle2, Film, History, Lock, ShieldCheck } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import type { UserRole } from '../types/database'
 
 export function AuthView() {
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
-  const [role, setRole] = useState<UserRole>('intern')
+  const [role, setRole] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -36,7 +35,7 @@ export function AuthView() {
           options: {
             data: {
               full_name: fullName.trim(),
-              role,
+              role: role.trim(),
             },
           },
         })
@@ -203,16 +202,13 @@ export function AuthView() {
                     <label className="mb-1.5 block text-xs font-medium text-slate-700">
                       Role
                     </label>
-                    <select
+                    <input
+                      type="text"
                       value={role}
-                      onChange={(e) => setRole(e.target.value as UserRole)}
-                      className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
-                    >
-                      <option value="founder">Founder</option>
-                      <option value="intern">Intern</option>
-                      <option value="editor">Editor</option>
-                      <option value="team">Team</option>
-                    </select>
+                      onChange={(e) => setRole(e.target.value)}
+                      placeholder="e.g. Co-Founder"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                    />
                   </div>
                 </div>
               )}
