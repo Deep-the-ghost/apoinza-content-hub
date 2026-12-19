@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { ArrowRight, Lightbulb, Plus, Trash2 } from 'lucide-react'
 import type { Profile, QuickIdea, Series } from '../types/database'
 import { formatRelativeTime } from '../lib/format'
-import { Avatar } from './Badge'
 
 export function IdeaInboxView({
   ideas,
@@ -27,135 +26,143 @@ export function IdeaInboxView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-sm leading-relaxed text-stone-500">
-            Capture rough reel or ad thoughts in seconds. Promote them into a series when ready to
-            script.
-          </p>
+      {/* Simple 1-line Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-baseline gap-3">
+          <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[#0F172A]">
+            Idea Inbox
+          </h2>
+          <span className="text-[13.5px] text-slate-500 tabular-nums">
+            {inbox.length} waiting
+          </span>
         </div>
+
         <button
+          type="button"
           onClick={onOpenQuickIdea}
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-teal-800"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-teal-800"
         >
-          <Plus className="h-4 w-4" />
-          Capture Idea
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+          New Idea
         </button>
       </div>
 
-      <div className="space-y-4">
-        {inbox.map((idea) => {
-          const author = profiles.find((p) => p.id === idea.created_by)
-          const compatibleSeries = series.filter((s) => s.stream === idea.stream)
-          const fallbackSeries = compatibleSeries[0] || series[0]
-          const chosenId = targetSeriesByIdea[idea.id] || fallbackSeries?.id || ''
-          const chosenSeries = series.find((s) => s.id === chosenId)
+      {/* Minimalist Quick-Capture Cards */}
+      {inbox.length > 0 ? (
+        <div className="space-y-3.5">
+          {inbox.map((idea) => {
+            const author = profiles.find((p) => p.id === idea.created_by)
+            const compatibleSeries = series.filter((s) => s.stream === idea.stream)
+            const fallbackSeries = compatibleSeries[0] || series[0]
+            const chosenId = targetSeriesByIdea[idea.id] || fallbackSeries?.id || ''
+            const chosenSeries = series.find((s) => s.id === chosenId)
 
-          return (
-            <div key={idea.id} className="surface-card p-6">
-              <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                <div className="min-w-0 flex-1 space-y-2.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${
-                        idea.stream === 'organic'
-                          ? 'border-teal-200/70 bg-teal-50/80 text-teal-800'
-                          : 'border-amber-200/70 bg-amber-50/80 text-amber-800'
-                      }`}
-                    >
-                      {idea.stream === 'organic' ? 'Organic' : 'Paid Ad'}
-                    </span>
-                    <span className="text-xs text-stone-400">
-                      {idea.pillar} · {idea.target_specialty}
-                    </span>
+            return (
+              <div key={idea.id} className="surface-card p-6">
+                <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex items-center gap-2 text-[12px] text-slate-500">
+                      <span className="font-medium text-slate-700">
+                        {idea.stream === 'organic' ? 'Organic' : 'Paid Ad'}
+                      </span>
+                      {idea.pillar && (
+                        <>
+                          <span className="text-slate-300">·</span>
+                          <span>{idea.pillar}</span>
+                        </>
+                      )}
+                      <span className="text-slate-300">·</span>
+                      <span>
+                        {author?.full_name || 'Team'}, {formatRelativeTime(idea.created_at)}
+                      </span>
+                    </div>
+
+                    <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-[#0F172A]">
+                      {idea.title}
+                    </h3>
+
+                    {idea.thought && (
+                      <p className="max-w-2xl text-[13.5px] leading-relaxed text-slate-600">
+                        {idea.thought}
+                      </p>
+                    )}
                   </div>
 
-                  <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-stone-900">
-                    {idea.title}
-                  </h3>
-                  {idea.thought && (
-                    <p className="prose-brief">{idea.thought}</p>
-                  )}
-
-                  <div className="flex items-center gap-2 pt-1 text-xs text-stone-400">
-                    <Avatar profile={author} size="xs" />
-                    <span>
-                      {author?.full_name || 'Team'} · {formatRelativeTime(idea.created_at)}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
-                  {series.length > 0 ? (
-                    <>
-                      <select
-                        value={chosenId}
-                        aria-label="Target series"
-                        onChange={(e) =>
-                          setTargetSeriesByIdea((prev) => ({
-                            ...prev,
-                            [idea.id]: e.target.value,
-                          }))
-                        }
-                        className="rounded-xl border border-stone-200 bg-white px-3 py-2 text-[13px] text-stone-700 outline-none focus:border-teal-600"
-                      >
-                        {series.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.code} · {s.title}
-                          </option>
-                        ))}
-                      </select>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    {series.length > 0 ? (
+                      <>
+                        <select
+                          value={chosenId}
+                          aria-label="Target series"
+                          onChange={(e) =>
+                            setTargetSeriesByIdea((prev) => ({
+                              ...prev,
+                              [idea.id]: e.target.value,
+                            }))
+                          }
+                          className="rounded-xl border border-slate-200 bg-[#F7F6F3] px-3 py-2 text-[13px] text-slate-700 outline-none focus:border-teal-600 focus:bg-white"
+                        >
+                          {series.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.code} · {s.title}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => chosenSeries && onPromoteIdea(idea, chosenSeries)}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-slate-800"
+                        >
+                          Turn into Script
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </>
+                    ) : (
                       <button
-                        onClick={() => chosenSeries && onPromoteIdea(idea, chosenSeries)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-3.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-stone-800"
+                        type="button"
+                        onClick={onNewSeries}
+                        className="rounded-xl bg-[#0F172A] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-slate-800"
                       >
-                        Promote
-                        <ArrowRight className="h-3.5 w-3.5" />
+                        Create a series first
                       </button>
-                    </>
-                  ) : (
+                    )}
+
                     <button
-                      onClick={onNewSeries}
-                      className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-xs font-medium text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900"
+                      type="button"
+                      onClick={() => onDeleteIdea(idea.id)}
+                      className="rounded-xl p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                      title="Delete idea"
+                      aria-label="Delete idea"
                     >
-                      Create a series first
+                      <Trash2 className="h-4 w-4" />
                     </button>
-                  )}
-                  <button
-                    onClick={() => onDeleteIdea(idea.id)}
-                    className="rounded-xl p-2 text-stone-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
-                    title="Delete idea"
-                    aria-label="Delete idea"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          )
-        })}
-
-        {inbox.length === 0 && (
-          <div className="surface-card px-6 py-14 text-center">
-            <Lightbulb className="mx-auto h-7 w-7 text-stone-300" />
-            <p className="mt-3 text-base font-semibold text-stone-900">Idea inbox is clear</p>
-            <p className="mx-auto mt-1 max-w-md text-sm text-stone-500">
-              Capture your next reel or ad concept before it slips away.
-            </p>
-          </div>
-        )}
-      </div>
-
-      {promoted.length > 0 && (
-        <div className="surface-card bg-stone-50/70 p-6">
-          <p className="text-xs font-semibold text-stone-600">
-            Recently promoted ({promoted.length})
+            )
+          })}
+        </div>
+      ) : (
+        <div className="surface-card px-6 py-16 text-center">
+          <Lightbulb className="mx-auto h-7 w-7 text-slate-300" aria-hidden="true" />
+          <p className="mt-3 text-[15px] font-semibold text-[#0F172A]">Inbox is clear</p>
+          <p className="mx-auto mt-1 max-w-sm text-[13.5px] text-slate-500">
+            Drop a quick reel or ad idea here and turn it into a script later.
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
+        </div>
+      )}
+
+      {/* Quiet Promoted History */}
+      {promoted.length > 0 && (
+        <div className="pt-2">
+          <p className="mb-2.5 text-[11px] font-semibold tracking-[0.06em] text-slate-400 uppercase">
+            Moved to scripts ({promoted.length})
+          </p>
+          <div className="flex flex-wrap gap-2">
             {promoted.slice(0, 8).map((p) => (
               <span
                 key={p.id}
-                className="rounded-lg border border-stone-200/80 bg-white px-3 py-1.5 text-[13px] text-stone-600"
+                className="rounded-lg bg-white/80 px-3 py-1.5 text-[12.5px] text-slate-500 ring-1 ring-slate-900/[0.06]"
               >
                 {p.title}
               </span>

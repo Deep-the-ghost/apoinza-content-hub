@@ -2,12 +2,8 @@ import { useMemo, useState } from 'react'
 import {
   ChevronDown,
   ChevronRight,
-  Layers,
-  MessageSquare,
   Plus,
   Search,
-  Sparkles,
-  Target,
   Trash2,
 } from 'lucide-react'
 import type {
@@ -24,7 +20,6 @@ export function LibraryView({
   stream,
   series,
   items,
-  noteCounts,
   onOpenItem,
   onNewSeries,
   onNewContent,
@@ -52,7 +47,7 @@ export function LibraryView({
   const [statusFilter, setStatusFilter] = useState<'all' | ContentStatus>('all')
   const [query, setQuery] = useState('')
 
-  const itemLabel = stream === 'organic' ? 'Episode' : 'Ad Variant'
+  const itemNoun = stream === 'organic' ? 'script' : 'ad'
 
   const filteredBySeries = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -78,101 +73,56 @@ export function LibraryView({
   }, [streamSeries, items, statusFilter, query])
 
   const totalMatching = Object.values(filteredBySeries).reduce((sum, arr) => sum + arr.length, 0)
-  const streamItemCount = items.filter((i) => i.stream === stream).length
-  const reviewCount = items.filter((i) => i.stream === stream && i.status === 'review').length
-  const readyCount = items.filter(
-    (i) =>
-      i.stream === stream &&
-      ['approved', 'production', 'published', 'analyzing'].includes(i.status),
-  ).length
   const isFiltering = Boolean(query.trim()) || statusFilter !== 'all'
 
   return (
     <div className="space-y-6">
-      {/* Header & Controls */}
-      <div className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_-12px_rgba(15,23,42,0.06)] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 text-[14px] font-semibold text-[#0F172A]">
-            <Layers className="h-4 w-4 text-[#0F766E]" />
-            <span className="tabular-nums">
-              {streamSeries.length} {stream === 'organic' ? 'series' : streamSeries.length === 1 ? 'campaign' : 'campaigns'}
-            </span>
-          </div>
-          <span className="h-4 w-px bg-slate-200" aria-hidden="true" />
-          <span className="text-[13.5px] text-slate-600 tabular-nums">
-            {streamItemCount} {stream === 'organic' ? 'scripts' : 'ad variants'}
-          </span>
-          {readyCount > 0 && (
-            <>
-              <span className="h-4 w-px bg-slate-200" aria-hidden="true" />
-              <span className="text-[13px] font-medium text-[#0F766E] tabular-nums">
-                {readyCount} approved or live
-              </span>
-            </>
-          )}
+      {/* Clean Single-Row Search & Status Filter */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search scripts, problems, or features..."
+            className="w-full rounded-xl border border-stone-200/80 bg-white py-2.5 pl-10 pr-4 text-[14px] text-stone-900 placeholder:text-stone-400 shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+          />
         </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          {reviewCount > 0 && (
-            <button
-              type="button"
-              onClick={() =>
-                setStatusFilter((prev) => (prev === 'review' ? 'all' : 'review'))
-              }
-              className={`rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
-                statusFilter === 'review'
-                  ? 'bg-amber-500 text-white shadow-xs'
-                  : 'bg-amber-50 text-amber-800 hover:bg-amber-100'
-              }`}
-            >
-              In review ({reviewCount})
-            </button>
-          )}
-          <div className="relative min-w-[230px] flex-1 sm:w-72 sm:flex-none">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search title, problem, feature..."
-              className="w-full rounded-xl bg-[#F4F3EF] py-2 pl-9 pr-3 text-[13px] text-[#0F172A] placeholder:text-slate-400 outline-none transition focus:bg-white focus:ring-2 focus:ring-teal-600/20"
-            />
-          </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as 'all' | ContentStatus)}
-            aria-label="Filter by status"
-            className="rounded-xl bg-[#F4F3EF] px-3 py-2 text-[13px] font-medium text-slate-700 outline-none transition focus:bg-white focus:ring-2 focus:ring-teal-600/20"
-          >
-            <option value="all">All statuses</option>
-            {STATUS_ORDER.map((st) => (
-              <option key={st} value={st}>
-                {STATUS_META[st].label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as 'all' | ContentStatus)}
+          aria-label="Filter by status"
+          className="shrink-0 rounded-xl border border-stone-200/80 bg-white px-3.5 py-2.5 text-[14px] font-medium text-stone-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 sm:w-48"
+        >
+          <option value="all">All statuses</option>
+          {STATUS_ORDER.map((st) => (
+            <option key={st} value={st}>
+              {STATUS_META[st].label}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Empty Series State */}
       {streamSeries.length === 0 ? (
-        <div className="surface-card p-14 text-center">
-          <h3 className="text-lg font-bold tracking-[-0.02em] text-[#0F172A]">
+        <div className="surface-card p-12 text-center">
+          <h3 className="text-base font-semibold text-stone-900">
             No {stream === 'organic' ? 'organic series' : 'ad campaigns'} yet
           </h3>
-          <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-500">
-            Create your first {stream === 'organic' ? 'series' : 'campaign'} to start organizing
-            scripts sequentially.
+          <p className="mx-auto mt-1 max-w-sm text-sm text-stone-500">
+            Create your first {stream === 'organic' ? 'series' : 'campaign'} to start writing.
           </p>
           <button
+            type="button"
             onClick={onNewSeries}
-            className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#0D9488]"
+            className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#0D9488]"
           >
             <Plus className="h-4 w-4" />
-            Create {stream === 'organic' ? 'Series' : 'Ad Campaign'}
+            New {stream === 'organic' ? 'Series' : 'Campaign'}
           </button>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-5">
           {streamSeries.map((s) => {
             const list = filteredBySeries[s.id] || []
             if (isFiltering && list.length === 0) return null
@@ -187,7 +137,7 @@ export function LibraryView({
 
             return (
               <section key={s.id} className="surface-card overflow-hidden">
-                {/* Rich Series Header with Accent Bar & Progress */}
+                {/* Crisp Series Accordion Header */}
                 <div
                   role="button"
                   tabIndex={0}
@@ -199,98 +149,85 @@ export function LibraryView({
                     }
                   }}
                   style={{ borderLeft: `4px solid ${accent}` }}
-                  className="flex cursor-pointer flex-col gap-4 bg-[#FAFAF8] px-6 py-5 transition-colors hover:bg-[#F4F3EF]/80 sm:flex-row sm:items-center sm:justify-between"
+                  className="group/header flex cursor-pointer items-center justify-between gap-4 bg-[#FAFAF8] px-5 py-4 transition-colors hover:bg-[#F4F3EF]/80 sm:px-6"
                 >
-                  <div className="flex min-w-0 items-start gap-3 sm:items-center">
-                    <span className="mt-1 rounded-lg bg-white p-1 text-slate-500 shadow-[0_1px_2px_rgba(15,23,42,0.06)] sm:mt-0">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="shrink-0 text-stone-400 transition-colors group-hover/header:text-stone-700">
                       {isOpen ? (
                         <ChevronDown className="h-4 w-4" />
                       ) : (
                         <ChevronRight className="h-4 w-4" />
                       )}
                     </span>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <CodeBadge code={s.code} stream={s.stream} kind={s.kind} />
-                        <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[#0F172A]">
-                          {s.title}
-                        </h2>
-                      </div>
-                      {s.description && (
-                        <p className="mt-1 line-clamp-1 text-[13px] text-slate-500">
-                          {s.description}
-                        </p>
-                      )}
-                    </div>
+                    <CodeBadge code={s.code} stream={s.stream} kind={s.kind} />
+                    <h2 className="truncate text-[16px] font-semibold tracking-[-0.015em] text-stone-900">
+                      {s.title}
+                    </h2>
                   </div>
 
                   <div
-                    className="flex shrink-0 flex-wrap items-center gap-4"
+                    className="flex shrink-0 items-center gap-3 sm:gap-4"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="hidden items-center gap-2.5 md:flex">
-                      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-200/80">
+                      <span className="text-[12.5px] font-medium text-stone-500 tabular-nums">
+                        {totalInSeries} {totalInSeries === 1 ? itemNoun : `${itemNoun}s`}
+                      </span>
+                      <div className="h-1 w-16 overflow-hidden rounded-full bg-stone-200/90">
                         <div
                           className="h-full rounded-full transition-all duration-300"
                           style={{ width: `${pct}%`, backgroundColor: accent }}
                         />
                       </div>
-                      <span className="text-[12px] font-semibold text-slate-600 tabular-nums">
-                        {doneInSeries}/{totalInSeries} ready
-                      </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => onNewContent(s)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.07)] transition-all hover:bg-[#0F766E] hover:text-white"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                        <span>{itemLabel}</span>
-                      </button>
-                      <button
-                        type="button"
-                        title="Delete series"
-                        aria-label={`Delete ${s.title}`}
-                        onClick={() => {
-                          if (
-                            window.confirm(
-                              `Delete "${s.code} — ${s.title}" and all its ${totalInSeries} items?`,
-                            )
-                          ) {
-                            void onDeleteSeries(s)
-                          }
-                        }}
-                        className="rounded-xl p-2 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onNewContent(s)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-stone-800 transition-colors hover:border-[#0F766E] hover:bg-[#0F766E] hover:text-white"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add
+                    </button>
+
+                    <button
+                      type="button"
+                      title="Delete series"
+                      aria-label={`Delete ${s.title}`}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            `Delete "${s.code} — ${s.title}" and all its ${totalInSeries} items?`,
+                          )
+                        ) {
+                          void onDeleteSeries(s)
+                        }
+                      }}
+                      className="rounded-lg p-1.5 text-stone-400 transition-all hover:bg-rose-50 hover:text-rose-600 sm:opacity-0 sm:focus:opacity-100 sm:group-hover/header:opacity-100"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
 
-                {/* Spacious Episode Rows with Problem -> Feature Metadata Strip */}
+                {/* Airy Script Rows */}
                 {isOpen && (
-                  <div className="border-t border-slate-900/[0.06]">
+                  <div className="border-t border-stone-900/[0.06]">
                     {list.length === 0 ? (
-                      <div className="px-6 py-10 text-center">
-                        <p className="text-sm font-medium text-slate-500">
-                          No {itemLabel.toLowerCase()}s in this series yet.
-                        </p>
+                      <div className="px-6 py-9 text-center">
+                        <p className="text-sm text-stone-500">No {itemNoun}s yet.</p>
                         <button
                           type="button"
                           onClick={() => onNewContent(s)}
-                          className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0F766E] hover:underline"
+                          className="mt-2.5 inline-flex items-center gap-1 text-[13px] font-semibold text-[#0F766E] hover:underline"
                         >
                           <Plus className="h-3.5 w-3.5" />
-                          Add first {itemLabel.toLowerCase()}
+                          Add first {itemNoun}
                         </button>
                       </div>
                     ) : (
-                      <div className="divide-y divide-slate-900/[0.06]">
+                      <div className="divide-y divide-stone-900/[0.05]">
                         {list.map((item) => {
-                          const notesCount = noteCounts[item.id] || 0
                           const hasProblem = Boolean((item.problem_solved || '').trim())
                           const hasFeature = Boolean((item.apoinza_feature || '').trim())
 
@@ -299,68 +236,40 @@ export function LibraryView({
                               key={item.id}
                               type="button"
                               onClick={() => onOpenItem(item)}
-                              className="group grid w-full grid-cols-1 gap-3.5 px-6 py-5 text-left transition-colors hover:bg-[#F7F6F3] md:grid-cols-[100px_minmax(0,1fr)_auto_60px] md:items-start md:gap-5"
+                              className="group flex w-full items-start gap-4 px-5 py-4 text-left transition-colors hover:bg-[#F7F6F3] sm:items-center sm:px-6"
                             >
-                              <div className="flex items-center justify-between md:block md:pt-0.5">
+                              <div className="shrink-0 pt-0.5 sm:pt-0">
                                 <CodeBadge code={item.code} stream={item.stream} />
-                                <div className="md:hidden">
-                                  <StatusBadge status={item.status} />
-                                </div>
                               </div>
 
-                              <div className="min-w-0 space-y-2">
-                                <div className="flex items-center gap-2.5">
-                                  <p className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#0F172A] transition-colors group-hover:text-[#0F766E]">
-                                    {item.title}
-                                  </p>
-                                  {notesCount > 0 && (
-                                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
-                                      <MessageSquare className="h-3 w-3" />
-                                      {notesCount}
-                                    </span>
-                                  )}
-                                </div>
+                              <div className="min-w-0 flex-1 space-y-1">
+                                <p className="truncate text-[14.5px] font-semibold text-stone-900 transition-colors group-hover:text-[#0F766E]">
+                                  {item.title}
+                                </p>
 
-                                {(hasProblem || hasFeature) && (
-                                  <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
-                                    {hasProblem && (
-                                      <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-rose-50/90 px-2.5 py-1 text-[12px] leading-snug text-rose-900">
-                                        <Target className="h-3.5 w-3.5 shrink-0 text-rose-600" />
-                                        <span className="shrink-0 font-semibold text-rose-700">
-                                          Problem:
-                                        </span>
-                                        <span className="truncate font-medium">
-                                          {item.problem_solved}
-                                        </span>
-                                      </span>
-                                    )}
-                                    {hasFeature && (
-                                      <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-teal-50/90 px-2.5 py-1 text-[12px] leading-snug text-teal-950">
-                                        <Sparkles className="h-3.5 w-3.5 shrink-0 text-teal-600" />
-                                        <span className="shrink-0 font-semibold text-teal-700">
-                                          Feature:
-                                        </span>
-                                        <span className="truncate font-medium">
-                                          {item.apoinza_feature}
-                                        </span>
-                                      </span>
-                                    )}
-                                  </div>
+                                {hasProblem && (
+                                  <p className="truncate text-[12.5px] leading-snug text-stone-500">
+                                    <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-rose-400 align-middle" />
+                                    <span className="font-medium text-stone-400">Problem:</span>{' '}
+                                    {item.problem_solved}
+                                  </p>
                                 )}
 
-                                {item.hook && (
-                                  <p className="line-clamp-1 text-[13px] text-slate-500">
-                                    {item.hook}
+                                {hasFeature && (
+                                  <p className="truncate text-[12.5px] leading-snug text-teal-700">
+                                    <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-teal-500 align-middle" />
+                                    <span className="font-medium text-teal-600/80">Feature:</span>{' '}
+                                    {item.apoinza_feature}
                                   </p>
                                 )}
                               </div>
 
-                              <div className="hidden md:block md:pt-0.5">
+                              <div className="flex shrink-0 items-center gap-3 self-center">
                                 <StatusBadge status={item.status} />
-                              </div>
-
-                              <div className="hidden text-right text-xs font-medium text-slate-400 tabular-nums md:block md:pt-1">
-                                {item.duration_sec ? `${item.duration_sec}s` : '—'}
+                                <span className="hidden w-9 text-right text-[12.5px] font-medium text-stone-400 tabular-nums md:inline">
+                                  {item.duration_sec ? `${item.duration_sec}s` : '—'}
+                                </span>
+                                <ChevronRight className="h-4 w-4 text-stone-300 transition-transform group-hover:translate-x-0.5 group-hover:text-[#0F766E]" />
                               </div>
                             </button>
                           )
@@ -374,18 +283,15 @@ export function LibraryView({
           })}
 
           {isFiltering && totalMatching === 0 && (
-            <div className="surface-card p-12 text-center">
-              <p className="text-[15px] font-semibold text-[#0F172A]">No matching scripts found.</p>
-              <p className="mt-1 text-sm text-slate-500">
-                Try clearing your search or status filter.
-              </p>
+            <div className="surface-card p-10 text-center">
+              <p className="text-[15px] font-semibold text-stone-900">No matching scripts</p>
               <button
                 type="button"
                 onClick={() => {
                   setQuery('')
                   setStatusFilter('all')
                 }}
-                className="mt-4 rounded-xl bg-[#F4F3EF] px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200/70"
+                className="mt-3 rounded-xl bg-[#F4F3EF] px-4 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-200/70"
               >
                 Clear filters
               </button>

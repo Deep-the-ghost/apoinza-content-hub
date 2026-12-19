@@ -380,9 +380,9 @@ export const STRATEGY_CATEGORY_META: Record<
     dot: 'bg-amber-500',
   },
   grexa_analysis: {
-    label: 'Grexa AI Analysis',
-    shortLabel: 'Grexa AI',
-    prefix: 'GRX',
+    label: 'Market Insights',
+    shortLabel: 'Insights',
+    prefix: 'MKT',
     bg: 'bg-rose-50',
     text: 'text-rose-800',
     border: 'border-rose-200',

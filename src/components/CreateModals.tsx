@@ -9,7 +9,7 @@ import type {
 import { CTA_TYPES, FORMATS, PILLARS, PLATFORMS, SPECIALTIES, padSeq } from '../lib/format'
 
 const inputCls =
-  'w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15'
+  'w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-[14px] text-stone-900 placeholder:text-stone-400 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15'
 const labelCls = 'mb-1.5 block text-[13px] font-medium text-stone-700'
 
 export function NewSeriesModal({
@@ -107,7 +107,7 @@ export function NewSeriesModal({
             ? 'New special ad'
             : 'New ad campaign'
       }
-      subtitle={`Auto-assigned code: ${nextSeqAndCode.code}`}
+      subtitle={`Code: ${nextSeqAndCode.code}`}
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
@@ -116,7 +116,7 @@ export function NewSeriesModal({
           </div>
         )}
 
-        <div className="grid grid-cols-3 gap-2 rounded-xl bg-stone-100 p-1">
+        <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-stone-100 p-1">
           {[
             { value: 'series' as SeriesKind, label: 'Organic Series', s: 'organic' as ContentStream },
             { value: 'ad_campaign' as SeriesKind, label: 'Ad Campaign', s: 'inorganic' as ContentStream },
@@ -129,7 +129,7 @@ export function NewSeriesModal({
                 setKind(opt.value)
                 setStream(opt.s)
               }}
-              className={`rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
+              className={`rounded-lg px-3 py-2 text-[12.5px] font-medium transition-colors ${
                 kind === opt.value
                   ? 'bg-white font-semibold text-stone-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
                   : 'text-stone-500 hover:text-stone-700'
@@ -161,7 +161,7 @@ export function NewSeriesModal({
             rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="What is this series or campaign about?"
+            placeholder="What is this series about?"
             className={inputCls}
           />
         </div>
@@ -177,7 +177,7 @@ export function NewSeriesModal({
             />
           </div>
           <div>
-            <label className={labelCls}>Target specialty</label>
+            <label className={labelCls}>Specialty</label>
             <select
               value={specialty}
               onChange={(e) => setSpecialty(e.target.value)}
@@ -192,18 +192,18 @@ export function NewSeriesModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2">
+        <div className="flex items-center justify-end gap-2.5 pt-3">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-stone-200 px-4 py-2.5 text-[13px] font-medium text-stone-700 hover:bg-stone-50"
+            className="rounded-xl border border-stone-200 px-4 py-2.5 text-[13px] font-medium text-stone-700 transition-colors hover:bg-stone-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-teal-700 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-60"
+            className="rounded-xl bg-[#0F766E] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#0D9488] disabled:opacity-60"
           >
             {saving ? 'Creating...' : `Create ${nextSeqAndCode.code}`}
           </button>
@@ -326,16 +326,16 @@ export function NewContentModal({
         </div>
 
         <div>
-          <label className={labelCls}>Opening hook (first 3 seconds)</label>
+          <label className={labelCls}>Opening hook</label>
           <input
             value={hook}
             onChange={(e) => setHook(e.target.value)}
-            placeholder="The line that stops the scroll"
+            placeholder="The first line that stops the scroll"
             className={inputCls}
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className={labelCls}>Platform</label>
             <select
@@ -366,7 +366,7 @@ export function NewContentModal({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className={labelCls}>Pillar</label>
             <select
@@ -397,18 +397,18 @@ export function NewContentModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2">
+        <div className="flex items-center justify-end gap-2.5 pt-3">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-stone-200 px-4 py-2.5 text-[13px] font-medium text-stone-700 hover:bg-stone-50"
+            className="rounded-xl border border-stone-200 px-4 py-2.5 text-[13px] font-medium text-stone-700 transition-colors hover:bg-stone-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-teal-700 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-60"
+            className="rounded-xl bg-[#0F766E] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#0D9488] disabled:opacity-60"
           >
             {saving ? 'Creating...' : `Create ${nextSeqAndCode.code}`}
           </button>
@@ -464,29 +464,29 @@ export function QuickIdeaModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Capture idea"
-      subtitle="Save a raw reel or ad concept now — assign it to a series later."
+      title="Quick idea"
+      subtitle="Save a concept now, sort it into a series later."
     >
       <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="grid grid-cols-2 gap-2 rounded-xl bg-stone-100 p-1">
+        <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-stone-100 p-1">
           {(['organic', 'inorganic'] as ContentStream[]).map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => setStream(s)}
-              className={`rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
+              className={`rounded-lg px-3 py-2 text-[12.5px] font-medium transition-colors ${
                 stream === s
                   ? 'bg-white font-semibold text-stone-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
                   : 'text-stone-500 hover:text-stone-700'
               }`}
             >
-              {s === 'organic' ? 'Organic Reel Idea' : 'Paid Ad Idea'}
+              {s === 'organic' ? 'Organic Reel' : 'Paid Ad'}
             </button>
           ))}
         </div>
 
         <div>
-          <label className={labelCls}>Idea title</label>
+          <label className={labelCls}>Title</label>
           <input
             required
             value={title}
@@ -497,17 +497,17 @@ export function QuickIdeaModal({
         </div>
 
         <div>
-          <label className={labelCls}>Rough thought or hook</label>
+          <label className={labelCls}>Rough thought</label>
           <textarea
             rows={3}
             value={thought}
             onChange={(e) => setThought(e.target.value)}
-            placeholder="Write down the idea before you forget it..."
+            placeholder="Jot down the hook or angle..."
             className={inputCls}
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className={labelCls}>Pillar</label>
             <select
@@ -538,20 +538,20 @@ export function QuickIdeaModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2">
+        <div className="flex items-center justify-end gap-2.5 pt-3">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-stone-200 px-4 py-2.5 text-[13px] font-medium text-stone-700 hover:bg-stone-50"
+            className="rounded-xl border border-stone-200 px-4 py-2.5 text-[13px] font-medium text-stone-700 transition-colors hover:bg-stone-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-teal-700 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-60"
+            className="rounded-xl bg-[#0F766E] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#0D9488] disabled:opacity-60"
           >
-            {saving ? 'Saving...' : 'Save to inbox'}
+            {saving ? 'Saving...' : 'Save idea'}
           </button>
         </div>
       </form>

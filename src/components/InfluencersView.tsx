@@ -33,7 +33,6 @@ type QuickFilter =
   | 'contacted'
   | 'replied_negotiating'
   | 'agreed'
-  | 'has_contact'
 
 interface InfluencerFormState {
   name: string
@@ -191,15 +190,15 @@ function exportInfluencersCsv(rows: Influencer[]) {
 }
 
 const INPUT_CLS =
-  'w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-[13.5px] text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10'
+  'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[13.5px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/12'
 
 const AVATAR_TONES = [
-  'bg-teal-100 text-teal-800',
-  'bg-indigo-100 text-indigo-800',
-  'bg-amber-100 text-amber-800',
-  'bg-rose-100 text-rose-800',
-  'bg-sky-100 text-sky-800',
-  'bg-emerald-100 text-emerald-800',
+  'bg-teal-50 text-teal-800',
+  'bg-slate-100 text-slate-700',
+  'bg-emerald-50 text-emerald-800',
+  'bg-sky-50 text-sky-800',
+  'bg-amber-50 text-amber-800',
+  'bg-indigo-50 text-indigo-800',
 ]
 
 function getInitials(name: string): string {
@@ -229,12 +228,12 @@ function CopyButton({ value, label }: { value: string; label: string }) {
         setCopied(true)
         setTimeout(() => setCopied(false), 1400)
       }}
-      className="rounded p-0.5 text-stone-300 opacity-0 transition hover:bg-stone-100 hover:text-stone-600 group-hover/contact:opacity-100 focus-visible:opacity-100"
+      className="shrink-0 rounded-md p-1 text-slate-300 transition hover:bg-slate-100 hover:text-slate-700 group-hover/contact:text-slate-500"
     >
       {copied ? (
-        <Check className="h-3 w-3 text-emerald-600" />
+        <Check className="h-3.5 w-3.5 text-emerald-600" />
       ) : (
-        <Copy className="h-3 w-3" />
+        <Copy className="h-3.5 w-3.5" />
       )}
     </button>
   )
@@ -260,7 +259,6 @@ export function InfluencersView({
   const [query, setQuery] = useState('')
   const [quickFilter, setQuickFilter] = useState<QuickFilter>('all')
   const [specialtyFilter, setSpecialtyFilter] = useState('all')
-  const [priorityFilter, setPriorityFilter] = useState<'all' | Priority>('all')
   const [busyId, setBusyId] = useState<string | null>(null)
   const [editing, setEditing] = useState<Influencer | null>(null)
   const [focusOutcome, setFocusOutcome] = useState(false)
@@ -274,10 +272,7 @@ export function InfluencersView({
     const agreed = influencers.filter(
       (i) => i.outreach_status === 'agreed' || i.outreach_status === 'completed',
     ).length
-    const withContact = influencers.filter(
-      (i) => Boolean((i.email_address || '').trim() || (i.phone_number || '').trim()),
-    ).length
-    return { total, contacted, replied, agreed, withContact }
+    return { total, contacted, replied, agreed }
   }, [influencers])
 
   const specialtyOptions = useMemo(() => {
@@ -309,15 +304,7 @@ export function InfluencersView({
         ) {
           return false
         }
-        if (
-          quickFilter === 'has_contact' &&
-          !(i.email_address || '').trim() &&
-          !(i.phone_number || '').trim()
-        ) {
-          return false
-        }
         if (specialtyFilter !== 'all' && (i.specialty || '').trim() !== specialtyFilter) return false
-        if (priorityFilter !== 'all' && i.priority !== priorityFilter) return false
         if (!q) return true
         return [
           i.name,
@@ -336,7 +323,7 @@ export function InfluencersView({
         if (pDiff !== 0) return pDiff
         return (b.followers_count || 0) - (a.followers_count || 0) || a.name.localeCompare(b.name)
       })
-  }, [influencers, query, quickFilter, specialtyFilter, priorityFilter])
+  }, [influencers, query, quickFilter, specialtyFilter])
 
   async function handleToggleContacted(inf: Influencer) {
     setBusyId(inf.id)
@@ -398,39 +385,35 @@ export function InfluencersView({
     }
   }
 
-  const filterPills: { id: QuickFilter; label: string; count: number }[] = [
-    { id: 'all', label: 'All', count: kpis.total },
-    { id: 'not_contacted', label: 'Not Contacted', count: kpis.total - kpis.contacted },
-    { id: 'contacted', label: 'Contacted', count: kpis.contacted },
-    { id: 'replied_negotiating', label: 'Replied', count: kpis.replied },
-    { id: 'agreed', label: 'Agreed', count: kpis.agreed },
-    { id: 'has_contact', label: 'Has Contact', count: kpis.withContact },
+  const filterPills: { id: QuickFilter; label: string }[] = [
+    { id: 'all', label: 'All' },
+    { id: 'not_contacted', label: 'Not Contacted' },
+    { id: 'contacted', label: 'Contacted' },
+    { id: 'replied_negotiating', label: 'Replied' },
+    { id: 'agreed', label: 'Agreed' },
   ]
 
-  const hasFilters =
-    query.trim() !== '' ||
-    quickFilter !== 'all' ||
-    specialtyFilter !== 'all' ||
-    priorityFilter !== 'all'
+  const hasFilters = query.trim() !== '' || quickFilter !== 'all' || specialtyFilter !== 'all'
 
   return (
     <div className="space-y-6">
-      {/* Calm Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 className="text-[22px] font-bold tracking-[-0.02em] text-stone-900">
-            Doctor Influencers
+      {/* Simple 1-line Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-baseline gap-3">
+          <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[#0F172A]">
+            Influencers
           </h2>
-          <p className="mt-0.5 text-[13.5px] text-stone-500">
-            Verified clinic-owning creators across India
-          </p>
+          <span className="text-[13.5px] text-slate-500 tabular-nums">
+            {kpis.total} verified doctors
+          </span>
         </div>
+
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => exportInfluencersCsv(filtered)}
             disabled={filtered.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-2 text-[12.5px] font-medium text-stone-700 transition hover:bg-stone-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Export CSV
@@ -438,116 +421,96 @@ export function InfluencersView({
           <button
             type="button"
             onClick={onOpenCreate}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-2 text-[12.5px] font-semibold text-white transition hover:bg-teal-800"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-teal-800"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            Add Creator
+            Add
           </button>
         </div>
       </div>
 
-      {/* Clean 4-Stat Minimal Row */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="surface-card px-5 py-5">
-          <p className="text-[11px] font-semibold tracking-[0.06em] text-slate-500 uppercase">Total Creators</p>
-          <p className="mt-2 text-[30px] font-bold leading-none tracking-[-0.03em] text-[#0F172A] tabular-nums">
+      {/* Ultra-clean 4-number strip */}
+      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+        <div className="surface-card px-5 py-4.5">
+          <p className="text-[28px] font-bold leading-none tracking-[-0.03em] text-[#0F172A] tabular-nums">
             {kpis.total}
           </p>
+          <p className="mt-1.5 text-[12.5px] text-slate-500">Total doctors</p>
         </div>
-        <div className="surface-card px-5 py-5">
-          <p className="text-[11px] font-semibold tracking-[0.06em] text-slate-500 uppercase">Contacted</p>
-          <p className="mt-2 text-[30px] font-bold leading-none tracking-[-0.03em] text-[#0F766E] tabular-nums">
+        <div className="surface-card px-5 py-4.5">
+          <p className="text-[28px] font-bold leading-none tracking-[-0.03em] text-[#0F766E] tabular-nums">
             {kpis.contacted}
           </p>
+          <p className="mt-1.5 text-[12.5px] text-slate-500">Contacted</p>
         </div>
-        <div className="surface-card px-5 py-5">
-          <p className="text-[11px] font-semibold tracking-[0.06em] text-slate-500 uppercase">Replied / Negotiating</p>
-          <p className="mt-2 text-[30px] font-bold leading-none tracking-[-0.03em] text-[#0F172A] tabular-nums">
+        <div className="surface-card px-5 py-4.5">
+          <p className="text-[28px] font-bold leading-none tracking-[-0.03em] text-[#0F172A] tabular-nums">
             {kpis.replied}
           </p>
+          <p className="mt-1.5 text-[12.5px] text-slate-500">Replied</p>
         </div>
-        <div className="surface-card px-5 py-5">
-          <p className="text-[11px] font-semibold tracking-[0.06em] text-slate-500 uppercase">With Direct Contact</p>
-          <p className="mt-2 text-[30px] font-bold leading-none tracking-[-0.03em] text-[#0F172A] tabular-nums">
-            {kpis.withContact}
+        <div className="surface-card px-5 py-4.5">
+          <p className="text-[28px] font-bold leading-none tracking-[-0.03em] text-[#0F172A] tabular-nums">
+            {kpis.agreed}
           </p>
+          <p className="mt-1.5 text-[12.5px] text-slate-500">Agreed</p>
         </div>
       </div>
 
-      {/* Single Clean Filter Bar */}
-      <div className="surface-card space-y-3.5 p-5">
-        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              name="influencer_search"
-              aria-label="Search creators"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search doctor, clinic, city, specialty, or handle…"
-              className="w-full rounded-lg border border-stone-200 bg-stone-50/40 py-2 pl-9 pr-3 text-[13.5px] text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-600/10"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              aria-label="Filter by specialty"
-              value={specialtyFilter}
-              onChange={(e) => setSpecialtyFilter(e.target.value)}
-              className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-[12.5px] font-medium text-stone-700 outline-none focus:border-teal-600"
-            >
-              <option value="all">All Specialties</option>
-              {specialtyOptions.map((sp) => (
-                <option key={sp} value={sp}>
-                  {sp}
-                </option>
-              ))}
-            </select>
-
-            <select
-              aria-label="Filter by priority"
-              value={priorityFilter}
-              onChange={(e) => setPriorityFilter(e.target.value as 'all' | Priority)}
-              className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-[12.5px] font-medium text-stone-700 outline-none focus:border-teal-600"
-            >
-              <option value="all">All Priorities</option>
-              <option value="high">High Priority</option>
-              <option value="medium">Medium Priority</option>
-              <option value="low">Low Priority</option>
-            </select>
-          </div>
+      {/* Single Clean Search & Filter Bar */}
+      <div className="surface-card flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative flex-1 lg:max-w-sm">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            name="influencer_search"
+            aria-label="Search doctors"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search name, clinic, city, handle…"
+            className="w-full rounded-xl border border-slate-200 bg-[#F7F6F3] py-2 pl-9 pr-3 text-[13.5px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-600/12"
+          />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {filterPills.map((pill) => {
-            const active = quickFilter === pill.id
-            return (
-              <button
-                key={pill.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setQuickFilter(pill.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-medium transition ${
-                  active
-                    ? 'border-teal-700 bg-teal-700 text-white'
-                    : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50 hover:text-stone-900'
-                }`}
-              >
-                <span>{pill.label}</span>
-                <span
-                  className={`text-[11px] tabular-nums ${
-                    active ? 'text-teal-100' : 'text-stone-400'
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1">
+            {filterPills.map((pill) => {
+              const active = quickFilter === pill.id
+              return (
+                <button
+                  key={pill.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setQuickFilter(pill.id)}
+                  className={`rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition ${
+                    active
+                      ? 'bg-[#0F172A] text-white'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
-                  {pill.count}
-                </span>
-              </button>
-            )
-          })}
+                  {pill.label}
+                </button>
+              )
+            })}
+          </div>
+
+          <select
+            aria-label="Filter by specialty"
+            value={specialtyFilter}
+            onChange={(e) => setSpecialtyFilter(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[12.5px] font-medium text-slate-700 outline-none focus:border-teal-600"
+          >
+            <option value="all">All specialties</option>
+            {specialtyOptions.map((sp) => (
+              <option key={sp} value={sp}>
+                {sp}
+              </option>
+            ))}
+          </select>
+
           {hasFilters && (
             <button
               type="button"
@@ -555,11 +518,10 @@ export function InfluencersView({
                 setQuery('')
                 setQuickFilter('all')
                 setSpecialtyFilter('all')
-                setPriorityFilter('all')
               }}
-              className="ml-auto text-[12px] font-medium text-teal-700 hover:underline"
+              className="px-1.5 text-[12px] font-medium text-[#0F766E] hover:underline"
             >
-              Clear filters
+              Reset
             </button>
           )}
         </div>
@@ -567,24 +529,24 @@ export function InfluencersView({
 
       {/* Empty State */}
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-stone-300 bg-white px-6 py-14 text-center">
-          <Users className="mx-auto h-7 w-7 text-stone-300" aria-hidden="true" />
-          <p className="mt-2.5 text-[14.5px] font-semibold text-stone-800">
-            {influencers.length === 0 ? 'No creators added yet' : 'No matching creators'}
+        <div className="surface-card px-6 py-16 text-center">
+          <Users className="mx-auto h-7 w-7 text-slate-300" aria-hidden="true" />
+          <p className="mt-3 text-[15px] font-semibold text-slate-900">
+            {influencers.length === 0 ? 'No doctors added yet' : 'No matching doctors'}
           </p>
-          <p className="mx-auto mt-1 max-w-md text-[13px] text-stone-500">
+          <p className="mx-auto mt-1 max-w-sm text-[13.5px] text-slate-500">
             {influencers.length === 0
-              ? 'Add clinic-owning doctors to track outreach status, direct contact details, follow-ups, and outcomes.'
-              : 'Try clearing a filter or broadening your search.'}
+              ? 'Add clinic-owning doctors to track outreach, contacts, and replies.'
+              : 'Try a different filter or search term.'}
           </p>
           {influencers.length === 0 ? (
             <button
               type="button"
               onClick={onOpenCreate}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-teal-800"
+              className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2 text-[13px] font-semibold text-white hover:bg-teal-800"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              Add Creator
+              Add Doctor
             </button>
           ) : (
             <button
@@ -593,32 +555,30 @@ export function InfluencersView({
                 setQuery('')
                 setQuickFilter('all')
                 setSpecialtyFilter('all')
-                setPriorityFilter('all')
               }}
-              className="mt-4 rounded-lg border border-stone-200 bg-white px-3.5 py-2 text-[12.5px] font-medium text-stone-700 hover:bg-stone-50"
+              className="mt-5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-50"
             >
-              Clear filters
+              Reset filters
             </button>
           )}
         </div>
       ) : (
         <>
-          {/* Airy Desktop Table — 5 columns only */}
+          {/* Spacious 5-Column Desktop Table */}
           <div className="surface-card hidden overflow-hidden lg:block">
             <div className="overflow-x-auto">
               <table className="w-full text-left">
                 <thead>
                   <tr className="border-b border-slate-900/[0.06] bg-[#FAFAF8] text-[11px] font-semibold tracking-[0.06em] text-slate-500 uppercase">
-                    <th className="px-5 py-3.5">Doctor &amp; Clinic</th>
-                    <th className="px-5 py-3.5">Specialty &amp; Reach</th>
-                    <th className="px-5 py-3.5">Direct Contact</th>
-                    <th className="px-5 py-3.5">Outreach</th>
-                    <th className="px-5 py-3.5">Next Step</th>
+                    <th className="px-6 py-3.5">Doctor</th>
+                    <th className="px-4 py-3.5">Niche &amp; Reach</th>
+                    <th className="px-4 py-3.5">Contact</th>
+                    <th className="px-4 py-3.5">Status</th>
+                    <th className="px-6 py-3.5 text-right">Next Step</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-900/[0.06]">
+                <tbody className="divide-y divide-slate-900/[0.05]">
                   {filtered.map((inf) => {
-                    const pMeta = PRIORITY_META[inf.priority] || PRIORITY_META.medium
                     const sMeta =
                       OUTREACH_STATUS_META[inf.outreach_status] || OUTREACH_STATUS_META.not_contacted
                     const overdue =
@@ -635,100 +595,85 @@ export function InfluencersView({
                         }}
                         className="group cursor-pointer transition-colors hover:bg-[#F7F6F3]"
                       >
-                        {/* 1. Doctor & Clinic */}
-                        <td className="px-5 py-4.5">
-                          <div className="flex items-center gap-3">
-                            <div className="relative shrink-0">
-                              <div
-                                className={`flex h-9 w-9 items-center justify-center rounded-full text-[12px] font-bold tracking-tight ${getAvatarTone(
-                                  inf.name,
-                                )}`}
-                              >
-                                {getInitials(inf.name)}
-                              </div>
-                              <span
-                                title={`${pMeta.label} priority`}
-                                className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${pMeta.dot}`}
-                              />
+                        {/* 1. Doctor */}
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3.5">
+                            <div
+                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${getAvatarTone(
+                                inf.name,
+                              )}`}
+                            >
+                              {getInitials(inf.name)}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-[14px] font-semibold leading-snug text-[#0F172A] transition-colors group-hover:text-[#0F766E]">
+                              <p className="truncate text-[14px] font-semibold text-[#0F172A] transition-colors group-hover:text-[#0F766E]">
                                 {inf.name}
                               </p>
-                              <p className="mt-0.5 max-w-[230px] truncate text-[12.5px] text-slate-500">
-                                {[inf.clinic_name, inf.city].filter(Boolean).join(' · ') || 'Clinic details pending'}
+                              <p className="mt-0.5 max-w-[240px] truncate text-[12.5px] text-slate-500">
+                                {[inf.clinic_name, inf.city].filter(Boolean).join(' · ') || '—'}
                               </p>
                             </div>
                           </div>
                         </td>
 
-                        {/* 2. Specialty & Reach */}
-                        <td className="px-5 py-4">
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-2 text-[13px]">
-                              <span className="text-stone-700">{inf.specialty || 'Healthcare'}</span>
-                              {inf.followers && (
-                                <>
-                                  <span className="text-stone-300">·</span>
-                                  <span className="font-semibold text-stone-900 tabular-nums">
-                                    {inf.followers}
-                                  </span>
-                                </>
-                              )}
-                            </div>
-                            <a
-                              href={safeExternalUrl(inf.social_url)}
-                              target="_blank"
-                              rel="noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1 text-[12px] text-stone-500 transition hover:text-teal-700"
-                            >
-                              <span className="max-w-[160px] truncate">
-                                {inf.handle || inf.platform || 'View profile'}
+                        {/* 2. Niche & Reach */}
+                        <td className="px-4 py-4">
+                          <p className="text-[13.5px] text-slate-800">
+                            <span>{inf.specialty || 'Healthcare'}</span>
+                            {inf.followers && (
+                              <span className="ml-1.5 font-semibold text-[#0F172A] tabular-nums">
+                                · {inf.followers}
                               </span>
-                              <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                            </a>
-                          </div>
+                            )}
+                          </p>
+                          <a
+                            href={safeExternalUrl(inf.social_url)}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="mt-0.5 inline-flex items-center gap-1 text-[12px] text-slate-500 transition hover:text-[#0F766E]"
+                          >
+                            <span className="max-w-[160px] truncate">
+                              {inf.handle || inf.platform || 'Profile'}
+                            </span>
+                            <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          </a>
                         </td>
 
-                        {/* 3. Direct Contact */}
-                        <td className="px-5 py-4">
-                          {inf.phone_number || inf.email_address ? (
-                            <div className="space-y-1 text-[12.5px]">
-                              {inf.phone_number && (
-                                <div className="group/contact flex items-center gap-1.5">
-                                  <a
-                                    href={sanitizeTelHref(inf.phone_number)}
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="inline-flex items-center gap-1.5 text-stone-700 tabular-nums hover:text-teal-700 hover:underline"
-                                  >
-                                    <Phone className="h-3 w-3 text-stone-400" aria-hidden="true" />
-                                    <span className="truncate max-w-[150px]">{inf.phone_number}</span>
-                                  </a>
-                                  <CopyButton value={inf.phone_number} label="phone number" />
-                                </div>
-                              )}
+                        {/* 3. Contact */}
+                        <td className="px-4 py-4" onClick={(e) => e.stopPropagation()}>
+                          {inf.email_address || inf.phone_number ? (
+                            <div className="space-y-0.5 text-[12.5px]">
                               {inf.email_address && (
-                                <div className="group/contact flex items-center gap-1.5">
+                                <div className="group/contact flex items-center gap-1">
                                   <a
                                     href={`mailto:${inf.email_address.trim()}`}
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="inline-flex items-center gap-1.5 text-stone-700 hover:text-teal-700 hover:underline"
+                                    className="max-w-[180px] truncate text-slate-700 hover:text-[#0F766E] hover:underline"
                                   >
-                                    <Mail className="h-3 w-3 text-stone-400" aria-hidden="true" />
-                                    <span className="truncate max-w-[175px]">{inf.email_address}</span>
+                                    {inf.email_address}
                                   </a>
                                   <CopyButton value={inf.email_address} label="email" />
                                 </div>
                               )}
+                              {inf.phone_number && (
+                                <div className="group/contact flex items-center gap-1">
+                                  <a
+                                    href={sanitizeTelHref(inf.phone_number)}
+                                    className="max-w-[150px] truncate text-slate-600 tabular-nums hover:text-[#0F766E] hover:underline"
+                                  >
+                                    {inf.phone_number}
+                                  </a>
+                                  <CopyButton value={inf.phone_number} label="phone" />
+                                </div>
+                              )}
                             </div>
                           ) : (
-                            <span className="text-[12.5px] italic text-stone-400">Via DM</span>
+                            <span className="text-[12.5px] text-slate-400">DM only</span>
                           )}
                         </td>
 
-                        {/* 4. Outreach */}
-                        <td className="px-5 py-4" onClick={(e) => e.stopPropagation()}>
+                        {/* 4. Status */}
+                        <td className="px-4 py-4" onClick={(e) => e.stopPropagation()}>
                           <div className="flex items-center gap-2.5">
                             <button
                               type="button"
@@ -739,8 +684,8 @@ export function InfluencersView({
                               onClick={() => void handleToggleContacted(inf)}
                               className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors disabled:opacity-60 ${
                                 inf.contacted
-                                  ? 'border-teal-700 bg-teal-700'
-                                  : 'border-stone-300 bg-stone-200'
+                                  ? 'border-[#0F766E] bg-[#0F766E]'
+                                  : 'border-slate-300 bg-slate-200'
                               }`}
                             >
                               <span
@@ -757,10 +702,10 @@ export function InfluencersView({
                               onChange={(e) =>
                                 void handleStatusChange(inf, e.target.value as OutreachStatus)
                               }
-                              className={`rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium outline-none transition disabled:opacity-60 ${sMeta.bg} ${sMeta.text} ${sMeta.border}`}
+                              className={`rounded-lg border px-2.5 py-1 text-[12px] font-medium outline-none transition disabled:opacity-60 ${sMeta.bg} ${sMeta.text} ${sMeta.border}`}
                             >
                               {OUTREACH_STATUS_ORDER.map((st) => (
-                                <option key={st} value={st} className="bg-white text-stone-800">
+                                <option key={st} value={st} className="bg-white text-slate-800">
                                   {OUTREACH_STATUS_META[st].label}
                                 </option>
                               ))}
@@ -769,28 +714,20 @@ export function InfluencersView({
                         </td>
 
                         {/* 5. Next Step */}
-                        <td className="px-5 py-4">
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="min-w-0 max-w-[190px] space-y-1">
-                              {inf.outcome ? (
-                                <p className="truncate text-[12.5px] text-stone-600">{inf.outcome}</p>
-                              ) : null}
-                              {inf.next_followup_date ? (
-                                <span
-                                  className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11.5px] font-medium tabular-nums ${
-                                    overdue
-                                      ? 'bg-rose-50 text-rose-700'
-                                      : 'bg-stone-100 text-stone-600'
-                                  }`}
-                                >
-                                  {overdue ? 'Overdue · ' : 'Follow-up '}
-                                  {formatShortDate(inf.next_followup_date)}
-                                </span>
-                              ) : !inf.outcome ? (
-                                <span className="text-[12.5px] text-stone-400">No note yet</span>
-                              ) : null}
-                            </div>
-                            <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-stone-400 transition group-hover:text-teal-700">
+                        <td className="px-6 py-4 text-right">
+                          <div className="inline-flex items-center gap-3">
+                            {(inf.next_followup_date || inf.outcome) && (
+                              <span
+                                className={`hidden max-w-[140px] truncate text-[12px] xl:inline ${
+                                  overdue ? 'font-medium text-rose-600' : 'text-slate-500'
+                                }`}
+                              >
+                                {inf.next_followup_date
+                                  ? `${overdue ? 'Overdue ' : ''}${formatShortDate(inf.next_followup_date)}`
+                                  : inf.outcome}
+                              </span>
+                            )}
+                            <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-slate-500 transition group-hover:text-[#0F766E]">
                               Open
                               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                             </span>
@@ -807,7 +744,6 @@ export function InfluencersView({
           {/* Mobile & Tablet Card List */}
           <div className="space-y-3 lg:hidden">
             {filtered.map((inf) => {
-              const pMeta = PRIORITY_META[inf.priority] || PRIORITY_META.medium
               const sMeta =
                 OUTREACH_STATUS_META[inf.outreach_status] || OUTREACH_STATUS_META.not_contacted
               const overdue =
@@ -822,55 +758,59 @@ export function InfluencersView({
                     setFocusOutcome(false)
                     setEditing(inf)
                   }}
-                  className="cursor-pointer space-y-3.5 rounded-xl border border-stone-200/80 bg-white p-4 transition hover:border-stone-300"
+                  className="surface-card cursor-pointer space-y-3 p-4.5"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className={`h-2 w-2 shrink-0 rounded-full ${pMeta.dot}`} />
-                        <p className="truncate text-[14.5px] font-semibold text-stone-900">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${getAvatarTone(
+                          inf.name,
+                        )}`}
+                      >
+                        {getInitials(inf.name)}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-[14.5px] font-semibold text-[#0F172A]">
                           {inf.name}
                         </p>
+                        <p className="truncate text-[12.5px] text-slate-500">
+                          {[inf.specialty, inf.followers, inf.city].filter(Boolean).join(' · ')}
+                        </p>
                       </div>
-                      <p className="mt-0.5 pl-4 text-[12.5px] text-stone-500">
-                        {[inf.clinic_name, inf.city].filter(Boolean).join(' · ') || 'Clinic pending'}
-                      </p>
-                      <p className="mt-1 pl-4 text-[12.5px] text-stone-600">
-                        {inf.specialty || 'Healthcare'}
-                        {inf.followers ? ` · ${inf.followers}` : ''}
-                      </p>
                     </div>
-                    <span className="shrink-0 text-[12px] font-medium text-teal-700">Open →</span>
+                    <span className="shrink-0 text-[12px] font-semibold text-[#0F766E]">
+                      Open →
+                    </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3 pl-4 text-[12.5px]">
+                  <div
+                    className="flex flex-wrap items-center gap-3 text-[12.5px]"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <a
                       href={safeExternalUrl(inf.social_url)}
                       target="_blank"
                       rel="noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1 font-medium text-teal-700"
+                      className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-[#0F766E]"
                     >
                       {inf.handle || inf.platform}
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
-                    {inf.phone_number && (
-                      <a
-                        href={sanitizeTelHref(inf.phone_number)}
-                        onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 text-stone-700 tabular-nums"
-                      >
-                        <Phone className="h-3 w-3 text-stone-400" aria-hidden="true" />
+                    {inf.email_address ? (
+                      <a href={`mailto:${inf.email_address.trim()}`} className="truncate text-slate-500">
+                        {inf.email_address}
+                      </a>
+                    ) : inf.phone_number ? (
+                      <a href={sanitizeTelHref(inf.phone_number)} className="text-slate-500 tabular-nums">
                         {inf.phone_number}
                       </a>
-                    )}
-                    {!inf.phone_number && !inf.email_address && (
-                      <span className="italic text-stone-400">Via DM</span>
+                    ) : (
+                      <span className="text-slate-400">DM only</span>
                     )}
                   </div>
 
                   <div
-                    className="flex items-center justify-between gap-2 border-t border-stone-100 pt-3"
+                    className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <button
@@ -879,11 +819,11 @@ export function InfluencersView({
                       aria-checked={inf.contacted}
                       disabled={isBusy}
                       onClick={() => void handleToggleContacted(inf)}
-                      className="inline-flex items-center gap-2 text-[12px] font-medium text-stone-600"
+                      className="inline-flex items-center gap-2 text-[12.5px] font-medium text-slate-600"
                     >
                       <span
                         className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors ${
-                          inf.contacted ? 'border-teal-700 bg-teal-700' : 'border-stone-300 bg-stone-200'
+                          inf.contacted ? 'border-[#0F766E] bg-[#0F766E]' : 'border-slate-300 bg-slate-200'
                         }`}
                       >
                         <span
@@ -902,10 +842,10 @@ export function InfluencersView({
                       onChange={(e) =>
                         void handleStatusChange(inf, e.target.value as OutreachStatus)
                       }
-                      className={`rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium outline-none ${sMeta.bg} ${sMeta.text} ${sMeta.border}`}
+                      className={`rounded-lg border px-2.5 py-1 text-[12px] font-medium outline-none ${sMeta.bg} ${sMeta.text} ${sMeta.border}`}
                     >
                       {OUTREACH_STATUS_ORDER.map((st) => (
-                        <option key={st} value={st} className="bg-white text-stone-800">
+                        <option key={st} value={st} className="bg-white text-slate-800">
                           {OUTREACH_STATUS_META[st].label}
                         </option>
                       ))}
@@ -913,15 +853,15 @@ export function InfluencersView({
                   </div>
 
                   {(inf.outcome || inf.next_followup_date) && (
-                    <div className="rounded-lg bg-[#F8F8F6] px-3 py-2 text-[12.5px] text-stone-600">
+                    <div className="surface-inset px-3 py-2 text-[12.5px] text-slate-600">
                       {inf.outcome && <p className="leading-snug">{inf.outcome}</p>}
                       {inf.next_followup_date && (
                         <p
                           className={`mt-1 text-[11.5px] font-medium tabular-nums ${
-                            overdue ? 'text-rose-700' : 'text-stone-500'
+                            overdue ? 'text-rose-600' : 'text-slate-500'
                           }`}
                         >
-                          {overdue ? 'Overdue · ' : 'Follow-up: '}
+                          {overdue ? 'Overdue · ' : 'Follow-up '}
                           {formatShortDate(inf.next_followup_date)}
                         </p>
                       )}
@@ -934,7 +874,7 @@ export function InfluencersView({
         </>
       )}
 
-      {/* Sleek Slide-Over Creator Drawer */}
+      {/* Clean Slide-Over Drawer */}
       {(createOpen || editing !== null) && (
         <InfluencerDrawer
           key={editing?.id || 'new-influencer'}
@@ -1019,7 +959,7 @@ function InfluencerDrawer({
       return
     }
     if (!form.social_url.trim()) {
-      setError('Add a primary social profile URL so the team can verify the creator.')
+      setError('Add a primary social profile URL.')
       return
     }
     if (form.email_address.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email_address.trim())) {
@@ -1104,11 +1044,9 @@ function InfluencerDrawer({
     ]),
   )
 
-  const pMeta = PRIORITY_META[form.priority] || PRIORITY_META.medium
-
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-stone-950/35 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-slate-950/35 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) handleSafeClose()
       }}
@@ -1116,37 +1054,33 @@ function InfluencerDrawer({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={isEdit ? form.name : 'Add creator'}
-        className="flex h-full w-full max-w-lg flex-col border-l border-stone-200 bg-white shadow-2xl"
+        aria-label={isEdit ? form.name : 'Add doctor'}
+        className="flex h-full w-full max-w-lg flex-col border-l border-slate-200 bg-white shadow-2xl"
       >
-        {/* Drawer Header */}
-        <header className="shrink-0 border-b border-stone-200/80 px-6 py-5">
+        {/* Header */}
+        <header className="shrink-0 border-b border-slate-100 px-6 py-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className={`h-2 w-2 shrink-0 rounded-full ${pMeta.dot}`} />
-                <h3 className="truncate text-[18px] font-bold tracking-[-0.015em] text-stone-900">
-                  {isEdit ? form.name || influencer?.name : 'Add Creator'}
-                </h3>
-              </div>
-              <p className="mt-0.5 pl-4 text-[13px] text-stone-500">
+              <h3 className="truncate text-[18px] font-bold tracking-[-0.02em] text-[#0F172A]">
+                {isEdit ? form.name || influencer?.name : 'Add Doctor'}
+              </h3>
+              <p className="mt-0.5 text-[13px] text-slate-500">
                 {isEdit
                   ? [form.clinic_name, form.specialty, form.city].filter(Boolean).join(' · ') ||
-                    'Clinic details'
-                  : 'Track a clinic-owning doctor or healthcare creator'}
+                    'Clinic profile'
+                  : 'Track outreach, replies, and contact info'}
               </p>
             </div>
             <button
               type="button"
               onClick={handleSafeClose}
               aria-label="Close drawer"
-              className="rounded-lg p-1.5 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
+              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
             >
               <X className="h-4.5 w-4.5" />
             </button>
           </div>
 
-          {/* Direct Action Strip */}
           {isEdit && (form.social_url || form.secondary_url || form.phone_number || form.email_address) && (
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {form.social_url && (
@@ -1154,7 +1088,7 @@ function InfluencerDrawer({
                   href={safeExternalUrl(form.social_url)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-[12px] font-medium text-stone-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#F7F6F3] px-3 py-1.5 text-[12px] font-medium text-slate-700 transition hover:bg-teal-50 hover:text-[#0F766E]"
                 >
                   {form.platform || 'Social'}
                   <ExternalLink className="h-3 w-3" />
@@ -1165,7 +1099,7 @@ function InfluencerDrawer({
                   href={safeExternalUrl(form.secondary_url)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-[12px] font-medium text-stone-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#F7F6F3] px-3 py-1.5 text-[12px] font-medium text-slate-700 transition hover:bg-teal-50 hover:text-[#0F766E]"
                 >
                   Website
                   <ExternalLink className="h-3 w-3" />
@@ -1174,7 +1108,7 @@ function InfluencerDrawer({
               {form.phone_number && (
                 <a
                   href={sanitizeTelHref(form.phone_number)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-[12px] font-medium text-stone-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#F7F6F3] px-3 py-1.5 text-[12px] font-medium text-slate-700 transition hover:bg-teal-50 hover:text-[#0F766E]"
                 >
                   <Phone className="h-3 w-3" />
                   Call
@@ -1183,7 +1117,7 @@ function InfluencerDrawer({
               {form.email_address && (
                 <a
                   href={`mailto:${form.email_address.trim()}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-[12px] font-medium text-stone-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#F7F6F3] px-3 py-1.5 text-[12px] font-medium text-slate-700 transition hover:bg-teal-50 hover:text-[#0F766E]"
                 >
                   <Mail className="h-3 w-3" />
                   Email
@@ -1193,24 +1127,26 @@ function InfluencerDrawer({
           )}
         </header>
 
-        {/* Scrollable Form */}
+        {/* Scrollable Body */}
         <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-1 flex-col overflow-hidden">
-          <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+          <div className="flex-1 space-y-6 overflow-y-auto px-6 py-6">
             {error && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[12.5px] text-rose-700"
+                className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[13px] text-rose-700"
               >
-                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
-            {/* Outreach Tracker */}
+            {/* Outreach */}
             <section className="space-y-4">
               <div className="flex items-center justify-between">
-                <h4 className="text-[12.5px] font-semibold text-stone-500">Outreach Tracker</h4>
-                <label className="inline-flex cursor-pointer items-center gap-2 text-[12.5px] font-medium text-stone-700">
+                <h4 className="text-[11px] font-semibold tracking-[0.06em] text-slate-500 uppercase">
+                  Outreach
+                </h4>
+                <label className="inline-flex cursor-pointer items-center gap-2 text-[12.5px] font-medium text-slate-700">
                   <button
                     type="button"
                     role="switch"
@@ -1230,7 +1166,7 @@ function InfluencerDrawer({
                       }))
                     }}
                     className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors ${
-                      form.contacted ? 'border-teal-700 bg-teal-700' : 'border-stone-300 bg-stone-200'
+                      form.contacted ? 'border-[#0F766E] bg-[#0F766E]' : 'border-slate-300 bg-slate-200'
                     }`}
                   >
                     <span
@@ -1243,9 +1179,9 @@ function InfluencerDrawer({
                 </label>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="dr-status" className="mb-1 block text-[12px] font-medium text-stone-600">
+                  <label htmlFor="dr-status" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
                     Status
                   </label>
                   <select
@@ -1270,8 +1206,8 @@ function InfluencerDrawer({
                 </div>
 
                 <div>
-                  <label htmlFor="dr-followup" className="mb-1 block text-[12px] font-medium text-stone-600">
-                    Next Follow-up Date
+                  <label htmlFor="dr-followup" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
+                    Follow-up
                   </label>
                   <input
                     id="dr-followup"
@@ -1284,8 +1220,8 @@ function InfluencerDrawer({
               </div>
 
               <div>
-                <label htmlFor="dr-outcome" className="mb-1 block text-[12px] font-medium text-stone-600">
-                  What Happened / Outcome
+                <label htmlFor="dr-outcome" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
+                  Outcome
                 </label>
                 <textarea
                   id="dr-outcome"
@@ -1293,15 +1229,29 @@ function InfluencerDrawer({
                   autoFocus={autoFocusOutcome}
                   value={form.outcome}
                   onChange={(e) => update('outcome', e.target.value)}
-                  placeholder="Log replies, quoted fee, barter interest, or next steps…"
+                  placeholder="Log replies, quoted fee, or next steps…"
                   className={INPUT_CLS}
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="dr-fit" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
+                  Notes
+                </label>
+                <textarea
+                  id="dr-fit"
+                  rows={2}
+                  value={form.fit_notes}
+                  onChange={(e) => update('fit_notes', e.target.value)}
+                  placeholder="Why they fit Apoinza, tone, clinic size…"
+                  className={INPUT_CLS}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="dr-fee" className="mb-1 block text-[12px] font-medium text-stone-600">
-                    Estimated Fee (INR)
+                  <label htmlFor="dr-fee" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
+                    Est. fee (INR)
                   </label>
                   <input
                     id="dr-fee"
@@ -1315,7 +1265,7 @@ function InfluencerDrawer({
                   />
                 </div>
                 <div>
-                  <label htmlFor="dr-priority" className="mb-1 block text-[12px] font-medium text-stone-600">
+                  <label htmlFor="dr-priority" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
                     Priority
                   </label>
                   <select
@@ -1330,43 +1280,18 @@ function InfluencerDrawer({
                   </select>
                 </div>
               </div>
-
-              <div>
-                <label htmlFor="dr-fit" className="mb-1 block text-[12px] font-medium text-stone-600">
-                  Fit Notes
-                </label>
-                <textarea
-                  id="dr-fit"
-                  rows={2}
-                  value={form.fit_notes}
-                  onChange={(e) => update('fit_notes', e.target.value)}
-                  placeholder="Why they fit Apoinza (multi-chair clinic, audience of doctors, tone)…"
-                  className={INPUT_CLS}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="dr-source" className="mb-1 block text-[12px] font-medium text-stone-600">
-                  Contact Source
-                </label>
-                <input
-                  id="dr-source"
-                  value={form.contact_source}
-                  onChange={(e) => update('contact_source', e.target.value)}
-                  placeholder="Instagram bio, clinic website, Google Maps…"
-                  className={INPUT_CLS}
-                />
-              </div>
             </section>
 
-            {/* Profile & Contact Details */}
-            <section className="space-y-4 border-t border-stone-200/80 pt-6">
-              <h4 className="text-[12.5px] font-semibold text-stone-500">Profile &amp; Contact</h4>
+            {/* Profile */}
+            <section className="space-y-4 border-t border-slate-100 pt-6">
+              <h4 className="text-[11px] font-semibold tracking-[0.06em] text-slate-500 uppercase">
+                Profile &amp; Contact
+              </h4>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3.5">
                 <div className="col-span-2">
-                  <label htmlFor="dr-name" className="mb-1 block text-[12px] font-medium text-stone-600">
-                    Doctor / Creator Name *
+                  <label htmlFor="dr-name" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
+                    Doctor Name *
                   </label>
                   <input
                     id="dr-name"
@@ -1379,8 +1304,8 @@ function InfluencerDrawer({
                 </div>
 
                 <div>
-                  <label htmlFor="dr-clinic" className="mb-1 block text-[12px] font-medium text-stone-600">
-                    Clinic Name
+                  <label htmlFor="dr-clinic" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
+                    Clinic
                   </label>
                   <input
                     id="dr-clinic"
@@ -1392,7 +1317,7 @@ function InfluencerDrawer({
                 </div>
 
                 <div>
-                  <label htmlFor="dr-city" className="mb-1 block text-[12px] font-medium text-stone-600">
+                  <label htmlFor="dr-city" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
                     City
                   </label>
                   <input
@@ -1405,7 +1330,7 @@ function InfluencerDrawer({
                 </div>
 
                 <div>
-                  <label htmlFor="dr-specialty" className="mb-1 block text-[12px] font-medium text-stone-600">
+                  <label htmlFor="dr-specialty" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
                     Specialty
                   </label>
                   <input
@@ -1424,7 +1349,7 @@ function InfluencerDrawer({
                 </div>
 
                 <div>
-                  <label htmlFor="dr-followers" className="mb-1 block text-[12px] font-medium text-stone-600">
+                  <label htmlFor="dr-followers" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
                     Followers
                   </label>
                   <input
@@ -1437,7 +1362,7 @@ function InfluencerDrawer({
                 </div>
 
                 <div>
-                  <label htmlFor="dr-platform" className="mb-1 block text-[12px] font-medium text-stone-600">
+                  <label htmlFor="dr-platform" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
                     Platform
                   </label>
                   <select
@@ -1456,7 +1381,7 @@ function InfluencerDrawer({
                 </div>
 
                 <div>
-                  <label htmlFor="dr-handle" className="mb-1 block text-[12px] font-medium text-stone-600">
+                  <label htmlFor="dr-handle" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
                     Handle
                   </label>
                   <input
@@ -1469,8 +1394,8 @@ function InfluencerDrawer({
                 </div>
 
                 <div className="col-span-2">
-                  <label htmlFor="dr-social-url" className="mb-1 block text-[12px] font-medium text-stone-600">
-                    Primary Social URL *
+                  <label htmlFor="dr-social-url" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
+                    Profile URL *
                   </label>
                   <input
                     id="dr-social-url"
@@ -1484,8 +1409,8 @@ function InfluencerDrawer({
                 </div>
 
                 <div className="col-span-2">
-                  <label htmlFor="dr-secondary-url" className="mb-1 block text-[12px] font-medium text-stone-600">
-                    Website / Secondary URL
+                  <label htmlFor="dr-secondary-url" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
+                    Website URL
                   </label>
                   <input
                     id="dr-secondary-url"
@@ -1498,8 +1423,22 @@ function InfluencerDrawer({
                 </div>
 
                 <div>
-                  <label htmlFor="dr-phone" className="mb-1 block text-[12px] font-medium text-stone-600">
-                    Phone Number
+                  <label htmlFor="dr-email" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
+                    Email
+                  </label>
+                  <input
+                    id="dr-email"
+                    type="email"
+                    value={form.email_address}
+                    onChange={(e) => update('email_address', e.target.value)}
+                    placeholder="clinic@example.com"
+                    className={INPUT_CLS}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="dr-phone" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
+                    Phone
                   </label>
                   <input
                     id="dr-phone"
@@ -1511,16 +1450,15 @@ function InfluencerDrawer({
                   />
                 </div>
 
-                <div>
-                  <label htmlFor="dr-email" className="mb-1 block text-[12px] font-medium text-stone-600">
-                    Email Address
+                <div className="col-span-2">
+                  <label htmlFor="dr-source" className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
+                    Contact source
                   </label>
                   <input
-                    id="dr-email"
-                    type="email"
-                    value={form.email_address}
-                    onChange={(e) => update('email_address', e.target.value)}
-                    placeholder="clinic@example.com"
+                    id="dr-source"
+                    value={form.contact_source}
+                    onChange={(e) => update('contact_source', e.target.value)}
+                    placeholder="Instagram bio, clinic website, Google Maps…"
                     className={INPUT_CLS}
                   />
                 </div>
@@ -1528,14 +1466,14 @@ function InfluencerDrawer({
             </section>
           </div>
 
-          {/* Sticky Drawer Footer */}
-          <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-stone-200/80 bg-[#F8F8F6]/70 px-6 py-4">
+          {/* Sticky Footer */}
+          <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-100 bg-[#FAFAF8] px-6 py-4">
             <div>
               {isEdit && influencer && !confirmDelete && (
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] font-medium text-rose-600 transition hover:bg-rose-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12.5px] font-medium text-rose-600 transition hover:bg-rose-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Delete
@@ -1555,7 +1493,7 @@ function InfluencerDrawer({
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
-                    className="rounded p-0.5 text-stone-500 hover:bg-white"
+                    className="rounded p-0.5 text-slate-500 hover:bg-white"
                     aria-label="Cancel delete"
                   >
                     <X className="h-3.5 w-3.5" />
@@ -1568,16 +1506,16 @@ function InfluencerDrawer({
               <button
                 type="button"
                 onClick={handleSafeClose}
-                className="rounded-lg border border-stone-200 bg-white px-3.5 py-2 text-[12.5px] font-medium text-stone-700 transition hover:bg-stone-50"
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-lg bg-teal-700 px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-teal-800 disabled:opacity-60"
+                className="rounded-xl bg-[#0F766E] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-teal-800 disabled:opacity-60"
               >
-                {saving ? 'Saving…' : isEdit ? 'Save Changes' : 'Add Creator'}
+                {saving ? 'Saving…' : isEdit ? 'Save' : 'Add Doctor'}
               </button>
             </div>
           </footer>
