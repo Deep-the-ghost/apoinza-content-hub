@@ -22,6 +22,8 @@ import {
   Rocket,
   Save,
   Send,
+  Sparkles,
+  Target,
   ThumbsUp,
   Trash2,
   X,
@@ -65,6 +67,8 @@ type HistoryFilter = 'all' | 'script' | 'hook' | 'caption'
 
 const EDITABLE_KEYS: (keyof ContentItem)[] = [
   'title',
+  'problem_solved',
+  'apoinza_feature',
   'hook',
   'script_body',
   'visual_cues',
@@ -169,11 +173,11 @@ function ScreenplayRenderer({ text }: { text: string }) {
   const lines = text.split('\n')
 
   return (
-    <div className="space-y-2.5 text-[15px] leading-[1.75] text-stone-800">
+    <div className="space-y-3 text-[15.5px] leading-[1.8] text-slate-800">
       {lines.map((rawLine, idx) => {
         const line = rawLine.trim()
         if (!line) {
-          return <div key={idx} className="h-2" />
+          return <div key={idx} className="h-2.5" />
         }
 
         // Timestamp / Beat header: e.g. [0-1s HOOK], [1-16s PROBLEM], [0:00–0:03 HOOK]
@@ -186,8 +190,8 @@ function ScreenplayRenderer({ text }: { text: string }) {
 
           if (isCueTag) {
             return (
-              <div key={idx} className="flex flex-wrap items-baseline gap-2 pt-0.5 text-[13.5px] italic text-stone-500">
-                <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[11px] font-medium not-italic text-stone-600">
+              <div key={idx} className="flex flex-wrap items-baseline gap-2 pt-0.5 text-[13.5px] italic text-slate-500">
+                <span className="rounded-md bg-slate-200/80 px-2 py-0.5 font-mono text-[11px] font-semibold not-italic text-slate-700">
                   {tag}
                 </span>
                 {rest && <span>{rest}</span>}
@@ -196,19 +200,19 @@ function ScreenplayRenderer({ text }: { text: string }) {
           }
 
           return (
-            <div key={idx} className={idx === 0 ? 'space-y-1.5' : 'space-y-1.5 pt-4'}>
+            <div key={idx} className={idx === 0 ? 'space-y-2' : 'space-y-2 pt-5'}>
               <div className="flex items-center gap-2">
                 <span
-                  className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold tracking-tight ${
+                  className={`inline-flex items-center rounded-lg px-2.5 py-1 font-mono text-[11px] font-bold tracking-wide uppercase shadow-xs ${
                     isHookTag
-                      ? 'border-teal-200 bg-teal-50 text-teal-800'
-                      : 'border-stone-200 bg-stone-100 text-stone-700'
+                      ? 'bg-[#0F766E] text-white'
+                      : 'bg-[#111315] text-slate-100'
                   }`}
                 >
                   {tag}
                 </span>
               </div>
-              {rest && <p className="text-[15px] leading-[1.75] text-stone-800">{renderInlineCues(rest)}</p>}
+              {rest && <p className="text-[15.5px] leading-[1.8] text-slate-800">{renderInlineCues(rest)}</p>}
             </div>
           )
         }
@@ -216,7 +220,7 @@ function ScreenplayRenderer({ text }: { text: string }) {
         // Standalone stage / SFX / camera cue line
         if (/^\((sfx|camera|cut|visual|b-roll|on-screen|text|music|audio)/i.test(line) || /^(sfx|camera|visual|on-screen text|cut to|b-roll)\s*:/i.test(line)) {
           return (
-            <p key={idx} className="pl-3 text-[13.5px] italic leading-relaxed text-stone-500 border-l border-stone-200">
+            <p key={idx} className="border-l-2 border-slate-300 pl-3.5 text-[13.5px] italic leading-relaxed text-slate-500">
               {line}
             </p>
           )
@@ -224,7 +228,7 @@ function ScreenplayRenderer({ text }: { text: string }) {
 
         // Markdown-style divider
         if (/^[-—_]{3,}$/.test(line)) {
-          return <hr key={idx} className="my-4 border-stone-200/80" />
+          return <hr key={idx} className="my-5 border-slate-200" />
         }
 
         // Speaker dialogue line: e.g. "DOCTOR: ...", "Receptionist (Saree): ..."
@@ -235,16 +239,16 @@ function ScreenplayRenderer({ text }: { text: string }) {
           const isMetaLabel = /^(note|tip|cta|scene|setting|location|duration|format|caption|hook)\b/i.test(speaker)
           if (isMetaLabel) {
             return (
-              <p key={idx} className="text-[14px] leading-relaxed text-stone-600">
-                <span className="font-semibold text-stone-700">{speaker}:</span>{' '}
+              <p key={idx} className="text-[14px] leading-relaxed text-slate-600">
+                <span className="font-semibold text-slate-800">{speaker}:</span>{' '}
                 {renderInlineCues(dialogue)}
               </p>
             )
           }
           return (
             <div key={idx} className="pl-0.5">
-              <p className="text-[15px] leading-[1.75] text-stone-800">
-                <span className="mr-2 font-semibold text-stone-900">{speaker}:</span>
+              <p className="text-[15.5px] leading-[1.8] text-slate-800">
+                <span className="mr-2 font-bold text-[#0F172A]">{speaker}:</span>
                 {renderInlineCues(dialogue)}
               </p>
             </div>
@@ -252,7 +256,7 @@ function ScreenplayRenderer({ text }: { text: string }) {
         }
 
         return (
-          <p key={idx} className="text-[15px] leading-[1.75] text-stone-800">
+          <p key={idx} className="text-[15.5px] leading-[1.8] text-slate-800">
             {renderInlineCues(line)}
           </p>
         )
@@ -411,6 +415,8 @@ export function ScriptEditorModal({
     try {
       await onSaveItem(item.id, {
         title: form.title,
+        problem_solved: form.problem_solved || '',
+        apoinza_feature: form.apoinza_feature || '',
         hook: form.hook,
         script_body: form.script_body,
         visual_cues: form.visual_cues,
@@ -792,17 +798,102 @@ export function ScriptEditorModal({
                     )}
                   </div>
 
+                  {/* 2-Column Problem -> Solution Brief Card (always visible at top!) */}
+                  <section className="mb-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                    <div className="rounded-2xl bg-gradient-to-br from-rose-50/90 to-amber-50/40 p-4.5 ring-1 ring-rose-200/60">
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.08em] text-rose-700 uppercase">
+                          <Target className="h-3.5 w-3.5 text-rose-600" />
+                          Problem It Solves
+                        </span>
+                        {scriptMode === 'read' && (
+                          <button
+                            type="button"
+                            onClick={() => setScriptMode('write')}
+                            className="text-[11px] font-semibold text-rose-700/80 hover:text-rose-900 hover:underline"
+                          >
+                            Edit
+                          </button>
+                        )}
+                      </div>
+                      {scriptMode === 'read' ? (
+                        form.problem_solved?.trim() ? (
+                          <p className="text-[14px] font-semibold leading-snug text-[#0F172A]">
+                            {form.problem_solved}
+                          </p>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setScriptMode('write')}
+                            className="text-[13px] italic text-rose-700/70 hover:text-rose-900"
+                          >
+                            Add the clinic pain point this reel solves…
+                          </button>
+                        )
+                      ) : (
+                        <AutoTextarea
+                          value={form.problem_solved || ''}
+                          onChange={(val) => setForm((prev) => ({ ...prev, problem_solved: val }))}
+                          placeholder="e.g. Missed 11 PM WhatsApp enquiries turning into lost patients"
+                          minRows={2}
+                          className="text-[14px] font-medium leading-snug text-[#0F172A] placeholder:text-rose-400"
+                        />
+                      )}
+                    </div>
+
+                    <div className="rounded-2xl bg-gradient-to-br from-teal-50/90 to-emerald-50/35 p-4.5 ring-1 ring-teal-200/70">
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.08em] text-teal-800 uppercase">
+                          <Sparkles className="h-3.5 w-3.5 text-teal-600" />
+                          Apoinza Feature / Service
+                        </span>
+                        {scriptMode === 'read' && (
+                          <button
+                            type="button"
+                            onClick={() => setScriptMode('write')}
+                            className="text-[11px] font-semibold text-teal-700/80 hover:text-teal-950 hover:underline"
+                          >
+                            Edit
+                          </button>
+                        )}
+                      </div>
+                      {scriptMode === 'read' ? (
+                        form.apoinza_feature?.trim() ? (
+                          <p className="text-[14px] font-semibold leading-snug text-[#0F172A]">
+                            {form.apoinza_feature}
+                          </p>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setScriptMode('write')}
+                            className="text-[13px] italic text-teal-700/70 hover:text-teal-900"
+                          >
+                            Add which Apoinza feature or service we are highlighting…
+                          </button>
+                        )
+                      ) : (
+                        <AutoTextarea
+                          value={form.apoinza_feature || ''}
+                          onChange={(val) => setForm((prev) => ({ ...prev, apoinza_feature: val }))}
+                          placeholder="e.g. 24/7 WhatsApp Booking & AI Auto-Reply"
+                          minRows={2}
+                          className="text-[14px] font-medium leading-snug text-[#0F172A] placeholder:text-teal-500/60"
+                        />
+                      )}
+                    </div>
+                  </section>
+
                   {/* Hook Callout Box */}
-                  <section className="mb-7 rounded-r-xl border-l-2 border-teal-600 bg-teal-50/55 px-5 py-4">
+                  <section className="mb-7 rounded-2xl border-l-4 border-[#0F766E] bg-[#111315] px-5 py-4.5 text-white shadow-sm">
                     <div className="mb-1.5 flex items-center justify-between">
-                      <span className="text-[12px] font-semibold text-teal-800">
+                      <span className="text-[11px] font-bold tracking-[0.08em] text-[#5EEAD4] uppercase">
                         0–1s Thumb-Stop Hook
                       </span>
                       {scriptMode === 'read' && (
                         <button
                           type="button"
                           onClick={() => setScriptMode('write')}
-                          className="text-[11.5px] font-medium text-teal-700 hover:underline"
+                          className="text-[11.5px] font-semibold text-slate-300 hover:text-white hover:underline"
                         >
                           Edit
                         </button>
@@ -810,14 +901,14 @@ export function ScriptEditorModal({
                     </div>
                     {scriptMode === 'read' ? (
                       form.hook?.trim() ? (
-                        <p className="text-[16px] font-medium leading-relaxed text-stone-900">
+                        <p className="text-[16px] font-medium leading-relaxed text-white">
                           {form.hook}
                         </p>
                       ) : (
                         <button
                           type="button"
                           onClick={() => setScriptMode('write')}
-                          className="text-[14px] italic text-teal-700/70 hover:text-teal-800"
+                          className="text-[14px] italic text-slate-400 hover:text-white"
                         >
                           Add the opening hook line…
                         </button>
@@ -828,7 +919,7 @@ export function ScriptEditorModal({
                         onChange={(val) => setForm((prev) => ({ ...prev, hook: val }))}
                         placeholder="Write the scroll-stopping line for the first second…"
                         minRows={2}
-                        className="text-[16px] font-medium leading-relaxed text-stone-900 placeholder:text-teal-700/40"
+                        className="text-[16px] font-medium leading-relaxed text-white placeholder:text-slate-500"
                       />
                     )}
                   </section>
@@ -836,9 +927,11 @@ export function ScriptEditorModal({
                   {/* Full Screenplay Body */}
                   <section className="pb-6">
                     <div className="mb-3 flex items-center justify-between">
-                      <h3 className="text-[13px] font-semibold text-stone-700">Screenplay</h3>
+                      <h3 className="text-[12px] font-bold tracking-[0.07em] text-slate-500 uppercase">
+                        Screenplay
+                      </h3>
                       {scriptMode === 'write' && (
-                        <span className="text-[11.5px] text-stone-400">
+                        <span className="text-[11.5px] text-slate-400">
                           Use [0-1s HOOK], SPEAKER: line, (SFX: cue)
                         </span>
                       )}
@@ -848,17 +941,17 @@ export function ScriptEditorModal({
                       hasScript ? (
                         <div
                           onDoubleClick={() => setScriptMode('write')}
-                          className="min-h-[160px] rounded-xl py-1"
+                          className="min-h-[160px] rounded-2xl bg-[#FAF9F6] p-6 ring-1 ring-slate-900/[0.06] sm:p-7"
                         >
                           <ScreenplayRenderer text={form.script_body || ''} />
                         </div>
                       ) : (
-                        <div className="rounded-xl border border-dashed border-stone-200 bg-stone-50/50 px-6 py-10 text-center">
-                          <p className="text-[14px] font-medium text-stone-600">No script written yet</p>
+                        <div className="rounded-2xl border border-dashed border-slate-300 bg-[#FAF9F6] px-6 py-12 text-center">
+                          <p className="text-[14.5px] font-semibold text-slate-700">No script written yet</p>
                           <button
                             type="button"
                             onClick={() => setScriptMode('write')}
-                            className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-1.5 text-[12.5px] font-medium text-white hover:bg-teal-800"
+                            className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-[#0D9488]"
                           >
                             <PenLine className="h-3.5 w-3.5" />
                             Start writing
@@ -866,13 +959,13 @@ export function ScriptEditorModal({
                         </div>
                       )
                     ) : (
-                      <div className="rounded-xl border border-stone-200 bg-white px-4 py-3.5 transition focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600/10">
+                      <div className="rounded-2xl border border-slate-200 bg-white px-5 py-4 transition focus-within:border-[#0F766E] focus-within:ring-2 focus-within:ring-teal-600/15">
                         <AutoTextarea
                           value={form.script_body || ''}
                           onChange={(val) => setForm((prev) => ({ ...prev, script_body: val }))}
                           placeholder={`[0-1s HOOK]\nDOCTOR: ...\n\n[1-16s CONFLICT]\nRECEPTIONIST (SAREE): ...\n(SFX: phone ringing non-stop)\n\n[16-26s APOINZA SOLUTION]\n...\n\n[26-30s CTA]\n...`}
                           minRows={12}
-                          className="text-[15px] leading-[1.75] text-stone-800 placeholder:text-stone-300"
+                          className="text-[15.5px] leading-[1.8] text-slate-800 placeholder:text-slate-300"
                         />
                       </div>
                     )}

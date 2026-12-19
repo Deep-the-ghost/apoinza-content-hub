@@ -510,33 +510,46 @@ export function GrowthStrategyView({
     <div className="mx-auto max-w-5xl space-y-8 pb-12">
       {/* Top Hero Strip */}
       <header className="space-y-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1.5">
-            <h1 className="text-2xl font-semibold tracking-[-0.025em] text-stone-900 sm:text-[26px]">
-              Growth Roadmap
-            </h1>
-            <p className="max-w-xl text-[14.5px] leading-relaxed text-stone-600">
-              Our step-by-step path from {northStar.current_clinics} to {northStar.target_clinics}{' '}
-              paying clinics without burning VC cash.
-            </p>
-          </div>
+        <div className="surface-obsidian rounded-2xl p-6 text-white sm:p-7">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-semibold tracking-[0.1em] text-[#5EEAD4] uppercase">
+                4-Step Execution Playbook
+              </p>
+              <h2 className="text-[26px] font-bold tracking-[-0.03em] text-white sm:text-[30px]">
+                {northStar.current_clinics} → {northStar.target_clinics} Paying Clinics
+              </h2>
+              <p className="max-w-xl text-[14px] leading-relaxed text-slate-400">
+                Our step-by-step growth sequence without burning VC cash. Click any play to read or edit its execution brief.
+              </p>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-[13px] text-stone-500 tabular-nums">
-              <span className="font-medium text-stone-800">{statusSummary.planned}</span> Planned
-              <span className="mx-1.5 text-stone-300">·</span>
-              <span className="font-medium text-stone-800">{statusSummary.active}</span> Active
-              <span className="mx-1.5 text-stone-300">·</span>
-              <span className="font-medium text-teal-700">{statusSummary.won}</span> Won
-            </p>
-            <button
-              type="button"
-              onClick={onOpenCreate}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200/90 bg-white px-3.5 py-2 text-[13px] font-medium text-stone-800 transition-colors hover:border-stone-300 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/30"
-            >
-              <Plus className="h-3.5 w-3.5 text-stone-500" aria-hidden="true" />
-              Add Play
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-3 rounded-xl bg-white/[0.08] px-4 py-2.5 text-[13px] tabular-nums">
+                <span>
+                  <span className="font-bold text-white">{statusSummary.planned}</span>{' '}
+                  <span className="text-slate-400">Planned</span>
+                </span>
+                <span className="h-3.5 w-px bg-white/15" />
+                <span>
+                  <span className="font-bold text-amber-300">{statusSummary.active}</span>{' '}
+                  <span className="text-slate-400">Active</span>
+                </span>
+                <span className="h-3.5 w-px bg-white/15" />
+                <span>
+                  <span className="font-bold text-[#5EEAD4]">{statusSummary.won}</span>{' '}
+                  <span className="text-slate-400">Won</span>
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenCreate}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#14B8A6] px-4 py-2.5 text-[13px] font-bold text-[#042F2E] transition-all hover:bg-[#2DD4BF]"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Add Play
+              </button>
+            </div>
           </div>
         </div>
 
@@ -544,7 +557,7 @@ export function GrowthStrategyView({
         <div
           role="tablist"
           aria-label="Growth strategy views"
-          className="inline-flex w-full overflow-x-auto rounded-xl border border-stone-200/80 bg-stone-100/80 p-1 sm:w-auto"
+          className="inline-flex w-full overflow-x-auto rounded-2xl bg-slate-200/70 p-1.5 sm:w-auto"
         >
           {(
             [
@@ -561,17 +574,17 @@ export function GrowthStrategyView({
                 type="button"
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/30 ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2 text-[13.5px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/30 ${
                   isActive
-                    ? 'bg-white text-stone-900 shadow-xs'
-                    : 'text-stone-600 hover:text-stone-900'
+                    ? 'bg-white text-[#0F172A] shadow-xs'
+                    : 'text-slate-600 hover:text-[#0F172A]'
                 }`}
               >
                 <span>{tab.label}</span>
                 {'count' in tab && (
                   <span
-                    className={`text-[12px] tabular-nums ${
-                      isActive ? 'text-stone-500' : 'text-stone-400'
+                    className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
+                      isActive ? 'bg-teal-50 text-[#0F766E]' : 'bg-slate-300/60 text-slate-600'
                     }`}
                   >
                     {tab.count}
@@ -589,68 +602,83 @@ export function GrowthStrategyView({
           {groupedPhases.map(({ phase, items, doneCount, activeCount }, index) => {
             const isLast = index === groupedPhases.length - 1
             const pct = items.length > 0 ? Math.round((doneCount / items.length) * 100) : 0
+            const isDone = doneCount === items.length && items.length > 0
+            const phaseAccent = [
+              'bg-teal-50/75 border-teal-100',
+              'bg-amber-50/65 border-amber-100',
+              'bg-indigo-50/60 border-indigo-100',
+              'bg-slate-100/80 border-slate-200/80',
+            ][index % 4]
+
             return (
-              <div key={phase.id} className="relative flex gap-4 sm:gap-6">
-                {/* Vertical Timeline Rail */}
+              <div key={phase.id} className="relative flex gap-4 sm:gap-7">
+                {/* Bold Vertical Timeline Rail */}
                 <div className="flex flex-col items-center">
                   <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-[13px] font-semibold tabular-nums transition-colors ${
-                      doneCount === items.length && items.length > 0
-                        ? 'border-teal-700 bg-teal-700 text-white'
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-[14px] font-bold tabular-nums shadow-sm transition-all ${
+                      isDone
+                        ? 'bg-[#0F766E] text-white shadow-[0_4px_14px_-2px_rgba(15,118,110,0.45)]'
                         : activeCount > 0
-                          ? 'border-teal-600 bg-teal-50 text-teal-800'
-                          : 'border-stone-200 bg-white text-stone-700'
+                          ? 'bg-[#111315] text-[#5EEAD4] ring-2 ring-[#14B8A6]/40'
+                          : 'bg-white text-[#0F172A] ring-1 ring-slate-900/10'
                     }`}
                   >
-                    {doneCount === items.length && items.length > 0 ? (
-                      <Check className="h-4 w-4" aria-hidden="true" />
+                    {isDone ? (
+                      <Check className="h-5 w-5" aria-hidden="true" />
                     ) : (
                       phase.step
                     )}
                   </div>
-                  {!isLast && <div className="my-2 w-px flex-1 bg-stone-200/90" />}
+                  {!isLast && (
+                    <div
+                      className="my-2.5 w-[2px] flex-1 rounded-full bg-gradient-to-b from-[#0F766E]/45 via-slate-300/70 to-slate-200/70"
+                      aria-hidden="true"
+                    />
+                  )}
                 </div>
 
-                {/* Phase Content */}
-                <div className={`min-w-0 flex-1 ${isLast ? 'pb-2' : 'pb-10'}`}>
-                  <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-stone-900">
-                          {phase.title}
-                        </h2>
-                        <span className="inline-flex items-center rounded-full border border-stone-200/80 bg-white px-2.5 py-0.5 text-[12px] font-medium text-stone-600">
-                          {phase.timing} · {phase.budget}
-                        </span>
-                      </div>
-                      <p className="max-w-2xl text-[14px] leading-relaxed text-stone-500">
-                        {phase.goal}
-                      </p>
-                    </div>
-
-                    {items.length > 0 && (
-                      <div className="flex shrink-0 items-center gap-2.5 pt-0.5 sm:pt-1">
-                        <div className="h-1.5 w-20 overflow-hidden rounded-full bg-stone-200/70">
-                          <div
-                            className="h-full rounded-full bg-teal-700 transition-[width] duration-300"
-                            style={{ width: `${pct}%` }}
-                          />
+                {/* Elevated Phase Card with Tinted Header Strip */}
+                <div className={`min-w-0 flex-1 ${isLast ? 'pb-2' : 'pb-9'}`}>
+                  <div className="surface-card overflow-hidden">
+                    <div
+                      className={`flex flex-col gap-3 border-b px-6 py-5 sm:flex-row sm:items-center sm:justify-between ${phaseAccent}`}
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[#0F172A]">
+                            {phase.title}
+                          </h2>
+                          <span className="inline-flex items-center rounded-full bg-white/90 px-2.5 py-0.5 text-[11.5px] font-semibold text-slate-700 shadow-2xs">
+                            {phase.timing} · {phase.budget}
+                          </span>
                         </div>
-                        <span className="text-[12.5px] font-medium text-stone-500 tabular-nums">
-                          {doneCount}/{items.length} done
-                        </span>
+                        <p className="max-w-2xl text-[13.5px] leading-relaxed text-slate-600">
+                          {phase.goal}
+                        </p>
                       </div>
-                    )}
-                  </div>
 
-                  {/* Phase Rows Card */}
-                  {items.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-stone-200 bg-white/60 px-5 py-4 text-[13.5px] text-stone-400">
-                      No plays assigned to this step yet.
+                      {items.length > 0 && (
+                        <div className="flex shrink-0 items-center gap-2.5">
+                          <div className="h-2 w-24 overflow-hidden rounded-full bg-white/90 shadow-inner">
+                            <div
+                              className="h-full rounded-full bg-[#0F766E] transition-[width] duration-300"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <span className="text-[12px] font-bold text-slate-700 tabular-nums">
+                            {doneCount}/{items.length}
+                          </span>
+                        </div>
+                      )}
                     </div>
-                  ) : (
-                    <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white">
-                      <div className="divide-y divide-stone-100">
+
+                    {/* Phase Rows */}
+                    {items.length === 0 ? (
+                      <div className="px-6 py-5 text-[13.5px] text-slate-400">
+                        No plays assigned to this step yet.
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-slate-900/[0.06]">
                         {items.map((play) => {
                           const isBusy = busyId === play.id
                           return (
@@ -665,22 +693,22 @@ export function GrowthStrategyView({
                                   openRead(play)
                                 }
                               }}
-                              className="group flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-stone-50/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-600/30 sm:flex-row sm:items-center sm:justify-between cursor-pointer"
+                              className="group flex cursor-pointer flex-col gap-3 px-6 py-4.5 transition-colors hover:bg-[#F7F6F3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-600/30 sm:flex-row sm:items-center sm:justify-between"
                             >
-                              <div className="min-w-0 flex-1 space-y-0.5">
-                                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                              <div className="min-w-0 flex-1 space-y-1">
+                                <div className="flex flex-wrap items-center gap-2.5">
                                   <span
                                     translate="no"
-                                    className="font-mono text-[12px] font-medium text-stone-400"
+                                    className="rounded-md bg-[#111315] px-2 py-0.5 font-mono text-[11px] font-bold text-slate-100"
                                   >
                                     {play.code}
                                   </span>
-                                  <h3 className="text-[14.5px] font-semibold text-stone-900 group-hover:text-teal-800">
+                                  <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[#0F172A] transition-colors group-hover:text-[#0F766E]">
                                     {play.title}
                                   </h3>
                                 </div>
                                 {play.summary && (
-                                  <p className="line-clamp-1 max-w-2xl text-[13.5px] text-stone-500">
+                                  <p className="line-clamp-1 max-w-2xl text-[13.5px] text-slate-500">
                                     {play.summary}
                                   </p>
                                 )}
@@ -691,7 +719,7 @@ export function GrowthStrategyView({
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 {play.budget_tier && (
-                                  <span className="rounded-lg bg-stone-100 px-2.5 py-1 text-[12px] font-medium text-stone-600 whitespace-nowrap">
+                                  <span className="whitespace-nowrap rounded-lg bg-[#F4F3EF] px-2.5 py-1 text-[12px] font-semibold text-slate-700">
                                     {play.budget_tier}
                                   </span>
                                 )}
@@ -702,7 +730,7 @@ export function GrowthStrategyView({
                                   onChange={(e) =>
                                     void handleStatusChange(play, e.target.value as StrategyStatus)
                                   }
-                                  className={`rounded-lg border px-2.5 py-1 text-[12.5px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-teal-600/30 disabled:opacity-60 ${getStatusTone(
+                                  className={`rounded-lg border px-2.5 py-1 text-[12.5px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-teal-600/30 disabled:opacity-60 ${getStatusTone(
                                     play.status,
                                   )}`}
                                 >
@@ -715,7 +743,7 @@ export function GrowthStrategyView({
                                 <button
                                   type="button"
                                   onClick={() => openRead(play)}
-                                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[13px] font-medium text-stone-500 transition-colors hover:bg-stone-100 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/30"
+                                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[13px] font-semibold text-slate-500 transition-colors hover:bg-slate-200/60 hover:text-[#0F766E]"
                                 >
                                   <span>Open</span>
                                   <ArrowRight
@@ -728,8 +756,8 @@ export function GrowthStrategyView({
                           )
                         })}
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               </div>
             )
@@ -740,24 +768,24 @@ export function GrowthStrategyView({
       {/* TAB 2: GREXA AI TEARDOWN */}
       {activeTab === 'grexa' && (
         <section aria-label="Grexa AI teardown" className="space-y-5">
-          <div className="rounded-2xl border border-stone-200/80 bg-white px-5 py-4">
-            <p className="text-[14.5px] leading-relaxed text-stone-700">
+          <div className="surface-card px-6 py-5">
+            <p className="text-[14.5px] leading-relaxed text-slate-700">
               Same city (Navi Mumbai), ₹15.5 Cr seed round. Here&apos;s every lever they used — and
               how we beat them on low budget.
             </p>
           </div>
 
           {grexaPlays.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-14 text-center">
-              <p className="text-[15px] font-medium text-stone-800">
+            <div className="surface-card px-6 py-14 text-center">
+              <p className="text-[15px] font-semibold text-[#0F172A]">
                 No Grexa AI breakdown cards yet
               </p>
-              <p className="mt-1 text-[13.5px] text-stone-500">
+              <p className="mt-1 text-[13.5px] text-slate-500">
                 Add a play with category Grexa AI Analysis to compare their tactics side by side.
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               {grexaPlays.map((play) => (
                 <article
                   key={play.id}
@@ -770,32 +798,32 @@ export function GrowthStrategyView({
                       openRead(play)
                     }
                   }}
-                  className="group flex flex-col rounded-2xl border border-stone-200/80 bg-white p-6 transition-colors hover:border-teal-600/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/30 cursor-pointer"
+                  className="surface-card-hover group flex cursor-pointer flex-col p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600/30"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
                       translate="no"
-                      className="font-mono text-[12px] font-medium text-stone-400"
+                      className="rounded-md bg-[#111315] px-2 py-0.5 font-mono text-[11px] font-bold text-slate-100"
                     >
                       {play.code}
                     </span>
                     {play.channel && (
-                      <span className="text-[12px] font-medium text-stone-500">{play.channel}</span>
+                      <span className="text-[12px] font-semibold text-slate-500">{play.channel}</span>
                     )}
                   </div>
 
-                  <h3 className="mt-2.5 text-[16.5px] font-semibold leading-snug tracking-[-0.01em] text-stone-900 group-hover:text-teal-800">
+                  <h3 className="mt-3 text-[17px] font-bold leading-snug tracking-[-0.015em] text-[#0F172A] group-hover:text-[#0F766E]">
                     {play.title}
                   </h3>
 
                   {play.summary && (
-                    <p className="mt-2 line-clamp-2 text-[14px] leading-relaxed text-stone-600">
+                    <p className="mt-2 line-clamp-2 text-[14px] leading-relaxed text-slate-600">
                       {play.summary}
                     </p>
                   )}
 
                   {(play.expected_impact || play.kpi_target) && (
-                    <div className="mt-4 rounded-xl border border-stone-100 bg-stone-50 px-4 py-3 text-[13px]">
+                    <div className="mt-4 rounded-xl bg-[#F7F6F3] px-4 py-3 text-[13px]">
                       {play.kpi_target ? (
                         <div className="flex items-baseline justify-between gap-3">
                           <span className="text-stone-500">Key takeaway</span>

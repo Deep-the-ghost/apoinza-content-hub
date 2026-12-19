@@ -49,6 +49,8 @@ export interface ContentItem {
   stream: ContentStream
   seq_number: number
   title: string
+  problem_solved: string
+  apoinza_feature: string
   hook: string
   script_body: string
   visual_cues: string

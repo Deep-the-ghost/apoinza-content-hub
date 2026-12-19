@@ -193,6 +193,29 @@ function exportInfluencersCsv(rows: Influencer[]) {
 const INPUT_CLS =
   'w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-[13.5px] text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10'
 
+const AVATAR_TONES = [
+  'bg-teal-100 text-teal-800',
+  'bg-indigo-100 text-indigo-800',
+  'bg-amber-100 text-amber-800',
+  'bg-rose-100 text-rose-800',
+  'bg-sky-100 text-sky-800',
+  'bg-emerald-100 text-emerald-800',
+]
+
+function getInitials(name: string): string {
+  const clean = name.replace(/^(dr\.?|prof\.?)\s+/i, '').trim()
+  const parts = clean.split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'DR'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+}
+
+function getAvatarTone(name: string): string {
+  let hash = 0
+  for (let i = 0; i < name.length; i += 1) hash = (hash + name.charCodeAt(i)) % AVATAR_TONES.length
+  return AVATAR_TONES[hash]
+}
+
 function CopyButton({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false)
   return (
@@ -424,35 +447,35 @@ export function InfluencersView({
       </div>
 
       {/* Clean 4-Stat Minimal Row */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-xl border border-stone-200/80 bg-white px-5 py-4">
-          <p className="text-[12px] font-medium text-stone-500">Total Creators</p>
-          <p className="mt-1.5 text-[26px] font-bold leading-none tracking-tight text-stone-900 tabular-nums">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="surface-card px-5 py-5">
+          <p className="text-[11px] font-semibold tracking-[0.06em] text-slate-500 uppercase">Total Creators</p>
+          <p className="mt-2 text-[30px] font-bold leading-none tracking-[-0.03em] text-[#0F172A] tabular-nums">
             {kpis.total}
           </p>
         </div>
-        <div className="rounded-xl border border-stone-200/80 bg-white px-5 py-4">
-          <p className="text-[12px] font-medium text-stone-500">Contacted</p>
-          <p className="mt-1.5 text-[26px] font-bold leading-none tracking-tight text-teal-700 tabular-nums">
+        <div className="surface-card px-5 py-5">
+          <p className="text-[11px] font-semibold tracking-[0.06em] text-slate-500 uppercase">Contacted</p>
+          <p className="mt-2 text-[30px] font-bold leading-none tracking-[-0.03em] text-[#0F766E] tabular-nums">
             {kpis.contacted}
           </p>
         </div>
-        <div className="rounded-xl border border-stone-200/80 bg-white px-5 py-4">
-          <p className="text-[12px] font-medium text-stone-500">Replied / Negotiating</p>
-          <p className="mt-1.5 text-[26px] font-bold leading-none tracking-tight text-stone-900 tabular-nums">
+        <div className="surface-card px-5 py-5">
+          <p className="text-[11px] font-semibold tracking-[0.06em] text-slate-500 uppercase">Replied / Negotiating</p>
+          <p className="mt-2 text-[30px] font-bold leading-none tracking-[-0.03em] text-[#0F172A] tabular-nums">
             {kpis.replied}
           </p>
         </div>
-        <div className="rounded-xl border border-stone-200/80 bg-white px-5 py-4">
-          <p className="text-[12px] font-medium text-stone-500">With Direct Contact</p>
-          <p className="mt-1.5 text-[26px] font-bold leading-none tracking-tight text-stone-900 tabular-nums">
+        <div className="surface-card px-5 py-5">
+          <p className="text-[11px] font-semibold tracking-[0.06em] text-slate-500 uppercase">With Direct Contact</p>
+          <p className="mt-2 text-[30px] font-bold leading-none tracking-[-0.03em] text-[#0F172A] tabular-nums">
             {kpis.withContact}
           </p>
         </div>
       </div>
 
       {/* Single Clean Filter Bar */}
-      <div className="space-y-3 rounded-xl border border-stone-200/80 bg-white p-4">
+      <div className="surface-card space-y-3.5 p-5">
         <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
           <div className="relative flex-1">
             <Search
@@ -581,11 +604,11 @@ export function InfluencersView({
       ) : (
         <>
           {/* Airy Desktop Table — 5 columns only */}
-          <div className="hidden overflow-hidden rounded-xl border border-stone-200/80 bg-white lg:block">
+          <div className="surface-card hidden overflow-hidden lg:block">
             <div className="overflow-x-auto">
               <table className="w-full text-left">
                 <thead>
-                  <tr className="border-b border-stone-200/70 bg-[#F8F8F6]/80 text-[12px] font-medium text-stone-500">
+                  <tr className="border-b border-slate-900/[0.06] bg-[#FAFAF8] text-[11px] font-semibold tracking-[0.06em] text-slate-500 uppercase">
                     <th className="px-5 py-3.5">Doctor &amp; Clinic</th>
                     <th className="px-5 py-3.5">Specialty &amp; Reach</th>
                     <th className="px-5 py-3.5">Direct Contact</th>
@@ -593,7 +616,7 @@ export function InfluencersView({
                     <th className="px-5 py-3.5">Next Step</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100">
+                <tbody className="divide-y divide-slate-900/[0.06]">
                   {filtered.map((inf) => {
                     const pMeta = PRIORITY_META[inf.priority] || PRIORITY_META.medium
                     const sMeta =
@@ -610,20 +633,29 @@ export function InfluencersView({
                           setFocusOutcome(false)
                           setEditing(inf)
                         }}
-                        className="group cursor-pointer transition-colors hover:bg-[#F8F8F6]/70"
+                        className="group cursor-pointer transition-colors hover:bg-[#F7F6F3]"
                       >
                         {/* 1. Doctor & Clinic */}
-                        <td className="px-5 py-4">
-                          <div className="flex items-start gap-2.5">
-                            <span
-                              title={`${pMeta.label} priority`}
-                              className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${pMeta.dot}`}
-                            />
+                        <td className="px-5 py-4.5">
+                          <div className="flex items-center gap-3">
+                            <div className="relative shrink-0">
+                              <div
+                                className={`flex h-9 w-9 items-center justify-center rounded-full text-[12px] font-bold tracking-tight ${getAvatarTone(
+                                  inf.name,
+                                )}`}
+                              >
+                                {getInitials(inf.name)}
+                              </div>
+                              <span
+                                title={`${pMeta.label} priority`}
+                                className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${pMeta.dot}`}
+                              />
+                            </div>
                             <div className="min-w-0">
-                              <p className="text-[14px] font-semibold text-stone-900 leading-snug">
+                              <p className="text-[14px] font-semibold leading-snug text-[#0F172A] transition-colors group-hover:text-[#0F766E]">
                                 {inf.name}
                               </p>
-                              <p className="mt-0.5 text-[12.5px] text-stone-500 truncate max-w-[230px]">
+                              <p className="mt-0.5 max-w-[230px] truncate text-[12.5px] text-slate-500">
                                 {[inf.clinic_name, inf.city].filter(Boolean).join(' · ') || 'Clinic details pending'}
                               </p>
                             </div>
