@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react'
-import { ArrowRight, CheckCircle2, Film, History, Lock, ShieldCheck } from 'lucide-react'
+import { ArrowRight, CheckCircle2, History, Lock, ShieldCheck } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 export function AuthView() {
@@ -42,7 +42,7 @@ export function AuthView() {
         if (signUpErr) throw signUpErr
         if (data.user && !data.session) {
           setNotice(
-            'Account created! Check your email to confirm your address, then sign in here.',
+            'Account created. Check your email to confirm your address, then sign in here.',
           )
           setMode('login')
         }
@@ -55,104 +55,103 @@ export function AuthView() {
   }
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-[#F6F7F8] lg:grid-cols-12">
-      {/* Left studio panel */}
-      <div className="relative hidden flex-col justify-between bg-[#0F2422] p-12 text-white lg:col-span-6 lg:flex">
+    <div className="grid min-h-screen grid-cols-1 bg-[#F8F8F6] lg:grid-cols-12">
+      {/* Left Editorial Studio Panel */}
+      <div className="relative hidden flex-col justify-between bg-[#0F2422] p-14 text-white lg:col-span-6 lg:flex">
         <div>
-          <div className="inline-flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-500/20 text-teal-300 ring-1 ring-teal-400/30">
-              <Film className="h-5 w-5" />
+          <div className="inline-flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white">
+              <span className="text-base font-bold">A</span>
             </div>
-            <span className="text-lg font-bold tracking-tight">Apoinza</span>
-            <span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-medium text-teal-200">
-              Content Hub
-            </span>
+            <div>
+              <p className="text-[16px] font-semibold tracking-[-0.02em]">Apoinza</p>
+              <p className="text-xs text-teal-200/80">Content Hub</p>
+            </div>
           </div>
 
-          <h1 className="mt-14 max-w-md text-4xl font-bold leading-[1.12] tracking-tight text-white">
-            Every reel, ad, script, and result — in one calm workspace.
+          <h1 className="mt-16 max-w-md text-[38px] font-semibold leading-[1.14] tracking-[-0.03em] text-white">
+            Every script, ad, roadmap, and result in one calm studio.
           </h1>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-300">
-            Keep organic series, paid ad variants, founder feedback, view analytics, and
-            full edit history organized so the whole Apoinza team moves fast toward 100
-            paying clinics.
+          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-stone-300">
+            Organize organic series, paid campaigns, creator outreach, and live team feedback as
+            Apoinza scales from 12 to 100 paying clinics.
           </p>
 
-          <div className="mt-10 space-y-4">
+          <div className="mt-12 space-y-5">
             {[
               {
                 icon: CheckCircle2,
-                title: 'Sequential codes that never clash',
-                desc: 'Organic S01-E01, paid AD01-V1, and special SP01-E01 stay cleanly separated.',
+                title: 'Clean sequential codes',
+                desc: 'Organic S01-E01, paid AD01-V01, and special SP01-E01 stay clearly organized.',
               },
               {
                 icon: History,
-                title: 'Full audit trail & 1-click restore',
-                desc: 'Every script edit, note, status change, and view update logs who did what and when.',
+                title: 'Full audit trail',
+                desc: 'Every edit, note, status change, and view update records who made it and when.',
               },
               {
                 icon: ShieldCheck,
                 title: 'Private team workspace',
-                desc: 'Protected with email/password sign-in for Apoinza team members.',
+                desc: 'Protected access strictly for Apoinza founders and team members.',
               },
             ].map((item) => (
-              <div key={item.title} className="flex items-start gap-3">
-                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-teal-500/15 text-teal-300">
-                  <item.icon className="h-3.5 w-3.5" />
+              <div key={item.title} className="flex items-start gap-3.5">
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-500/15 text-teal-300">
+                  <item.icon className="h-4 w-4" />
                 </div>
                 <div>
                   <p className="text-sm font-medium text-white">{item.title}</p>
-                  <p className="text-xs leading-relaxed text-slate-400">{item.desc}</p>
+                  <p className="mt-0.5 text-[13px] leading-relaxed text-stone-400">{item.desc}</p>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="border-t border-white/10 pt-5 text-xs text-slate-400">
-          apoinza.com · Internal marketing & creative operations dashboard
+        <div className="border-t border-white/10 pt-6 text-xs text-stone-400">
+          apoinza.com · Internal marketing and creative operations
         </div>
       </div>
 
-      {/* Right auth card */}
+      {/* Right Auth Card */}
       <div className="flex items-center justify-center p-6 sm:p-10 lg:col-span-6">
-        <div className="w-full max-w-md">
-          <div className="mb-8 flex items-center gap-2.5 lg:hidden">
+        <div className="w-full max-w-[420px]">
+          <div className="mb-8 flex items-center gap-3 lg:hidden">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white">
-              <Film className="h-5 w-5" />
+              <span className="text-base font-bold">A</span>
             </div>
             <div>
-              <p className="text-base font-bold text-slate-900">Apoinza Content Hub</p>
-              <p className="text-xs text-slate-500">Scripts, analytics & team audit log</p>
+              <p className="text-base font-semibold text-stone-900">Apoinza Content Hub</p>
+              <p className="text-xs text-stone-500">Scripts, roadmap and team audit log</p>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm sm:p-8">
+          <div className="surface-card p-8">
             <div className="mb-6">
-              <h2 className="text-xl font-bold tracking-tight text-slate-900">
-                {mode === 'login' ? 'Sign in to workspace' : 'Create your team account'}
+              <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-stone-900">
+                {mode === 'login' ? 'Sign in to workspace' : 'Create team account'}
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1.5 text-[13px] text-stone-500">
                 {mode === 'login'
                   ? 'Use your Apoinza team email and password.'
-                  : 'Your name appears on every script, note, and metric you update.'}
+                  : 'Your name appears on every script, note, and update.'}
               </p>
             </div>
 
-            <div className="mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+            <div className="mb-6 grid grid-cols-2 rounded-xl bg-stone-100 p-1">
               <button
                 type="button"
                 onClick={() => {
                   setMode('login')
                   setError(null)
                 }}
-                className={`rounded-lg py-2 text-xs font-semibold transition ${
+                className={`rounded-lg py-2 text-[13px] font-medium transition-colors ${
                   mode === 'login'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-700'
+                    ? 'bg-white font-semibold text-stone-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                    : 'text-stone-500 hover:text-stone-700'
                 }`}
               >
-                Sign In
+                Sign in
               </button>
               <button
                 type="button"
@@ -160,24 +159,24 @@ export function AuthView() {
                   setMode('signup')
                   setError(null)
                 }}
-                className={`rounded-lg py-2 text-xs font-semibold transition ${
+                className={`rounded-lg py-2 text-[13px] font-medium transition-colors ${
                   mode === 'signup'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-700'
+                    ? 'bg-white font-semibold text-stone-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                    : 'text-stone-500 hover:text-stone-700'
                 }`}
               >
-                Create Account
+                Create account
               </button>
             </div>
 
             {error && (
-              <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+              <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] font-medium text-rose-700">
                 {error}
               </div>
             )}
 
             {notice && (
-              <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
+              <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] font-medium text-emerald-800">
                 {notice}
               </div>
             )}
@@ -186,8 +185,8 @@ export function AuthView() {
               {mode === 'signup' && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="sm:col-span-2">
-                    <label className="mb-1.5 block text-xs font-medium text-slate-700">
-                      Full Name
+                    <label className="mb-1.5 block text-[13px] font-medium text-stone-700">
+                      Full name
                     </label>
                     <input
                       type="text"
@@ -195,27 +194,27 @@ export function AuthView() {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. Deep / Rahul"
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                      className="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                    <label className="mb-1.5 block text-[13px] font-medium text-stone-700">
                       Role
                     </label>
                     <input
                       type="text"
                       value={role}
                       onChange={(e) => setRole(e.target.value)}
-                      placeholder="e.g. Co-Founder"
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                      placeholder="Founder"
+                      className="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
                     />
                   </div>
                 </div>
               )}
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">
-                  Email Address
+                <label className="mb-1.5 block text-[13px] font-medium text-stone-700">
+                  Email address
                 </label>
                 <input
                   type="email"
@@ -223,12 +222,12 @@ export function AuthView() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@apoinza.com"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                  className="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-[13px] font-medium text-stone-700">
                   Password
                 </label>
                 <input
@@ -238,26 +237,26 @@ export function AuthView() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 6 characters"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                  className="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-60"
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-60"
               >
                 {loading
                   ? 'Please wait...'
                   : mode === 'login'
-                    ? 'Sign In'
-                    : 'Create Account & Enter'}
+                    ? 'Sign in'
+                    : 'Create account'}
                 {!loading && <ArrowRight className="h-4 w-4" />}
               </button>
             </form>
 
-            <div className="mt-6 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
-              <Lock className="h-3 w-3" />
+            <div className="mt-6 flex items-center justify-center gap-1.5 text-xs text-stone-400">
+              <Lock className="h-3.5 w-3.5" />
               Private access for Apoinza team members
             </div>
           </div>

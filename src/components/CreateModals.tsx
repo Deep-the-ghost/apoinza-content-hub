@@ -8,6 +8,10 @@ import type {
 } from '../types/database'
 import { CTA_TYPES, FORMATS, PILLARS, PLATFORMS, SPECIALTIES, padSeq } from '../lib/format'
 
+const inputCls =
+  'w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15'
+const labelCls = 'mb-1.5 block text-[13px] font-medium text-stone-700'
+
 export function NewSeriesModal({
   open,
   onClose,
@@ -98,21 +102,21 @@ export function NewSeriesModal({
       onClose={onClose}
       title={
         kind === 'series'
-          ? 'New Organic Series'
+          ? 'New organic series'
           : kind === 'special_ad'
-            ? 'New Special Ad'
-            : 'New Paid Ad Campaign'
+            ? 'New special ad'
+            : 'New ad campaign'
       }
-      subtitle={`Auto-assigned sequential code: ${nextSeqAndCode.code}`}
+      subtitle={`Auto-assigned code: ${nextSeqAndCode.code}`}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] text-rose-700">
             {error}
           </div>
         )}
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-2 rounded-xl bg-stone-100 p-1">
           {[
             { value: 'series' as SeriesKind, label: 'Organic Series', s: 'organic' as ContentStream },
             { value: 'ad_campaign' as SeriesKind, label: 'Ad Campaign', s: 'inorganic' as ContentStream },
@@ -125,10 +129,10 @@ export function NewSeriesModal({
                 setKind(opt.value)
                 setStream(opt.s)
               }}
-              className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+              className={`rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
                 kind === opt.value
-                  ? 'border-teal-600 bg-teal-50 text-teal-800'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  ? 'bg-white font-semibold text-stone-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                  : 'text-stone-500 hover:text-stone-700'
               }`}
             >
               {opt.label}
@@ -137,7 +141,7 @@ export function NewSeriesModal({
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700">Title</label>
+          <label className={labelCls}>Title</label>
           <input
             required
             value={title}
@@ -147,41 +151,37 @@ export function NewSeriesModal({
                 ? 'e.g. Funny Receptionist Moments'
                 : 'e.g. Dental No-Show Retargeting'
             }
-            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+            className={inputCls}
           />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700">
-            Description / Angle
-          </label>
+          <label className={labelCls}>Description</label>
           <textarea
             rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="What is this series or campaign about?"
-            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+            className={inputCls}
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700">Goal</label>
+            <label className={labelCls}>Goal</label>
             <input
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
               placeholder="e.g. Book 30-min demos"
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-teal-600"
+              className={inputCls}
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700">
-              Target Specialty
-            </label>
+            <label className={labelCls}>Target specialty</label>
             <select
               value={specialty}
               onChange={(e) => setSpecialty(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-600"
+              className={inputCls}
             >
               {SPECIALTIES.map((sp) => (
                 <option key={sp} value={sp}>
@@ -192,18 +192,18 @@ export function NewSeriesModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2">
+        <div className="flex items-center justify-end gap-2.5 pt-2">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="rounded-xl border border-stone-200 px-4 py-2.5 text-[13px] font-medium text-stone-700 hover:bg-stone-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+            className="rounded-xl bg-teal-700 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-60"
           >
             {saving ? 'Creating...' : `Create ${nextSeqAndCode.code}`}
           </button>
@@ -224,7 +224,15 @@ export function NewContentModal({
   onClose: () => void
   series: Series | null
   existingItems: ContentItem[]
-  onCreate: (payload: Partial<ContentItem> & { series_id: string; code: string; seq_number: number; title: string; stream: ContentStream }) => Promise<void>
+  onCreate: (
+    payload: Partial<ContentItem> & {
+      series_id: string
+      code: string
+      seq_number: number
+      title: string
+      stream: ContentStream
+    },
+  ) => Promise<void>
 }) {
   const [title, setTitle] = useState('')
   const [hook, setHook] = useState('')
@@ -296,48 +304,44 @@ export function NewContentModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={series.kind === 'ad_campaign' ? 'New Ad Variant' : 'New Episode'}
-      subtitle={`${series.code} · ${series.title} → auto-code ${nextSeqAndCode.code}`}
+      title={series.kind === 'ad_campaign' ? 'New ad variant' : 'New episode'}
+      subtitle={`${series.code} · ${series.title} → ${nextSeqAndCode.code}`}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] text-rose-700">
             {error}
           </div>
         )}
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700">
-            Title
-          </label>
+          <label className={labelCls}>Title</label>
           <input
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Doctor checks WhatsApp at 11 PM"
-            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+            className={inputCls}
           />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700">
-            Opening Hook (First 3 Seconds)
-          </label>
+          <label className={labelCls}>Opening hook (first 3 seconds)</label>
           <input
             value={hook}
             onChange={(e) => setHook(e.target.value)}
-            placeholder="The exact line that stops the scroll"
-            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+            placeholder="The line that stops the scroll"
+            className={inputCls}
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700">Platform</label>
+            <label className={labelCls}>Platform</label>
             <select
               value={platform}
               onChange={(e) => setPlatform(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-600"
+              className={inputCls}
             >
               {PLATFORMS.map((p) => (
                 <option key={p} value={p}>
@@ -347,11 +351,11 @@ export function NewContentModal({
             </select>
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700">Format</label>
+            <label className={labelCls}>Format</label>
             <select
               value={format}
               onChange={(e) => setFormat(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-600"
+              className={inputCls}
             >
               {FORMATS.map((f) => (
                 <option key={f} value={f}>
@@ -362,13 +366,13 @@ export function NewContentModal({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700">Pillar</label>
+            <label className={labelCls}>Pillar</label>
             <select
               value={pillar}
               onChange={(e) => setPillar(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-600"
+              className={inputCls}
             >
               {PILLARS.map((p) => (
                 <option key={p} value={p}>
@@ -378,11 +382,11 @@ export function NewContentModal({
             </select>
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700">CTA</label>
+            <label className={labelCls}>CTA</label>
             <select
               value={ctaType}
               onChange={(e) => setCtaType(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-600"
+              className={inputCls}
             >
               {CTA_TYPES.map((c) => (
                 <option key={c} value={c}>
@@ -393,18 +397,18 @@ export function NewContentModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2">
+        <div className="flex items-center justify-end gap-2.5 pt-2">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="rounded-xl border border-stone-200 px-4 py-2.5 text-[13px] font-medium text-stone-700 hover:bg-stone-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+            className="rounded-xl bg-teal-700 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-60"
           >
             {saving ? 'Creating...' : `Create ${nextSeqAndCode.code}`}
           </button>
@@ -460,22 +464,20 @@ export function QuickIdeaModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Quick Capture Idea"
-      subtitle="Save a raw reel or ad idea in 5 seconds — assign it to a Series later."
+      title="Capture idea"
+      subtitle="Save a raw reel or ad concept now — assign it to a series later."
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-2">
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="grid grid-cols-2 gap-2 rounded-xl bg-stone-100 p-1">
           {(['organic', 'inorganic'] as ContentStream[]).map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => setStream(s)}
-              className={`rounded-xl border px-3 py-2 text-xs font-semibold capitalize transition ${
+              className={`rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
                 stream === s
-                  ? s === 'organic'
-                    ? 'border-teal-600 bg-teal-50 text-teal-800'
-                    : 'border-amber-600 bg-amber-50 text-amber-800'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  ? 'bg-white font-semibold text-stone-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                  : 'text-stone-500 hover:text-stone-700'
               }`}
             >
               {s === 'organic' ? 'Organic Reel Idea' : 'Paid Ad Idea'}
@@ -484,36 +486,34 @@ export function QuickIdeaModal({
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700">Idea Title</label>
+          <label className={labelCls}>Idea title</label>
           <input
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Funny dentist fear + painless AI booking"
-            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+            className={inputCls}
           />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700">
-            Rough Thought / Hook
-          </label>
+          <label className={labelCls}>Rough thought or hook</label>
           <textarea
             rows={3}
             value={thought}
             onChange={(e) => setThought(e.target.value)}
-            placeholder="Dump your idea before you forget it..."
-            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+            placeholder="Write down the idea before you forget it..."
+            className={inputCls}
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700">Pillar</label>
+            <label className={labelCls}>Pillar</label>
             <select
               value={pillar}
               onChange={(e) => setPillar(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-600"
+              className={inputCls}
             >
               {PILLARS.map((p) => (
                 <option key={p} value={p}>
@@ -523,11 +523,11 @@ export function QuickIdeaModal({
             </select>
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700">Specialty</label>
+            <label className={labelCls}>Specialty</label>
             <select
               value={specialty}
               onChange={(e) => setSpecialty(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-600"
+              className={inputCls}
             >
               {SPECIALTIES.map((sp) => (
                 <option key={sp} value={sp}>
@@ -538,20 +538,20 @@ export function QuickIdeaModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2">
+        <div className="flex items-center justify-end gap-2.5 pt-2">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="rounded-xl border border-stone-200 px-4 py-2.5 text-[13px] font-medium text-stone-700 hover:bg-stone-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+            className="rounded-xl bg-teal-700 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-60"
           >
-            {saving ? 'Saving...' : 'Save to Inbox'}
+            {saving ? 'Saving...' : 'Save to inbox'}
           </button>
         </div>
       </form>

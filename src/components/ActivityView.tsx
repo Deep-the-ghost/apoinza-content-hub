@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react'
-import { History, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import type { ActivityLog, Profile } from '../types/database'
 import { formatDate, formatRelativeTime } from '../lib/format'
 import { Avatar } from './Badge'
 
 const ACTION_BADGE: Record<string, string> = {
-  created: 'bg-teal-50 text-teal-800 border-teal-200',
-  updated: 'bg-sky-50 text-sky-800 border-sky-200',
-  approved: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  status_changed: 'bg-indigo-50 text-indigo-800 border-indigo-200',
-  note_added: 'bg-amber-50 text-amber-800 border-amber-200',
-  metrics_updated: 'bg-cyan-50 text-cyan-800 border-cyan-200',
-  deleted: 'bg-rose-50 text-rose-800 border-rose-200',
+  created: 'bg-teal-50/80 text-teal-800 border-teal-200/70',
+  updated: 'bg-stone-100 text-stone-700 border-stone-200',
+  approved: 'bg-emerald-50/80 text-emerald-800 border-emerald-200/70',
+  status_changed: 'bg-stone-100 text-stone-800 border-stone-200',
+  note_added: 'bg-amber-50/80 text-amber-800 border-amber-200/70',
+  metrics_updated: 'bg-teal-50/60 text-teal-800 border-teal-200/60',
+  deleted: 'bg-rose-50/80 text-rose-800 border-rose-200/70',
 }
 
 export function ActivityView({
@@ -40,93 +40,96 @@ export function ActivityView({
   }, [activity, actorFilter, actionFilter, query])
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <div className="flex items-center gap-2">
-          <History className="h-4 w-4 text-teal-700" />
-          <h2 className="text-base font-bold text-slate-900">
-            Team Audit Trail (Who Did What)
-          </h2>
-        </div>
-        <p className="mt-1 text-xs text-slate-500">
-          Automatic record of every script created, edited, commented on, approved, or updated.
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <p className="text-sm text-stone-500">
+          Automatic audit record of every script edit, note, approval, and status change.
         </p>
 
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative min-w-[220px] flex-1 sm:w-64 sm:flex-none">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search person, content code, or action..."
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-teal-600"
+              placeholder="Search person, code, action..."
+              className="w-full rounded-xl border border-stone-200/90 bg-white py-2 pl-9 pr-3 text-[13px] text-stone-900 placeholder:text-stone-400 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
             />
           </div>
           <select
             value={actorFilter}
+            aria-label="Filter by team member"
             onChange={(e) => setActorFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 outline-none"
+            className="rounded-xl border border-stone-200/90 bg-white px-3 py-2 text-[13px] font-medium text-stone-700 outline-none focus:border-teal-600"
           >
-            <option value="all">All Team Members</option>
+            <option value="all">All members</option>
             {profiles.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.full_name} ({p.role})
+                {p.full_name}
               </option>
             ))}
           </select>
           <select
             value={actionFilter}
+            aria-label="Filter by action"
             onChange={(e) => setActionFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 outline-none"
+            className="rounded-xl border border-stone-200/90 bg-white px-3 py-2 text-[13px] font-medium text-stone-700 outline-none focus:border-teal-600"
           >
-            <option value="all">All Actions</option>
+            <option value="all">All actions</option>
             <option value="created">Created</option>
             <option value="updated">Edited</option>
             <option value="approved">Approved</option>
-            <option value="status_changed">Status Changed</option>
-            <option value="note_added">Note Added</option>
-            <option value="metrics_updated">Metrics Updated</option>
+            <option value="status_changed">Status changed</option>
+            <option value="note_added">Note added</option>
+            <option value="metrics_updated">Metrics updated</option>
             <option value="deleted">Deleted</option>
           </select>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white">
-        <div className="divide-y divide-slate-100">
+      <div className="surface-card overflow-hidden">
+        <div className="divide-y divide-stone-100">
           {filtered.map((log) => {
             const actor = profiles.find((p) => p.id === log.actor_id)
             const badge =
-              ACTION_BADGE[log.action] || 'bg-slate-100 text-slate-700 border-slate-200'
+              ACTION_BADGE[log.action] || 'bg-stone-100 text-stone-700 border-stone-200'
             return (
-              <div key={log.id} className="flex items-start gap-3 px-5 py-3.5">
-                <Avatar profile={actor} name={log.actor_name} size="sm" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-900">
-                      {log.actor_name}
-                    </span>
-                    {log.actor_email && (
-                      <span className="text-[11px] text-slate-400">{log.actor_email}</span>
-                    )}
-                    <span
-                      className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize ${badge}`}
-                    >
-                      {log.action.replace('_', ' ')}
-                    </span>
+              <div
+                key={log.id}
+                className="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-start sm:gap-4"
+              >
+                <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                  <Avatar profile={actor} name={log.actor_name} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[13.5px] font-semibold text-stone-900">
+                        {log.actor_name}
+                      </span>
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-[11px] font-medium capitalize ${badge}`}
+                      >
+                        {log.action.replace('_', ' ')}
+                      </span>
+                      {log.entity_code && (
+                        <span className="font-mono text-[11px] text-stone-400">
+                          {log.entity_code}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-[13px] leading-relaxed text-stone-600">{log.summary}</p>
                   </div>
-                  <p className="mt-1 text-xs text-slate-700">{log.summary}</p>
                 </div>
-                <div className="shrink-0 text-right">
-                  <p className="text-[11px] font-medium text-slate-500">
+                <div className="shrink-0 pl-10 text-left sm:pl-0 sm:text-right">
+                  <p className="text-xs font-medium text-stone-500">
                     {formatRelativeTime(log.created_at)}
                   </p>
-                  <p className="text-[10px] text-slate-400">{formatDate(log.created_at)}</p>
+                  <p className="mt-0.5 text-xs text-stone-400">{formatDate(log.created_at)}</p>
                 </div>
               </div>
             )
           })}
           {filtered.length === 0 && (
-            <p className="px-5 py-12 text-center text-xs text-slate-400">
+            <p className="px-6 py-14 text-center text-sm text-stone-400">
               No activity matches your filters yet.
             </p>
           )}

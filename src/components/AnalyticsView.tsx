@@ -34,9 +34,7 @@ export function AnalyticsView({
     const totalWon = items.reduce((s, i) => s + Number(i.customers_won || 0), 0)
     const avgEng =
       items.length > 0
-        ? (
-            items.reduce((s, i) => s + getEngagementRate(i), 0) / items.length
-          ).toFixed(2)
+        ? (items.reduce((s, i) => s + getEngagementRate(i), 0) / items.length).toFixed(2)
         : '0.00'
     return {
       totalViews,
@@ -71,7 +69,7 @@ export function AnalyticsView({
         leads: org.reduce((s, i) => s + Number(i.leads || 0), 0),
       },
       {
-        name: 'Inorganic (Ads)',
+        name: 'Paid Ads',
         views: paid.reduce((s, i) => s + Number(i.views || 0), 0),
         leads: paid.reduce((s, i) => s + Number(i.leads || 0), 0),
       },
@@ -88,95 +86,117 @@ export function AnalyticsView({
 
   if (items.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-        <TrendingUp className="mx-auto h-8 w-8 text-slate-300" />
-        <h2 className="mt-3 text-base font-bold text-slate-900">No analytics yet</h2>
-        <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">
+      <div className="surface-card px-6 py-16 text-center">
+        <TrendingUp className="mx-auto h-7 w-7 text-stone-300" />
+        <h2 className="mt-3 text-base font-semibold text-stone-900">No analytics yet</h2>
+        <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-stone-500">
           Once you create and publish your first organic reel or paid ad, views, engagement rate,
-          leads, CPL, and post-mortem learnings will show up here automatically.
+          leads, CPL, and post-mortem learnings will appear here.
         </p>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
-      {/* Top KPI strip */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-[11px] font-medium text-slate-500">Total Views</p>
-          <p className="mt-1.5 text-2xl font-bold text-slate-900 tabular-nums">
+    <div className="space-y-7">
+      {/* Top KPI Row */}
+      <section className="grid grid-cols-2 gap-4 lg:grid-cols-5 lg:gap-5">
+        <div className="surface-card p-5 sm:p-6">
+          <p className="text-[13px] font-medium text-stone-500">Total views</p>
+          <p className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-stone-900 tabular-nums">
             {formatNumber(summary.totalViews)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-[11px] font-medium text-slate-500">Avg. Engagement</p>
-          <p className="mt-1.5 text-2xl font-bold text-teal-700 tabular-nums">
+        <div className="surface-card p-5 sm:p-6">
+          <p className="text-[13px] font-medium text-stone-500">Avg. engagement</p>
+          <p className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-teal-700 tabular-nums">
             {summary.avgEng}%
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-[11px] font-medium text-slate-500">Leads / Demos</p>
-          <p className="mt-1.5 text-2xl font-bold text-emerald-700 tabular-nums">
+        <div className="surface-card p-5 sm:p-6">
+          <p className="text-[13px] font-medium text-stone-500">Leads / demos</p>
+          <p className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-stone-900 tabular-nums">
             {summary.totalLeads}{' '}
-            <span className="text-sm font-medium text-slate-400">/ {summary.totalDemos}</span>
+            <span className="text-sm font-normal text-stone-400">/ {summary.totalDemos}</span>
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-[11px] font-medium text-slate-500">Total Ad Spend</p>
-          <p className="mt-1.5 text-2xl font-bold text-amber-700 tabular-nums">
+        <div className="surface-card p-5 sm:p-6">
+          <p className="text-[13px] font-medium text-stone-500">Total ad spend</p>
+          <p className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-stone-900 tabular-nums">
             {formatINR(summary.totalSpend)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-[11px] font-medium text-slate-500">Avg CPL / Won</p>
-          <p className="mt-1.5 text-2xl font-bold text-slate-900 tabular-nums">
+        <div className="surface-card p-5 sm:p-6">
+          <p className="text-[13px] font-medium text-stone-500">Avg. CPL / won</p>
+          <p className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-stone-900 tabular-nums">
             {summary.avgCpl !== null ? formatINR(summary.avgCpl) : '—'}{' '}
-            <span className="text-sm font-medium text-slate-400">/ {summary.totalWon} won</span>
+            <span className="text-sm font-normal text-stone-400">/ {summary.totalWon}</span>
           </p>
         </div>
-      </div>
+      </section>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-semibold text-slate-900">Organic vs Inorganic Views</h3>
-          <p className="mb-4 text-xs text-slate-500">
-            Compare free organic reach against paid ad volume.
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="surface-card p-6 sm:p-7">
+          <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-stone-900">
+            Organic vs Paid views
+          </h3>
+          <p className="mt-1 mb-5 text-[13px] text-stone-500">
+            Compare organic reach against paid ad volume.
           </p>
-          <div className="h-60 w-full">
+          <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={streamData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#334155' }} axisLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} />
-                <Tooltip formatter={(v: unknown) => formatNumber(Number(v))} />
-                <Bar dataKey="views" fill="#0F766E" radius={[8, 8, 0, 0]} maxBarSize={64} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E7E5E4" vertical={false} />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 12, fill: '#44403C', fontWeight: 500 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fontSize: 12, fill: '#78716C' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  cursor={{ fill: '#F5F5F4' }}
+                  contentStyle={{
+                    borderRadius: 12,
+                    border: '1px solid #E7E5E4',
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
+                    fontSize: 12,
+                  }}
+                  formatter={(v: unknown) => [formatNumber(Number(v)), 'Views']}
+                />
+                <Bar dataKey="views" fill="#0F766E" radius={[6, 6, 0, 0]} maxBarSize={64} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-semibold text-slate-900">Performance by Content Pillar</h3>
-          <p className="mb-4 text-xs text-slate-500">
-            See which storytelling angle actually drives clinic interest.
+        <div className="surface-card p-6 sm:p-7">
+          <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-stone-900">
+            Performance by content pillar
+          </h3>
+          <p className="mt-1 mb-5 text-[13px] text-stone-500">
+            Which storytelling angle drives the strongest clinic interest.
           </p>
-          <div className="space-y-3 pt-1">
+          <div className="space-y-4">
             {pillarData.map((p) => {
               const maxViews = Math.max(1, ...pillarData.map((x) => x.views))
               const pct = Math.round((p.views / maxViews) * 100)
               return (
-                <div key={p.pillar} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-800">{p.pillar}</span>
-                    <span className="text-slate-500 tabular-nums">
+                <div key={p.pillar} className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-[13px]">
+                    <span className="font-medium text-stone-800">{p.pillar}</span>
+                    <span className="shrink-0 text-xs text-stone-500 tabular-nums">
                       {formatNumber(p.views)} views · {p.leads} leads ({p.count})
                     </span>
                   </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-stone-100">
                     <div
-                      className="h-full rounded-full bg-teal-600"
+                      className="h-full rounded-full bg-teal-700"
                       style={{ width: `${Math.max(p.views > 0 ? 4 : 0, pct)}%` }}
                     />
                   </div>
@@ -185,34 +205,33 @@ export function AnalyticsView({
             })}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Full Leaderboard */}
-      <div className="rounded-2xl border border-slate-200 bg-white">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-teal-700" />
-            <h3 className="text-sm font-semibold text-slate-900">
-              Video Performance Leaderboard
+      {/* Leaderboard */}
+      <section className="surface-card overflow-hidden">
+        <div className="flex items-center justify-between border-b border-stone-100 px-6 py-5">
+          <div>
+            <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-stone-900">
+              Content leaderboard
             </h3>
+            <p className="mt-0.5 text-[13px] text-stone-500">Sorted by logged views.</p>
           </div>
-          <span className="text-xs text-slate-400">Sorted by views</span>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-xs">
+          <table className="w-full min-w-[760px] text-left text-[13px]">
             <thead>
-              <tr className="border-b border-slate-100 font-semibold text-slate-500">
-                <th className="px-5 py-3">Code</th>
-                <th className="px-3 py-3">Title</th>
-                <th className="px-3 py-3 text-right">Views</th>
-                <th className="px-3 py-3 text-right">Eng. %</th>
-                <th className="px-3 py-3 text-right">Leads</th>
-                <th className="px-3 py-3 text-right">Spend</th>
-                <th className="px-3 py-3 text-right">CPL</th>
-                <th className="px-5 py-3 text-right">Link</th>
+              <tr className="border-b border-stone-100 text-xs font-medium text-stone-500">
+                <th className="px-6 py-3.5">Code</th>
+                <th className="px-3 py-3.5">Title</th>
+                <th className="px-3 py-3.5 text-right">Views</th>
+                <th className="px-3 py-3.5 text-right">Eng. %</th>
+                <th className="px-3 py-3.5 text-right">Leads</th>
+                <th className="px-3 py-3.5 text-right">Spend</th>
+                <th className="px-3 py-3.5 text-right">CPL</th>
+                <th className="px-6 py-3.5 text-right">Link</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-stone-100">
               {[...items]
                 .sort((a, b) => Number(b.views || 0) - Number(a.views || 0))
                 .map((i) => {
@@ -221,41 +240,41 @@ export function AnalyticsView({
                     <tr
                       key={i.id}
                       onClick={() => onOpenItem(i)}
-                      className="cursor-pointer transition hover:bg-slate-50"
+                      className="cursor-pointer transition-colors hover:bg-stone-50/80"
                     >
-                      <td className="px-5 py-3">
+                      <td className="px-6 py-4">
                         <CodeBadge code={i.code} stream={i.stream} />
                       </td>
-                      <td className="px-3 py-3 font-medium text-slate-900">{i.title}</td>
-                      <td className="px-3 py-3 text-right font-semibold tabular-nums">
+                      <td className="px-3 py-4 font-medium text-stone-900">{i.title}</td>
+                      <td className="px-3 py-4 text-right font-semibold text-stone-900 tabular-nums">
                         {formatNumber(i.views)}
                       </td>
-                      <td className="px-3 py-3 text-right tabular-nums">
+                      <td className="px-3 py-4 text-right text-stone-600 tabular-nums">
                         {getEngagementRate(i)}%
                       </td>
-                      <td className="px-3 py-3 text-right font-semibold text-emerald-700 tabular-nums">
+                      <td className="px-3 py-4 text-right font-medium text-emerald-700 tabular-nums">
                         {i.leads}
                       </td>
-                      <td className="px-3 py-3 text-right tabular-nums">
+                      <td className="px-3 py-4 text-right text-stone-600 tabular-nums">
                         {i.ad_spend_inr ? formatINR(i.ad_spend_inr) : '—'}
                       </td>
-                      <td className="px-3 py-3 text-right tabular-nums">
+                      <td className="px-3 py-4 text-right text-stone-600 tabular-nums">
                         {cpl !== null ? formatINR(cpl) : '—'}
                       </td>
-                      <td className="px-5 py-3 text-right">
+                      <td className="px-6 py-4 text-right">
                         {i.video_url ? (
                           <a
                             href={safeExternalUrl(i.video_url)}
                             target="_blank"
                             rel="noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1 text-sky-700 hover:underline"
+                            className="inline-flex items-center gap-1 font-medium text-teal-700 hover:underline"
                           >
                             Watch
-                            <ExternalLink className="h-3 w-3" />
+                            <ExternalLink className="h-3.5 w-3.5" />
                           </a>
                         ) : (
-                          <span className="text-slate-300">—</span>
+                          <span className="text-stone-300">—</span>
                         )}
                       </td>
                     </tr>
@@ -264,51 +283,47 @@ export function AnalyticsView({
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      {/* Post-Mortem Learnings Digest */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <h3 className="text-sm font-semibold text-slate-900">
-          Post-Mortem Learnings Wall
+      {/* Post-Mortem Learnings */}
+      <section className="surface-card p-6 sm:p-7">
+        <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-stone-900">
+          Post-mortem learnings
         </h3>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Every &ldquo;what went well&rdquo; and &ldquo;what went wrong&rdquo; note collected in
-          one place so every next reel beats the last one.
+        <p className="mt-1 text-[13px] text-stone-500">
+          Notes collected after publishing so each next video outperforms the last.
         </p>
 
         {postMortems.length === 0 ? (
-          <p className="py-8 text-center text-xs text-slate-400">
-            No post-mortems logged yet. After publishing a video, open it → Analytics &
-            Post-Mortem tab to log what worked and what didn&apos;t.
+          <p className="py-10 text-center text-sm text-stone-400">
+            No post-mortems logged yet. Open any script and add notes in the Analytics tab.
           </p>
         ) : (
-          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
             {postMortems.map((pm) => (
               <div
                 key={pm.id}
                 onClick={() => onOpenItem(pm)}
-                className="cursor-pointer rounded-xl border border-slate-200 p-4 transition hover:border-teal-300"
+                className="cursor-pointer rounded-xl border border-stone-200/80 bg-stone-50/40 p-5 transition-colors hover:border-teal-300 hover:bg-white"
               >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   <CodeBadge code={pm.code} stream={pm.stream} />
-                  <span className="truncate text-xs font-semibold text-slate-900">
-                    {pm.title}
-                  </span>
+                  <span className="truncate text-sm font-semibold text-stone-900">{pm.title}</span>
                 </div>
                 {pm.went_well && (
-                  <p className="mt-2.5 flex items-start gap-1.5 text-xs text-emerald-800">
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <p className="mt-3 flex items-start gap-2 text-[13px] leading-relaxed text-emerald-800">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                     <span>{pm.went_well}</span>
                   </p>
                 )}
                 {pm.went_wrong && (
-                  <p className="mt-1.5 flex items-start gap-1.5 text-xs text-rose-800">
-                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <p className="mt-2 flex items-start gap-2 text-[13px] leading-relaxed text-rose-800">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
                     <span>{pm.went_wrong}</span>
                   </p>
                 )}
                 {pm.next_action && (
-                  <p className="mt-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-700">
+                  <p className="mt-3 rounded-lg bg-white px-3 py-2 text-xs font-medium text-stone-700 border border-stone-200/60">
                     Next: {pm.next_action}
                   </p>
                 )}
@@ -316,7 +331,7 @@ export function AnalyticsView({
             ))}
           </div>
         )}
-      </div>
+      </section>
     </div>
   )
 }

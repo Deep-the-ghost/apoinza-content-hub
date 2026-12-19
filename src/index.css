@@ -10,7 +10,13 @@
   body,
   #root {
     min-height: 100%;
+    background-color: #f8f8f6;
+    color: #1c1917;
     font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   button,
@@ -22,13 +28,61 @@
   button:disabled {
     cursor: not-allowed;
   }
+
+  :focus-visible {
+    outline: 2px solid rgb(15 118 110 / 0.35);
+    outline-offset: 2px;
+  }
+}
+
+/* Calm Editorial Studio Surfaces */
+.surface-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.surface-card-hover {
+  background-color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.surface-card-hover:hover {
+  border-color: rgba(15, 118, 110, 0.28);
+  box-shadow:
+    0 4px 14px rgba(28, 25, 23, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+/* Comfortable editorial reading typography */
+.prose-brief {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #44403c;
+  max-width: 72ch;
+}
+
+.prose-brief p + p {
+  margin-top: 0.75rem;
+}
+
+.prose-brief strong {
+  color: #1c1917;
+  font-weight: 600;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle custom scrollbars */
+/* Quiet scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -39,10 +93,16 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d1d5db;
+  background: #d6d3d1;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
+  background: #a8a29e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface-card-hover {
+    transition: none;
+  }
 }

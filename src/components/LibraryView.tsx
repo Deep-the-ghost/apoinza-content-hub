@@ -1,14 +1,10 @@
 import { useMemo, useState } from 'react'
 import {
-  ExternalLink,
-  Eye,
-  Film,
-  FolderPlus,
-  Megaphone,
+  ChevronDown,
+  ChevronRight,
   MessageSquare,
   Plus,
   Search,
-  Sparkles,
   Trash2,
 } from 'lucide-react'
 import type {
@@ -18,23 +14,14 @@ import type {
   Profile,
   Series,
 } from '../types/database'
-import {
-  STATUS_META,
-  STATUS_ORDER,
-  formatINR,
-  formatNumber,
-  formatRelativeTime,
-  getEngagementRate,
-  safeExternalUrl,
-} from '../lib/format'
-import { Avatar, CodeBadge, StatusBadge } from './Badge'
+import { STATUS_META, STATUS_ORDER } from '../lib/format'
+import { CodeBadge, StatusBadge } from './Badge'
 
 export function LibraryView({
   stream,
   series,
   items,
   noteCounts,
-  profiles,
   onOpenItem,
   onNewSeries,
   onNewContent,
@@ -58,217 +45,82 @@ export function LibraryView({
     [series, stream],
   )
 
-  const [selectedSeriesId, setSelectedSeriesId] = useState<string>('all')
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   const [statusFilter, setStatusFilter] = useState<'all' | ContentStatus>('all')
   const [query, setQuery] = useState('')
 
-  const activeSeries =
-    selectedSeriesId === 'all'
-      ? null
-      : streamSeries.find((s) => s.id === selectedSeriesId) || null
+  const itemLabel = stream === 'organic' ? 'Episode' : 'Ad Variant'
 
-  const streamItems = useMemo(
-    () => items.filter((i) => i.stream === stream),
-    [items, stream],
-  )
-  const reviewCount = useMemo(
-    () => streamItems.filter((i) => i.status === 'review').length,
-    [streamItems],
-  )
-
-  const filteredItems = useMemo(() => {
+  const filteredBySeries = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return streamItems
-      .filter((i) => (activeSeries ? i.series_id === activeSeries.id : true))
-      .filter((i) => (statusFilter === 'all' ? true : i.status === statusFilter))
-      .filter((i) => {
-        if (!q) return true
-        return (
-          i.code.toLowerCase().includes(q) ||
-          i.title.toLowerCase().includes(q) ||
-          i.hook.toLowerCase().includes(q) ||
-          i.target_specialty.toLowerCase().includes(q)
-        )
-      })
-      .sort((a, b) => a.code.localeCompare(b.code))
-  }, [streamItems, activeSeries, statusFilter, query])
+    const map: Record<string, ContentItem[]> = {}
+    for (const s of streamSeries) {
+      map[s.id] = items
+        .filter((i) => i.series_id === s.id)
+        .filter((i) => (statusFilter === 'all' ? true : i.status === statusFilter))
+        .filter((i) => {
+          if (!q) return true
+          return (
+            i.code.toLowerCase().includes(q) ||
+            i.title.toLowerCase().includes(q) ||
+            i.hook.toLowerCase().includes(q) ||
+            i.target_specialty.toLowerCase().includes(q)
+          )
+        })
+        .sort((a, b) => a.code.localeCompare(b.code))
+    }
+    return map
+  }, [streamSeries, items, statusFilter, query])
 
-  const streamLabel = stream === 'organic' ? 'Organic Series' : 'Paid Ads & Specials'
-  const itemLabel = stream === 'organic' ? 'Episode' : 'Ad Creative'
+  const totalMatching = Object.values(filteredBySeries).reduce((sum, arr) => sum + arr.length, 0)
+  const streamItemCount = items.filter((i) => i.stream === stream).length
+  const reviewCount = items.filter((i) => i.stream === stream && i.status === 'review').length
+  const isFiltering = Boolean(query.trim()) || statusFilter !== 'all'
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      {/* Left pane: Series / Campaigns */}
-      <div className="space-y-3 lg:col-span-4 xl:col-span-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-900">{streamLabel}</h2>
-          <button
-            onClick={onNewSeries}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-          >
-            <FolderPlus className="h-3.5 w-3.5" />
-            New
-          </button>
+    <div className="space-y-6">
+      {/* Header & Controls */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-sm leading-relaxed text-stone-500">
+            {stream === 'organic'
+              ? `${streamSeries.length} series, ${streamItemCount} episodes. Expand any series to browse or edit scripts.`
+              : `${streamSeries.length} campaign${streamSeries.length === 1 ? '' : 's'}, ${streamItemCount} creative variant${streamItemCount === 1 ? '' : 's'}.`}
+          </p>
         </div>
 
-        <button
-          onClick={() => setSelectedSeriesId('all')}
-          className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-3 text-left transition ${
-            selectedSeriesId === 'all'
-              ? 'border-teal-600 bg-teal-50/70 text-teal-900'
-              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-          }`}
-        >
-          <span className="flex items-center gap-2 text-xs font-semibold">
-            {stream === 'organic' ? (
-              <Film className="h-4 w-4 text-teal-700" />
-            ) : (
-              <Megaphone className="h-4 w-4 text-amber-600" />
-            )}
-            All {stream === 'organic' ? 'Episodes' : 'Ads & Specials'}
-          </span>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums">
-            {items.filter((i) => i.stream === stream).length}
-          </span>
-        </button>
-
-        <div className="space-y-2">
-          {streamSeries.map((s) => {
-            const sItems = items.filter((i) => i.series_id === s.id)
-            const sViews = sItems.reduce((sum, i) => sum + Number(i.views || 0), 0)
-            const isActive = activeSeries?.id === s.id
-            return (
-              <div
-                key={s.id}
-                onClick={() => setSelectedSeriesId(s.id)}
-                className={`group cursor-pointer rounded-xl border p-3.5 transition ${
-                  isActive
-                    ? 'border-teal-600 bg-teal-50/60 shadow-sm'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <CodeBadge code={s.code} stream={s.stream} kind={s.kind} />
-                    {s.kind === 'special_ad' && (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-rose-700">
-                        <Sparkles className="h-3 w-3" />
-                        Special
-                      </span>
-                    )}
-                  </div>
-                  <button
-                    title="Delete series"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      if (
-                        window.confirm(
-                          `Delete "${s.code} — ${s.title}" and all its ${sItems.length} items?`,
-                        )
-                      ) {
-                        onDeleteSeries(s)
-                        if (selectedSeriesId === s.id) setSelectedSeriesId('all')
-                      }
-                    }}
-                    className="rounded-md p-1 text-slate-400 opacity-60 transition hover:bg-rose-50 hover:text-rose-600 sm:opacity-0 sm:group-hover:opacity-100"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-                <p className="mt-2 text-sm font-semibold text-slate-900">{s.title}</p>
-                {s.description && (
-                  <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">
-                    {s.description}
-                  </p>
-                )}
-                <div className="mt-3 flex items-center justify-between text-[11px] font-medium text-slate-500 tabular-nums">
-                  <span>
-                    {sItems.length} {sItems.length === 1 ? 'item' : 'items'}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Eye className="h-3 w-3" />
-                    {formatNumber(sViews)}
-                  </span>
-                </div>
-              </div>
-            )
-          })}
-          {streamSeries.length === 0 && (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-xs text-slate-500">
-              No {stream === 'organic' ? 'series' : 'ad campaigns'} yet. Click &ldquo;New&rdquo; to
-              start sequentially!
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Right pane: Sequential Episodes / Ad Variants */}
-      <div className="space-y-4 lg:col-span-8 xl:col-span-9">
-        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="text-base font-bold text-slate-900">
-              {activeSeries
-                ? `${activeSeries.code} — ${activeSeries.title}`
-                : stream === 'organic'
-                  ? 'All Organic Episodes'
-                  : 'All Paid Ads & Special Creatives'}
-            </h3>
-            <p className="text-xs text-slate-500">
-              {activeSeries?.goal ||
-                (stream === 'organic'
-                  ? 'Sequential series & episodes designed to grow Apoinza organically.'
-                  : 'Track ad hooks, A/B variants, ad spend (₹), leads, and post-mortems.')}
-            </p>
-          </div>
-          <button
-            onClick={() => {
-              const target = activeSeries || streamSeries[0]
-              if (target) onNewContent(target)
-              else onNewSeries()
-            }}
-            className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition ${
-              stream === 'inorganic'
-                ? 'bg-amber-600 hover:bg-amber-700'
-                : 'bg-teal-700 hover:bg-teal-800'
-            }`}
-          >
-            <Plus className="h-3.5 w-3.5" />
-            New {itemLabel}
-          </button>
-        </div>
-
-        {/* Filter bar */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Search by code (e.g. ${stream === 'organic' ? 'S01-E01' : 'AD01-V1'}), title, hook...`}
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
-            />
-          </div>
+        <div className="flex flex-wrap items-center gap-2.5">
           {reviewCount > 0 && (
             <button
               type="button"
               onClick={() =>
                 setStatusFilter((prev) => (prev === 'review' ? 'all' : 'review'))
               }
-              className={`shrink-0 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+              className={`rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
                 statusFilter === 'review'
-                  ? 'border-amber-500 bg-amber-100 text-amber-900'
-                  : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                  ? 'border-amber-300 bg-amber-50 text-amber-800'
+                  : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50'
               }`}
             >
-              Needs Review ({reviewCount})
+              In review ({reviewCount})
             </button>
           )}
+          <div className="relative min-w-[220px] flex-1 sm:w-64 sm:flex-none">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={`Search code, title, hook...`}
+              className="w-full rounded-xl border border-stone-200/90 bg-white py-2 pl-9 pr-3 text-[13px] text-stone-900 placeholder:text-stone-400 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+            />
+          </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | ContentStatus)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 outline-none focus:border-teal-600"
+            aria-label="Filter by status"
+            className="rounded-xl border border-stone-200/90 bg-white px-3 py-2 text-[13px] font-medium text-stone-700 outline-none focus:border-teal-600"
           >
-            <option value="all">All Statuses</option>
+            <option value="all">All statuses</option>
             {STATUS_ORDER.map((st) => (
               <option key={st} value={st}>
                 {STATUS_META[st].label}
@@ -276,151 +128,197 @@ export function LibraryView({
             ))}
           </select>
         </div>
+      </div>
 
-        {/* Episode / Ad Cards */}
-        <div className="space-y-3">
-          {filteredItems.map((item) => {
-            const updater = profiles.find((p) => p.id === item.updated_by)
-            const notesCount = noteCounts[item.id] || 0
+      {/* Empty Series State */}
+      {streamSeries.length === 0 ? (
+        <div className="surface-card p-12 text-center">
+          <h3 className="text-base font-semibold text-stone-900">
+            No {stream === 'organic' ? 'organic series' : 'ad campaigns'} yet
+          </h3>
+          <p className="mx-auto mt-1.5 max-w-md text-sm text-stone-500">
+            Create your first {stream === 'organic' ? 'series' : 'campaign'} to start organizing
+            scripts sequentially.
+          </p>
+          <button
+            onClick={onNewSeries}
+            className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-teal-800"
+          >
+            <Plus className="h-4 w-4" />
+            Create {stream === 'organic' ? 'Series' : 'Ad Campaign'}
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          {streamSeries.map((s) => {
+            const list = filteredBySeries[s.id] || []
+            if (isFiltering && list.length === 0) return null
+            const isOpen = isFiltering ? true : !collapsed[s.id]
+            const totalInSeries = items.filter((i) => i.series_id === s.id).length
+
             return (
-              <div
-                key={item.id}
-                onClick={() => onOpenItem(item)}
-                className="cursor-pointer rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-teal-300 hover:shadow-sm sm:p-5"
-              >
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <CodeBadge code={item.code} stream={item.stream} />
-                      <StatusBadge status={item.status} />
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                        {item.platform}
-                      </span>
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                        {item.target_specialty}
-                      </span>
-                    </div>
-
-                    <h4 className="text-base font-semibold text-slate-900">{item.title}</h4>
-                    {item.hook && (
-                      <p className="text-xs text-slate-600">
-                        <span className="font-semibold text-slate-700">Hook:</span> {item.hook}
-                      </p>
-                    )}
-
-                    <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-500">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Avatar profile={updater} name={updater?.full_name || 'Team'} size="xs" />
-                        Updated {formatRelativeTime(item.updated_at)}
-                      </span>
-                      {notesCount > 0 && (
-                        <span className="inline-flex items-center gap-1 font-medium text-teal-700">
-                          <MessageSquare className="h-3 w-3" />
-                          {notesCount} {notesCount === 1 ? 'note' : 'notes'}
-                        </span>
+              <section key={s.id} className="surface-card overflow-hidden">
+                {/* Accordion Header */}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setCollapsed((prev) => ({ ...prev, [s.id]: !prev[s.id] }))}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      setCollapsed((prev) => ({ ...prev, [s.id]: !prev[s.id] }))
+                    }
+                  }}
+                  className="flex cursor-pointer items-start justify-between gap-4 px-6 py-5 transition-colors hover:bg-stone-50/70 sm:items-center"
+                >
+                  <div className="flex min-w-0 items-start gap-3 sm:items-center">
+                    <span className="mt-0.5 text-stone-400 sm:mt-0">
+                      {isOpen ? (
+                        <ChevronDown className="h-4 w-4" />
+                      ) : (
+                        <ChevronRight className="h-4 w-4" />
                       )}
-                      {item.video_url && (
-                        <a
-                          href={safeExternalUrl(item.video_url)}
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 font-medium text-sky-700 hover:underline"
-                        >
-                          <ExternalLink className="h-3 w-3" />
-                          Watch link
-                        </a>
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <CodeBadge code={s.code} stream={s.stream} kind={s.kind} />
+                        <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-stone-900">
+                          {s.title}
+                        </h2>
+                        <span className="text-xs text-stone-400 tabular-nums">
+                          {totalInSeries} {totalInSeries === 1 ? 'item' : 'items'}
+                        </span>
+                      </div>
+                      {s.description && (
+                        <p className="mt-1 line-clamp-1 text-[13px] text-stone-500">
+                          {s.description}
+                        </p>
                       )}
                     </div>
                   </div>
 
-                  {/* Right metrics summary */}
-                  <div className="flex shrink-0 items-center gap-4 border-t border-slate-100 pt-3 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-                    <div className="text-left sm:text-right">
-                      <p className="text-[11px] text-slate-400">Views</p>
-                      <p className="text-sm font-bold text-slate-900 tabular-nums">
-                        {formatNumber(item.views)}
-                      </p>
-                    </div>
-                    <div className="text-left sm:text-right">
-                      <p className="text-[11px] text-slate-400">Eng.</p>
-                      <p className="text-sm font-semibold text-slate-700 tabular-nums">
-                        {getEngagementRate(item)}%
-                      </p>
-                    </div>
-                    {stream === 'inorganic' ? (
-                      <div className="text-left sm:text-right">
-                        <p className="text-[11px] text-slate-400">Spend</p>
-                        <p className="text-sm font-semibold text-amber-700 tabular-nums">
-                          {formatINR(item.ad_spend_inr)}
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="text-left sm:text-right">
-                        <p className="text-[11px] text-slate-400">Leads</p>
-                        <p className="text-sm font-semibold text-emerald-700 tabular-nums">
-                          {formatNumber(item.leads)}
-                        </p>
-                      </div>
-                    )}
+                  <div
+                    className="flex shrink-0 items-center gap-1.5"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onNewContent(s)}
+                      className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-teal-300 hover:text-teal-800"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span className="hidden sm:inline">{itemLabel}</span>
+                    </button>
+                    <button
+                      type="button"
+                      title="Delete series"
+                      aria-label={`Delete ${s.title}`}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            `Delete "${s.code} — ${s.title}" and all its ${totalInSeries} items?`,
+                          )
+                        ) {
+                          void onDeleteSeries(s)
+                        }
+                      }}
+                      className="rounded-xl p-1.5 text-stone-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
-              </div>
+
+                {/* Clean Episode Rows */}
+                {isOpen && (
+                  <div className="border-t border-stone-100">
+                    {list.length === 0 ? (
+                      <div className="px-6 py-8 text-center">
+                        <p className="text-sm text-stone-500">
+                          No {itemLabel.toLowerCase()}s in this series yet.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => onNewContent(s)}
+                          className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-teal-700 hover:text-teal-800"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          Add first {itemLabel.toLowerCase()}
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-stone-100">
+                        {list.map((item) => {
+                          const notesCount = noteCounts[item.id] || 0
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => onOpenItem(item)}
+                              className="grid w-full grid-cols-1 gap-3 px-6 py-4 text-left transition-colors hover:bg-stone-50/80 md:grid-cols-[96px_minmax(0,1fr)_auto_64px] md:items-center md:gap-5"
+                            >
+                              <div className="flex items-center justify-between md:block">
+                                <CodeBadge code={item.code} stream={item.stream} />
+                                <div className="md:hidden">
+                                  <StatusBadge status={item.status} />
+                                </div>
+                              </div>
+
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <p className="truncate text-sm font-medium text-stone-900">
+                                    {item.title}
+                                  </p>
+                                  {notesCount > 0 && (
+                                    <span className="inline-flex shrink-0 items-center gap-1 text-xs text-stone-400">
+                                      <MessageSquare className="h-3 w-3" />
+                                      {notesCount}
+                                    </span>
+                                  )}
+                                </div>
+                                {item.hook && (
+                                  <p className="mt-0.5 truncate text-[13px] text-stone-500">
+                                    {item.hook}
+                                  </p>
+                                )}
+                              </div>
+
+                              <div className="hidden md:block">
+                                <StatusBadge status={item.status} />
+                              </div>
+
+                              <div className="hidden text-right text-xs text-stone-400 tabular-nums md:block">
+                                {item.duration_sec ? `${item.duration_sec}s` : '—'}
+                              </div>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
             )
           })}
 
-          {filteredItems.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-              {streamItems.length === 0 && !query.trim() && statusFilter === 'all' ? (
-                <>
-                  <p className="text-sm font-semibold text-slate-800">
-                    No {stream === 'organic' ? 'organic episodes' : 'paid ads'} yet
-                  </p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {streamSeries.length === 0
-                      ? `Create your first ${stream === 'organic' ? 'series' : 'ad campaign'} to start adding scripts.`
-                      : `Add your first ${itemLabel.toLowerCase()} inside ${activeSeries ? activeSeries.code : streamSeries[0].code}.`}
-                  </p>
-                  <button
-                    onClick={() => {
-                      const target = activeSeries || streamSeries[0]
-                      if (target) onNewContent(target)
-                      else onNewSeries()
-                    }}
-                    className={`mt-4 inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition ${
-                      stream === 'inorganic'
-                        ? 'bg-amber-600 hover:bg-amber-700'
-                        : 'bg-teal-700 hover:bg-teal-800'
-                    }`}
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    {streamSeries.length === 0
-                      ? `Create ${stream === 'organic' ? 'Series' : 'Ad Campaign'}`
-                      : `New ${itemLabel}`}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <p className="text-sm font-medium text-slate-700">No matching items found.</p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Try clearing your search or status filter.
-                  </p>
-                  <button
-                    onClick={() => {
-                      setQuery('')
-                      setStatusFilter('all')
-                      setSelectedSeriesId('all')
-                    }}
-                    className="mt-3 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                  >
-                    Clear filters
-                  </button>
-                </>
-              )}
+          {isFiltering && totalMatching === 0 && (
+            <div className="surface-card p-10 text-center">
+              <p className="text-sm font-medium text-stone-700">No matching scripts found.</p>
+              <p className="mt-1 text-xs text-stone-500">Try clearing your search or status filter.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('')
+                  setStatusFilter('all')
+                }}
+                className="mt-4 rounded-xl border border-stone-200 px-3.5 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              >
+                Clear filters
+              </button>
             </div>
           )}
         </div>
-      </div>
+      )}
     </div>
   )
 }

@@ -536,7 +536,7 @@ export function App() {
 
   if (!authReady) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F6F7F8] text-sm text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F8F6] text-sm text-stone-500">
         Loading Apoinza Content Hub...
       </div>
     )
@@ -547,74 +547,134 @@ export function App() {
   }
 
   const inboxCount = ideas.filter((i) => i.status === 'inbox').length
-  const navItems: { id: NavTab; label: string; icon: typeof LayoutDashboard; badge?: number }[] = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'organic', label: 'Organic Series', icon: Film },
-    { id: 'inorganic', label: 'Paid Ads & Specials', icon: Megaphone },
-    { id: 'ideas', label: 'Idea Inbox', icon: Lightbulb, badge: inboxCount },
-    { id: 'strategy', label: 'Growth Strategy', icon: Compass },
-    { id: 'influencers', label: 'Influencers', icon: Users },
-    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-    { id: 'activity', label: 'Audit Log', icon: History },
+  const navGroups: {
+    label: string
+    items: { id: NavTab; label: string; icon: typeof LayoutDashboard; badge?: number }[]
+  }[] = [
+    {
+      label: 'Content',
+      items: [
+        { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+        { id: 'organic', label: 'Organic Series', icon: Film },
+        { id: 'inorganic', label: 'Paid Ads', icon: Megaphone },
+        { id: 'ideas', label: 'Idea Inbox', icon: Lightbulb, badge: inboxCount },
+      ],
+    },
+    {
+      label: 'Growth',
+      items: [
+        { id: 'strategy', label: 'Growth Roadmap', icon: Compass },
+        { id: 'influencers', label: 'Influencers', icon: Users },
+      ],
+    },
+    {
+      label: 'Insights',
+      items: [
+        { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+        { id: 'activity', label: 'Audit Log', icon: History },
+      ],
+    },
   ]
 
-  const currentNav = navItems.find((n) => n.id === tab)!
+  const allNavItems = navGroups.flatMap((g) => g.items)
+  const currentNav = allNavItems.find((n) => n.id === tab) || allNavItems[0]
+
+  const primaryCtaLabel =
+    tab === 'inorganic'
+      ? 'New Ad Campaign'
+      : tab === 'ideas'
+        ? 'Capture Idea'
+        : tab === 'influencers'
+          ? 'Add Influencer'
+          : tab === 'strategy'
+            ? 'Add Strategy'
+            : 'New Series'
+
+  const handlePrimaryCta = () => {
+    if (tab === 'ideas') setQuickIdeaOpen(true)
+    else if (tab === 'influencers') setCreateInfluencerOpen(true)
+    else if (tab === 'strategy') setCreateStrategyOpen(true)
+    else setNewSeriesStream(tab === 'inorganic' ? 'inorganic' : 'organic')
+  }
 
   return (
-    <div className="flex min-h-screen bg-[#F6F7F8] text-slate-900">
+    <div className="flex min-h-screen bg-[#F8F8F6] text-stone-900">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="flex h-16 items-center gap-2.5 border-b border-slate-100 px-5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-700 text-white">
-            <Film className="h-4 w-4" />
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-stone-200/80 bg-white lg:flex">
+        <div className="flex h-16 items-center gap-3 px-6">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-700 text-white shadow-[0_1px_2px_rgba(15,118,110,0.28)]">
+            <span className="text-sm font-bold tracking-tight">A</span>
           </div>
-          <div>
-            <p className="text-sm font-bold tracking-tight text-slate-900">Apoinza</p>
-            <p className="text-[10px] font-medium text-slate-400">Content Hub</p>
+          <div className="leading-tight">
+            <p className="text-[15px] font-semibold tracking-[-0.02em] text-stone-900">Apoinza</p>
+            <p className="text-xs text-stone-500">Content Hub</p>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 p-3">
-          {navItems.map((n) => (
-            <button
-              key={n.id}
-              onClick={() => setTab(n.id)}
-              className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
-                tab === n.id
-                  ? 'bg-teal-50 text-teal-800'
-                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-              }`}
-            >
-              <span className="flex items-center gap-2.5">
-                <n.icon className="h-4 w-4" />
-                {n.label}
-              </span>
-              {typeof n.badge === 'number' && n.badge > 0 && (
-                <span className="rounded-full bg-teal-700 px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums">
-                  {n.badge}
-                </span>
-              )}
-            </button>
+        <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4" aria-label="Main navigation">
+          {navGroups.map((group) => (
+            <div key={group.label}>
+              <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-[0.06em] text-stone-400 uppercase">
+                {group.label}
+              </p>
+              <div className="space-y-0.5">
+                {group.items.map((n) => {
+                  const active = tab === n.id
+                  return (
+                    <button
+                      key={n.id}
+                      onClick={() => setTab(n.id)}
+                      className={`group relative flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13.5px] transition-colors ${
+                        active
+                          ? 'bg-[#F0FDFA] font-semibold text-teal-800'
+                          : 'font-medium text-stone-600 hover:bg-stone-100/70 hover:text-stone-900'
+                      }`}
+                    >
+                      {active && (
+                        <span
+                          className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-teal-700"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="flex items-center gap-2.5">
+                        <n.icon
+                          className={`h-[17px] w-[17px] ${
+                            active ? 'text-teal-700' : 'text-stone-400 group-hover:text-stone-600'
+                          }`}
+                        />
+                        {n.label}
+                      </span>
+                      {typeof n.badge === 'number' && n.badge > 0 && (
+                        <span className="rounded-full bg-teal-700 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums">
+                          {n.badge}
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
           ))}
         </nav>
 
-        <div className="border-t border-slate-100 p-3">
-          <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-2.5">
+        <div className="border-t border-stone-200/70 p-3">
+          <div className="flex items-center gap-2.5 rounded-xl p-2 transition-colors hover:bg-stone-50">
             <Avatar profile={currentUser} name={session.user.email || 'User'} size="sm" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-slate-900">
+              <p className="truncate text-[13px] font-semibold text-stone-900">
                 {currentUser?.full_name || session.user.email?.split('@')[0]}
               </p>
-              <p className="truncate text-[10px] text-slate-500">
+              <p className="truncate text-xs text-stone-500">
                 {formatRole(currentUser?.role)}
               </p>
             </div>
             <button
               onClick={handleSignOut}
               title="Sign out"
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white hover:text-rose-600"
+              aria-label="Sign out"
+              className="rounded-lg p-1.5 text-stone-400 transition-colors hover:bg-stone-200/60 hover:text-rose-600"
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -623,54 +683,82 @@ export function App() {
       {/* Mobile Drawer */}
       {mobileMenu && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/40 lg:hidden"
+          className="fixed inset-0 z-50 bg-stone-950/35 backdrop-blur-[2px] lg:hidden"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setMobileMenu(false)
           }}
         >
-          <aside className="flex h-full w-64 flex-col bg-white shadow-xl">
-            <div className="flex h-16 items-center justify-between border-b border-slate-100 px-5">
-              <div className="flex items-center gap-2">
+          <aside className="flex h-full w-72 flex-col bg-white shadow-2xl">
+            <div className="flex h-16 items-center justify-between border-b border-stone-100 px-5">
+              <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-700 text-white">
-                  <Film className="h-4 w-4" />
+                  <span className="text-sm font-bold">A</span>
                 </div>
-                <span className="text-sm font-bold text-slate-900">Apoinza Hub</span>
+                <span className="text-[15px] font-semibold text-stone-900">Apoinza Hub</span>
               </div>
-              <button onClick={() => setMobileMenu(false)} className="p-1.5 text-slate-400">
+              <button
+                onClick={() => setMobileMenu(false)}
+                className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                aria-label="Close menu"
+              >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <nav className="flex-1 space-y-1 p-3">
-              {navItems.map((n) => (
-                <button
-                  key={n.id}
-                  onClick={() => {
-                    setTab(n.id)
-                    setMobileMenu(false)
-                  }}
-                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold ${
-                    tab === n.id ? 'bg-teal-50 text-teal-800' : 'text-slate-600'
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5">
-                    <n.icon className="h-4 w-4" />
-                    {n.label}
-                  </span>
-                  {typeof n.badge === 'number' && n.badge > 0 && (
-                    <span className="rounded-full bg-teal-700 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                      {n.badge}
-                    </span>
-                  )}
-                </button>
+            <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+              {navGroups.map((group) => (
+                <div key={group.label}>
+                  <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-[0.06em] text-stone-400 uppercase">
+                    {group.label}
+                  </p>
+                  <div className="space-y-0.5">
+                    {group.items.map((n) => {
+                      const active = tab === n.id
+                      return (
+                        <button
+                          key={n.id}
+                          onClick={() => {
+                            setTab(n.id)
+                            setMobileMenu(false)
+                          }}
+                          className={`relative flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13.5px] ${
+                            active
+                              ? 'bg-[#F0FDFA] font-semibold text-teal-800'
+                              : 'font-medium text-stone-600 hover:bg-stone-100/70'
+                          }`}
+                        >
+                          {active && (
+                            <span
+                              className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-teal-700"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="flex items-center gap-2.5">
+                            <n.icon
+                              className={`h-[17px] w-[17px] ${
+                                active ? 'text-teal-700' : 'text-stone-400'
+                              }`}
+                            />
+                            {n.label}
+                          </span>
+                          {typeof n.badge === 'number' && n.badge > 0 && (
+                            <span className="rounded-full bg-teal-700 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums">
+                              {n.badge}
+                            </span>
+                          )}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
               ))}
             </nav>
-            <div className="border-t border-slate-100 p-4">
+            <div className="border-t border-stone-100 p-4">
               <button
                 onClick={handleSignOut}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-2 text-xs font-semibold text-slate-700"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-stone-200 py-2.5 text-[13px] font-medium text-stone-700 hover:bg-stone-50"
               >
-                <LogOut className="h-3.5 w-3.5" />
-                Sign Out
+                <LogOut className="h-4 w-4" />
+                Sign out
               </button>
             </div>
           </aside>
@@ -679,73 +767,45 @@ export function App() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-stone-200/70 bg-[#F8F8F6]/90 px-5 backdrop-blur-md sm:px-8">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileMenu(true)}
-              className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 lg:hidden"
+              className="rounded-xl p-2 text-stone-600 hover:bg-stone-200/60 lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div>
-              <h1 className="text-base font-bold tracking-tight text-slate-900">
-                {currentNav.label}
-              </h1>
-            </div>
+            <h1 className="text-[19px] font-semibold tracking-[-0.02em] text-stone-900">
+              {currentNav.label}
+            </h1>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
               onClick={() => void loadWorkspace()}
-              title="Refresh data"
-              className="rounded-xl border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"
+              title="Refresh workspace"
+              aria-label="Refresh workspace"
+              className="rounded-xl border border-stone-200/80 bg-white p-2 text-stone-500 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-colors hover:border-stone-300 hover:text-stone-900"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
-            {tab !== 'ideas' && (
-              <button
-                onClick={() => setQuickIdeaOpen(true)}
-                title="Quick Idea"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:px-3"
-              >
-                <Lightbulb className="h-3.5 w-3.5 text-amber-600" />
-                <span className="hidden sm:inline">Quick Idea</span>
-              </button>
-            )}
             <button
-              onClick={() => {
-                if (tab === 'ideas') setQuickIdeaOpen(true)
-                else if (tab === 'influencers') setCreateInfluencerOpen(true)
-                else if (tab === 'strategy') setCreateStrategyOpen(true)
-                else setNewSeriesStream(tab === 'inorganic' ? 'inorganic' : 'organic')
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-800"
+              onClick={handlePrimaryCta}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(15,118,110,0.25)] transition-colors hover:bg-teal-800"
             >
               {tab === 'ideas' ? (
-                <Lightbulb className="h-3.5 w-3.5" />
+                <Lightbulb className="h-4 w-4" />
               ) : (
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-4 w-4" />
               )}
-              <span className="hidden sm:inline">
-                {tab === 'inorganic'
-                  ? 'New Ad Campaign'
-                  : tab === 'ideas'
-                    ? 'Quick Idea'
-                    : tab === 'influencers'
-                      ? 'Add Influencer'
-                      : tab === 'strategy'
-                        ? 'Add Strategy'
-                        : 'New Series'}
-              </span>
-              <span className="sm:hidden">
-                {tab === 'ideas' ? 'Idea' : tab === 'influencers' || tab === 'strategy' ? 'Add' : 'New'}
-              </span>
+              <span className="hidden sm:inline">{primaryCtaLabel}</span>
+              <span className="sm:hidden">New</span>
             </button>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+        <main className="mx-auto w-full max-w-[1280px] flex-1 px-5 py-7 sm:px-8 sm:py-8">
           {tab === 'overview' && (
             <OverviewView
               series={series}

@@ -27,24 +27,23 @@ export function IdeaInboxView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-base font-bold text-slate-900">Founder & Team Idea Inbox</h2>
-          <p className="text-xs text-slate-500">
-            Drop random reel or ad ideas in 5 seconds. Promote them into a sequential Series or
-            Ad Campaign when you&apos;re ready to script.
+          <p className="text-sm leading-relaxed text-stone-500">
+            Capture rough reel or ad thoughts in seconds. Promote them into a series when ready to
+            script.
           </p>
         </div>
         <button
           onClick={onOpenQuickIdea}
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-teal-800"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-teal-800"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-4 w-4" />
           Capture Idea
         </button>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         {inbox.map((idea) => {
           const author = profiles.find((p) => p.id === idea.created_by)
           const compatibleSeries = series.filter((s) => s.stream === idea.stream)
@@ -53,34 +52,32 @@ export function IdeaInboxView({
           const chosenSeries = series.find((s) => s.id === chosenId)
 
           return (
-            <div
-              key={idea.id}
-              className="rounded-2xl border border-slate-200 bg-white p-5"
-            >
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div className="space-y-1.5">
+            <div key={idea.id} className="surface-card p-6">
+              <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                <div className="min-w-0 flex-1 space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
+                      className={`rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${
                         idea.stream === 'organic'
-                          ? 'bg-teal-50 text-teal-800'
-                          : 'bg-amber-50 text-amber-800'
+                          ? 'border-teal-200/70 bg-teal-50/80 text-teal-800'
+                          : 'border-amber-200/70 bg-amber-50/80 text-amber-800'
                       }`}
                     >
-                      {idea.stream}
+                      {idea.stream === 'organic' ? 'Organic' : 'Paid Ad'}
                     </span>
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">
-                      {idea.pillar}
-                    </span>
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">
-                      {idea.target_specialty}
+                    <span className="text-xs text-stone-400">
+                      {idea.pillar} · {idea.target_specialty}
                     </span>
                   </div>
-                  <h3 className="text-base font-semibold text-slate-900">{idea.title}</h3>
+
+                  <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-stone-900">
+                    {idea.title}
+                  </h3>
                   {idea.thought && (
-                    <p className="text-xs leading-relaxed text-slate-600">{idea.thought}</p>
+                    <p className="prose-brief">{idea.thought}</p>
                   )}
-                  <div className="flex items-center gap-2 pt-1 text-[11px] text-slate-400">
+
+                  <div className="flex items-center gap-2 pt-1 text-xs text-stone-400">
                     <Avatar profile={author} size="xs" />
                     <span>
                       {author?.full_name || 'Team'} · {formatRelativeTime(idea.created_at)}
@@ -93,13 +90,14 @@ export function IdeaInboxView({
                     <>
                       <select
                         value={chosenId}
+                        aria-label="Target series"
                         onChange={(e) =>
                           setTargetSeriesByIdea((prev) => ({
                             ...prev,
                             [idea.id]: e.target.value,
                           }))
                         }
-                        className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-teal-600"
+                        className="rounded-xl border border-stone-200 bg-white px-3 py-2 text-[13px] text-stone-700 outline-none focus:border-teal-600"
                       >
                         {series.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -109,26 +107,27 @@ export function IdeaInboxView({
                       </select>
                       <button
                         onClick={() => chosenSeries && onPromoteIdea(idea, chosenSeries)}
-                        className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-3.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-stone-800"
                       >
                         Promote
-                        <ArrowRight className="h-3 w-3" />
+                        <ArrowRight className="h-3.5 w-3.5" />
                       </button>
                     </>
                   ) : (
                     <button
                       onClick={onNewSeries}
-                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                      className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-xs font-medium text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900"
                     >
-                      Create a Series first to promote
+                      Create a series first
                     </button>
                   )}
                   <button
                     onClick={() => onDeleteIdea(idea.id)}
-                    className="rounded-xl p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                    className="rounded-xl p-2 text-stone-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
                     title="Delete idea"
+                    aria-label="Delete idea"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
               </div>
@@ -137,26 +136,26 @@ export function IdeaInboxView({
         })}
 
         {inbox.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-            <Lightbulb className="mx-auto h-7 w-7 text-slate-300" />
-            <p className="mt-2 text-sm font-medium text-slate-700">Idea inbox is clear</p>
-            <p className="mt-1 text-xs text-slate-500">
-              Next time the founder drops an idea in WhatsApp, capture it here in 5 seconds.
+          <div className="surface-card px-6 py-14 text-center">
+            <Lightbulb className="mx-auto h-7 w-7 text-stone-300" />
+            <p className="mt-3 text-base font-semibold text-stone-900">Idea inbox is clear</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-stone-500">
+              Capture your next reel or ad concept before it slips away.
             </p>
           </div>
         )}
       </div>
 
       {promoted.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-          <p className="text-xs font-semibold text-slate-700">
-            Recently Promoted ({promoted.length})
+        <div className="surface-card bg-stone-50/70 p-6">
+          <p className="text-xs font-semibold text-stone-600">
+            Recently promoted ({promoted.length})
           </p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             {promoted.slice(0, 8).map((p) => (
               <span
                 key={p.id}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-600"
+                className="rounded-lg border border-stone-200/80 bg-white px-3 py-1.5 text-[13px] text-stone-600"
               >
                 {p.title}
               </span>

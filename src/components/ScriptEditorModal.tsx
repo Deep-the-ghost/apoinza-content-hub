@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
+import { type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   CartesianGrid,
   Line,
@@ -10,15 +10,14 @@ import {
 } from 'recharts'
 import {
   AlertTriangle,
-  BarChart3,
   Check,
   CheckCircle2,
-  ChevronDown,
   Copy,
   ExternalLink,
-  FileText,
+  Eye,
   History,
   MessageSquare,
+  PenLine,
   RotateCcw,
   Rocket,
   Save,
@@ -35,6 +34,7 @@ import type {
   ContentStatus,
   MetricSnapshot,
   NoteType,
+  Priority,
   Profile,
   Series,
 } from '../types/database'
@@ -51,14 +51,17 @@ import {
   formatINR,
   formatNumber,
   formatRelativeTime,
+  formatRole,
   getCPL,
   getEngagementRate,
   getSaveRate,
   safeExternalUrl,
 } from '../lib/format'
-import { Avatar, CodeBadge, NoteTypeBadge, StatusBadge } from './Badge'
+import { Avatar, CodeBadge, NoteTypeBadge } from './Badge'
 
-type Tab = 'script' | 'notes' | 'analytics' | 'history'
+type Tab = 'script' | 'performance' | 'notes_history'
+type ScriptMode = 'read' | 'write'
+type HistoryFilter = 'all' | 'script' | 'hook' | 'caption'
 
 const EDITABLE_KEYS: (keyof ContentItem)[] = [
   'title',
@@ -108,6 +111,168 @@ function checkFormDirty(form: Partial<ContentItem>, item: ContentItem | null): b
   return aChars !== bChars
 }
 
+/** Auto-resizing textarea for distraction-free writing */
+function AutoTextarea({
+  value,
+  onChange,
+  placeholder,
+  minRows = 3,
+  className = '',
+  id,
+}: {
+  value: string
+  onChange: (value: string) => void
+  placeholder?: string
+  minRows?: number
+  className?: string
+  id?: string
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.max(el.scrollHeight, minRows * 26)}px`
+  }, [value, minRows])
+
+  return (
+    <textarea
+      ref={ref}
+      id={id}
+      rows={minRows}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      className={`w-full resize-none overflow-hidden bg-transparent outline-none ${className}`}
+    />
+  )
+}
+
+/** Renders screenplay text with timestamp chips, bold speaker lines, and subtle SFX/camera cues */
+function renderInlineCues(text: string): ReactNode[] {
+  // Split out parenthetical cues like (SFX: ding), (whispering), (cuts to app)
+  const parts = text.split(/(\([^)]{2,90}\))/g)
+  return parts.map((part, idx) => {
+    if (/^\([^)]+\)$/.test(part)) {
+      return (
+        <span key={idx} className="text-[13.5px] italic text-stone-500">
+          {part}
+        </span>
+      )
+    }
+    return <span key={idx}>{part}</span>
+  })
+}
+
+function ScreenplayRenderer({ text }: { text: string }) {
+  const lines = text.split('\n')
+
+  return (
+    <div className="space-y-2.5 text-[15px] leading-[1.75] text-stone-800">
+      {lines.map((rawLine, idx) => {
+        const line = rawLine.trim()
+        if (!line) {
+          return <div key={idx} className="h-2" />
+        }
+
+        // Timestamp / Beat header: e.g. [0-1s HOOK], [1-16s PROBLEM], [0:00–0:03 HOOK]
+        const beatMatch = line.match(/^\[([^\]]{2,80})\]\s*(.*)$/)
+        if (beatMatch) {
+          const tag = beatMatch[1].trim()
+          const rest = beatMatch[2].trim()
+          const isCueTag = /^(sfx|camera|cam|cut|visual|b-roll|on-screen|text|audio|music|vo|overlay)\b/i.test(tag)
+          const isHookTag = /hook/i.test(tag)
+
+          if (isCueTag) {
+            return (
+              <div key={idx} className="flex flex-wrap items-baseline gap-2 pt-0.5 text-[13.5px] italic text-stone-500">
+                <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[11px] font-medium not-italic text-stone-600">
+                  {tag}
+                </span>
+                {rest && <span>{rest}</span>}
+              </div>
+            )
+          }
+
+          return (
+            <div key={idx} className={idx === 0 ? 'space-y-1.5' : 'space-y-1.5 pt-4'}>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold tracking-tight ${
+                    isHookTag
+                      ? 'border-teal-200 bg-teal-50 text-teal-800'
+                      : 'border-stone-200 bg-stone-100 text-stone-700'
+                  }`}
+                >
+                  {tag}
+                </span>
+              </div>
+              {rest && <p className="text-[15px] leading-[1.75] text-stone-800">{renderInlineCues(rest)}</p>}
+            </div>
+          )
+        }
+
+        // Standalone stage / SFX / camera cue line
+        if (/^\((sfx|camera|cut|visual|b-roll|on-screen|text|music|audio)/i.test(line) || /^(sfx|camera|visual|on-screen text|cut to|b-roll)\s*:/i.test(line)) {
+          return (
+            <p key={idx} className="pl-3 text-[13.5px] italic leading-relaxed text-stone-500 border-l border-stone-200">
+              {line}
+            </p>
+          )
+        }
+
+        // Markdown-style divider
+        if (/^[-—_]{3,}$/.test(line)) {
+          return <hr key={idx} className="my-4 border-stone-200/80" />
+        }
+
+        // Speaker dialogue line: e.g. "DOCTOR: ...", "Receptionist (Saree): ..."
+        const speakerMatch = line.match(/^([A-Z][A-Za-z0-9\s/()&.'-]{1,34}):\s+(.+)$/)
+        if (speakerMatch) {
+          const speaker = speakerMatch[1].trim()
+          const dialogue = speakerMatch[2].trim()
+          const isMetaLabel = /^(note|tip|cta|scene|setting|location|duration|format|caption|hook)\b/i.test(speaker)
+          if (isMetaLabel) {
+            return (
+              <p key={idx} className="text-[14px] leading-relaxed text-stone-600">
+                <span className="font-semibold text-stone-700">{speaker}:</span>{' '}
+                {renderInlineCues(dialogue)}
+              </p>
+            )
+          }
+          return (
+            <div key={idx} className="pl-0.5">
+              <p className="text-[15px] leading-[1.75] text-stone-800">
+                <span className="mr-2 font-semibold text-stone-900">{speaker}:</span>
+                {renderInlineCues(dialogue)}
+              </p>
+            </div>
+          )
+        }
+
+        return (
+          <p key={idx} className="text-[15px] leading-[1.75] text-stone-800">
+            {renderInlineCues(line)}
+          </p>
+        )
+      })}
+    </div>
+  )
+}
+
+function RailField({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label className="block text-[11.5px] font-medium text-stone-500">{label}</label>
+      {children}
+    </div>
+  )
+}
+
+const RAIL_INPUT_CLS =
+  'w-full rounded-lg border border-stone-200/90 bg-stone-50/50 px-2.5 py-1.5 text-[12.5px] text-stone-800 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-600/10'
+
 export function ScriptEditorModal({
   item,
   seriesList,
@@ -130,12 +295,11 @@ export function ScriptEditorModal({
   onNoteAdded: () => void
 }) {
   const [tab, setTab] = useState<Tab>('script')
+  const [scriptMode, setScriptMode] = useState<ScriptMode>('read')
   const [form, setForm] = useState<Partial<ContentItem>>({})
   const [saving, setSaving] = useState(false)
   const [savedToast, setSavedToast] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
-  const [showDetails, setShowDetails] = useState(false)
-  const [showPaidMetrics, setShowPaidMetrics] = useState(false)
 
   // Notes, revisions, metric snapshots
   const [notes, setNotes] = useState<ContentNote[]>([])
@@ -144,6 +308,7 @@ export function ScriptEditorModal({
   const [newNoteBody, setNewNoteBody] = useState('')
   const [newNoteType, setNewNoteType] = useState<NoteType>('note')
   const [snapLabel, setSnapLabel] = useState('Day 7 check')
+  const [historyFilter, setHistoryFilter] = useState<HistoryFilter>('all')
   const [busySub, setBusySub] = useState(false)
 
   const isDirty = useMemo(() => checkFormDirty(form, item), [form, item])
@@ -152,8 +317,8 @@ export function ScriptEditorModal({
     if (!item) return
     setForm({ ...item })
     setTab('script')
-    setShowDetails(false)
-    setShowPaidMetrics(item.stream === 'inorganic')
+    setScriptMode((item.script_body || '').trim().length > 0 ? 'read' : 'write')
+    setHistoryFilter('all')
     void loadRelated(item.id)
   }, [item?.id])
 
@@ -206,6 +371,23 @@ export function ScriptEditorModal({
     [seriesList, item?.series_id],
   )
 
+  const filteredRevisions = useMemo(() => {
+    if (historyFilter === 'all') return revisions
+    if (historyFilter === 'script') {
+      return revisions.filter((r) =>
+        (r.changed_fields || []).some((f) => f === 'script_body') || Boolean(r.script_body),
+      )
+    }
+    if (historyFilter === 'hook') {
+      return revisions.filter((r) =>
+        (r.changed_fields || []).some((f) => f === 'hook') || Boolean(r.hook),
+      )
+    }
+    return revisions.filter((r) =>
+      (r.changed_fields || []).some((f) => f === 'caption') || Boolean(r.caption),
+    )
+  }, [revisions, historyFilter])
+
   if (!item) return null
 
   const metricsPreview = {
@@ -221,6 +403,7 @@ export function ScriptEditorModal({
   const engRate = getEngagementRate(metricsPreview)
   const saveRate = getSaveRate(metricsPreview)
   const cpl = getCPL(metricsPreview)
+  const currentStatus = (form.status as ContentStatus) || item.status
 
   async function handleSave() {
     if (!item) return
@@ -339,7 +522,6 @@ export function ScriptEditorModal({
     if (!item || !currentUser) return
     setBusySub(true)
     try {
-      // Save latest numbers to content_items first
       await handleSave()
       await supabase.from('metric_snapshots').insert({
         content_id: item.id,
@@ -382,6 +564,7 @@ export function ScriptEditorModal({
     })
     await loadRelated(item.id)
     setTab('script')
+    setScriptMode('read')
   }
 
   function handleCopyShareLink() {
@@ -407,316 +590,418 @@ export function ScriptEditorModal({
     leads: Number(s.leads),
   }))
 
+  const hasScript = Boolean((form.script_body || '').trim())
+  const statusMeta = STATUS_META[currentStatus] || STATUS_META.idea
+
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-950/45 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-stone-950/35 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) attemptClose()
       }}
     >
-      <div className="flex h-full w-full max-w-4xl flex-col bg-white shadow-2xl">
-        {/* Top Sticky Header */}
-        <div className="border-b border-slate-200 px-5 py-4 sm:px-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <CodeBadge code={item.code} stream={item.stream} />
-                <StatusBadge status={(form.status as ContentStatus) || item.status} />
-                {parentSeries && (
-                  <span className="text-xs font-medium text-slate-500">
-                    {parentSeries.title}
-                  </span>
-                )}
-              </div>
-              <input
-                value={form.title || ''}
-                onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
-                className="w-full bg-transparent text-lg font-bold tracking-tight text-slate-900 outline-none focus:rounded-md focus:bg-slate-50 focus:px-1 sm:text-xl"
-              />
-              <p className="text-[11px] text-slate-400">
-                Created by {creator?.full_name || 'Team'} · Last edited by{' '}
-                {updater?.full_name || 'Team'} {formatRelativeTime(item.updated_at)}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleCopyShareLink}
-                title="Copy direct share link for WhatsApp group"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-              >
-                {copiedLink ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    Share link
-                  </>
-                )}
-              </button>
-
-              {isDirty && (
-                <span className="hidden rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 sm:inline-flex">
-                  Unsaved
-                </span>
-              )}
-
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                title="Save changes (Ctrl/Cmd + S)"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-60 sm:px-4"
-              >
-                {savedToast ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" />
-                    Saved
-                  </>
-                ) : (
-                  <>
-                    <Save className="h-3.5 w-3.5" />
-                    {saving ? 'Saving...' : 'Save'}
-                  </>
-                )}
-              </button>
-
-              <button
-                onClick={attemptClose}
-                className="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                aria-label="Close editor"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={form.title || item.title}
+        className="flex h-full w-full max-w-5xl flex-col border-l border-stone-200 bg-white shadow-2xl"
+      >
+        {/* Clean Sticky Header — 1 airy row */}
+        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-stone-200/80 bg-white px-5 sm:px-8">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <CodeBadge code={item.code} stream={item.stream} />
+            <span className="hidden text-[12px] font-medium text-stone-400 sm:inline">
+              {item.stream === 'organic' ? 'Organic' : 'Paid Ad'}
+            </span>
+            <span className="hidden h-3.5 w-px bg-stone-200 sm:inline" />
+            <select
+              aria-label="Content status"
+              value={currentStatus}
+              onChange={(e) =>
+                setForm((prev) => ({ ...prev, status: e.target.value as ContentStatus }))
+              }
+              className={`rounded-full border px-2.5 py-1 text-[12px] font-medium outline-none transition focus:ring-2 focus:ring-teal-600/20 ${statusMeta.bg} ${statusMeta.text} ${statusMeta.border}`}
+            >
+              {STATUS_ORDER.map((st) => (
+                <option key={st} value={st} className="bg-white text-stone-800">
+                  {STATUS_META[st].label}
+                </option>
+              ))}
+            </select>
           </div>
 
-          {/* Sub-navigation Tabs */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1 overflow-x-auto">
-              {[
-                { id: 'script' as Tab, label: 'Script Studio', icon: FileText },
-                {
-                  id: 'notes' as Tab,
-                  label: `Founder Notes (${notes.length})`,
-                  icon: MessageSquare,
-                },
-                { id: 'analytics' as Tab, label: 'Analytics & Post-Mortem', icon: BarChart3 },
-                {
-                  id: 'history' as Tab,
-                  label: `History (${revisions.length})`,
-                  icon: History,
-                },
-              ].map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() => setTab(t.id)}
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                    tab === t.id
-                      ? 'bg-teal-50 text-teal-800'
-                      : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
-                  }`}
-                >
-                  <t.icon className="h-3.5 w-3.5" />
-                  {t.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {((form.status || item.status) === 'idea' ||
-                (form.status || item.status) === 'scripting') && (
-                <button
-                  disabled={busySub}
-                  onClick={handleSendForReview}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-[11px] font-semibold text-teal-800 transition hover:bg-teal-100 disabled:opacity-60"
-                >
-                  <Send className="h-3 w-3" />
-                  Send for Review
-                </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="hidden text-[12px] font-medium text-stone-400 md:inline">
+              {savedToast ? (
+                <span className="text-emerald-700">Saved</span>
+              ) : isDirty ? (
+                <span className="text-amber-700">Unsaved changes</span>
+              ) : (
+                'Saved'
               )}
-              {(form.status || item.status) === 'review' && (
+            </span>
+
+            {(currentStatus === 'idea' || currentStatus === 'scripting') && (
+              <button
+                type="button"
+                disabled={busySub}
+                onClick={() => void handleSendForReview()}
+                className="hidden items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-[12px] font-medium text-stone-700 transition hover:bg-stone-50 disabled:opacity-60 sm:inline-flex"
+              >
+                <Send className="h-3.5 w-3.5 text-teal-700" />
+                Send for Review
+              </button>
+            )}
+
+            {currentStatus === 'review' && (
+              <button
+                type="button"
+                disabled={busySub}
+                onClick={() => void handleQuickApproval(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-[12px] font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              >
+                <ThumbsUp className="h-3.5 w-3.5" />
+                Approve
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => void handleSave()}
+              disabled={saving}
+              title="Save changes (Ctrl/Cmd + S)"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-1.5 text-[12.5px] font-semibold text-white transition hover:bg-teal-800 disabled:opacity-60"
+            >
+              {savedToast ? (
                 <>
-                  <button
-                    disabled={busySub}
-                    onClick={() => handleQuickApproval(true)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
-                  >
-                    <ThumbsUp className="h-3 w-3" />
-                    Approve
-                  </button>
-                  <button
-                    disabled={busySub}
-                    onClick={() => handleQuickApproval(false)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 transition hover:bg-amber-100 disabled:opacity-60"
-                  >
-                    <AlertTriangle className="h-3 w-3" />
-                    Needs Changes
-                  </button>
+                  <Check className="h-3.5 w-3.5" />
+                  Saved
+                </>
+              ) : (
+                <>
+                  <Save className="h-3.5 w-3.5" />
+                  {saving ? 'Saving…' : 'Save'}
                 </>
               )}
-              {item.stream === 'organic' && (
-                <button
-                  onClick={() => onPromoteToAd(item)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 transition hover:bg-amber-100"
-                >
-                  <Rocket className="h-3 w-3" />
-                  Promote to Paid Ad
-                </button>
-              )}
-            </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={attemptClose}
+              className="rounded-lg p-1.5 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
+              aria-label="Close editor"
+            >
+              <X className="h-4.5 w-4.5" />
+            </button>
           </div>
-        </div>
+        </header>
 
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
-          {/* TAB 1: SCRIPT STUDIO */}
-          {tab === 'script' && (
-            <div className="space-y-5">
-              {/* Status row */}
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="w-full sm:w-52">
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                    Status
-                  </label>
-                  <select
-                    value={form.status || 'idea'}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, status: e.target.value as ContentStatus }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-800 outline-none focus:border-teal-600"
+        {/* Scrollable Studio Canvas */}
+        <div className="flex-1 overflow-y-auto bg-white">
+          {/* Document Header */}
+          <div className="mx-auto max-w-5xl px-5 pt-7 pb-0 sm:px-8">
+            <input
+              value={form.title || ''}
+              onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
+              placeholder="Untitled episode"
+              className="w-full border-0 bg-transparent text-[22px] font-bold leading-tight tracking-[-0.02em] text-stone-900 placeholder:text-stone-300 focus:outline-none focus:ring-0 sm:text-[24px]"
+            />
+            <p className="mt-1.5 text-[12.5px] text-stone-500">
+              {parentSeries ? `${parentSeries.title}` : item.stream === 'organic' ? 'Organic Series' : 'Paid Ad Campaign'}
+              {' · '}
+              Created by {creator?.full_name || 'Team'}
+              {' · '}
+              Updated {formatRelativeTime(item.updated_at)} by {updater?.full_name || 'Team'}
+            </p>
+
+            {/* Clean 3-Tab Underline Bar */}
+            <nav className="mt-6 flex items-center gap-6 border-b border-stone-200/80" aria-label="Editor sections">
+              {[
+                { id: 'script' as Tab, label: 'Script' },
+                { id: 'performance' as Tab, label: 'Performance' },
+                {
+                  id: 'notes_history' as Tab,
+                  label: `Notes & History`,
+                  count: notes.length + revisions.length,
+                },
+              ].map((t) => {
+                const active = tab === t.id
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTab(t.id)}
+                    className={`relative flex items-center gap-1.5 pb-3 text-[13.5px] font-medium transition ${
+                      active ? 'text-stone-900' : 'text-stone-500 hover:text-stone-800'
+                    }`}
                   >
-                    {STATUS_ORDER.map((st) => (
-                      <option key={st} value={st}>
-                        {STATUS_META[st].label}
-                      </option>
-                    ))}
-                  </select>
+                    <span>{t.label}</span>
+                    {typeof t.count === 'number' && t.count > 0 && (
+                      <span className={`text-[11.5px] tabular-nums ${active ? 'text-teal-700' : 'text-stone-400'}`}>
+                        {t.count}
+                      </span>
+                    )}
+                    {active && (
+                      <span className="absolute inset-x-0 bottom-[-1px] h-[2px] rounded-full bg-teal-700" />
+                    )}
+                  </button>
+                )
+              })}
+            </nav>
+          </div>
+
+          {/* Tab Body */}
+          <div className="mx-auto max-w-5xl px-5 py-7 sm:px-8">
+            {/* TAB 1: SCRIPT STUDIO */}
+            {tab === 'script' && (
+              <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_272px]">
+                {/* Left 70% — Distraction-Free Script Canvas */}
+                <div className="min-w-0">
+                  {/* Read / Write Toggle Pill */}
+                  <div className="mb-6 flex items-center justify-between gap-3">
+                    <div className="inline-flex items-center rounded-lg border border-stone-200 bg-stone-50 p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setScriptMode('read')}
+                        className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-[12px] font-medium transition ${
+                          scriptMode === 'read'
+                            ? 'bg-white text-stone-900 shadow-xs'
+                            : 'text-stone-500 hover:text-stone-800'
+                        }`}
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        Read View
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setScriptMode('write')}
+                        className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-[12px] font-medium transition ${
+                          scriptMode === 'write'
+                            ? 'bg-white text-stone-900 shadow-xs'
+                            : 'text-stone-500 hover:text-stone-800'
+                        }`}
+                      >
+                        <PenLine className="h-3.5 w-3.5" />
+                        Write View
+                      </button>
+                    </div>
+                    {form.duration_sec && (
+                      <span className="text-[12px] font-medium text-stone-400 tabular-nums">
+                        {form.duration_sec}s runtime
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Hook Callout Box */}
+                  <section className="mb-7 rounded-r-xl border-l-2 border-teal-600 bg-teal-50/55 px-5 py-4">
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <span className="text-[12px] font-semibold text-teal-800">
+                        0–1s Thumb-Stop Hook
+                      </span>
+                      {scriptMode === 'read' && (
+                        <button
+                          type="button"
+                          onClick={() => setScriptMode('write')}
+                          className="text-[11.5px] font-medium text-teal-700 hover:underline"
+                        >
+                          Edit
+                        </button>
+                      )}
+                    </div>
+                    {scriptMode === 'read' ? (
+                      form.hook?.trim() ? (
+                        <p className="text-[16px] font-medium leading-relaxed text-stone-900">
+                          {form.hook}
+                        </p>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setScriptMode('write')}
+                          className="text-[14px] italic text-teal-700/70 hover:text-teal-800"
+                        >
+                          Add the opening hook line…
+                        </button>
+                      )
+                    ) : (
+                      <AutoTextarea
+                        value={form.hook || ''}
+                        onChange={(val) => setForm((prev) => ({ ...prev, hook: val }))}
+                        placeholder="Write the scroll-stopping line for the first second…"
+                        minRows={2}
+                        className="text-[16px] font-medium leading-relaxed text-stone-900 placeholder:text-teal-700/40"
+                      />
+                    )}
+                  </section>
+
+                  {/* Full Screenplay Body */}
+                  <section className="pb-6">
+                    <div className="mb-3 flex items-center justify-between">
+                      <h3 className="text-[13px] font-semibold text-stone-700">Screenplay</h3>
+                      {scriptMode === 'write' && (
+                        <span className="text-[11.5px] text-stone-400">
+                          Use [0-1s HOOK], SPEAKER: line, (SFX: cue)
+                        </span>
+                      )}
+                    </div>
+
+                    {scriptMode === 'read' ? (
+                      hasScript ? (
+                        <div
+                          onDoubleClick={() => setScriptMode('write')}
+                          className="min-h-[160px] rounded-xl py-1"
+                        >
+                          <ScreenplayRenderer text={form.script_body || ''} />
+                        </div>
+                      ) : (
+                        <div className="rounded-xl border border-dashed border-stone-200 bg-stone-50/50 px-6 py-10 text-center">
+                          <p className="text-[14px] font-medium text-stone-600">No script written yet</p>
+                          <button
+                            type="button"
+                            onClick={() => setScriptMode('write')}
+                            className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-1.5 text-[12.5px] font-medium text-white hover:bg-teal-800"
+                          >
+                            <PenLine className="h-3.5 w-3.5" />
+                            Start writing
+                          </button>
+                        </div>
+                      )
+                    ) : (
+                      <div className="rounded-xl border border-stone-200 bg-white px-4 py-3.5 transition focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600/10">
+                        <AutoTextarea
+                          value={form.script_body || ''}
+                          onChange={(val) => setForm((prev) => ({ ...prev, script_body: val }))}
+                          placeholder={`[0-1s HOOK]\nDOCTOR: ...\n\n[1-16s CONFLICT]\nRECEPTIONIST (SAREE): ...\n(SFX: phone ringing non-stop)\n\n[16-26s APOINZA SOLUTION]\n...\n\n[26-30s CTA]\n...`}
+                          minRows={12}
+                          className="text-[15px] leading-[1.75] text-stone-800 placeholder:text-stone-300"
+                        />
+                      </div>
+                    )}
+                  </section>
+
+                  {/* Visual Cues */}
+                  <section className="border-t border-stone-200/70 py-6">
+                    <h3 className="mb-2.5 text-[13px] font-semibold text-stone-700">
+                      Visual &amp; Editing Cues
+                    </h3>
+                    {scriptMode === 'read' ? (
+                      form.visual_cues?.trim() ? (
+                        <p className="whitespace-pre-wrap text-[14px] leading-[1.7] text-stone-600">
+                          {form.visual_cues}
+                        </p>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setScriptMode('write')}
+                          className="text-[13px] italic text-stone-400 hover:text-teal-700"
+                        >
+                          Add camera angles, Flow character cues, or B-roll notes…
+                        </button>
+                      )
+                    ) : (
+                      <div className="rounded-xl border border-stone-200 bg-stone-50/40 px-4 py-3 focus-within:border-teal-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-teal-600/10">
+                        <AutoTextarea
+                          value={form.visual_cues || ''}
+                          onChange={(val) => setForm((prev) => ({ ...prev, visual_cues: val }))}
+                          placeholder="Camera framing, Flow character shots, on-screen text, pacing…"
+                          minRows={3}
+                          className="text-[14px] leading-[1.7] text-stone-700 placeholder:text-stone-300"
+                        />
+                      </div>
+                    )}
+                  </section>
+
+                  {/* Ready-to-Post Caption & CTA */}
+                  <section className="border-t border-stone-200/70 py-6">
+                    <h3 className="mb-2.5 text-[13px] font-semibold text-stone-700">
+                      Ready-to-Post Caption &amp; CTA
+                    </h3>
+                    {scriptMode === 'read' ? (
+                      <div className="space-y-3">
+                        {form.caption?.trim() ? (
+                          <p className="whitespace-pre-wrap text-[14px] leading-[1.7] text-stone-700">
+                            {form.caption}
+                          </p>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setScriptMode('write')}
+                            className="text-[13px] italic text-stone-400 hover:text-teal-700"
+                          >
+                            Add caption, hashtags, and closing CTA…
+                          </button>
+                        )}
+                        {form.cta_text?.trim() && (
+                          <p className="rounded-lg bg-stone-50 px-3.5 py-2 text-[13px] text-stone-700">
+                            <span className="font-semibold text-stone-900">CTA:</span> {form.cta_text}
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="rounded-xl border border-stone-200 bg-stone-50/40 px-4 py-3 focus-within:border-teal-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-teal-600/10">
+                          <AutoTextarea
+                            value={form.caption || ''}
+                            onChange={(val) => setForm((prev) => ({ ...prev, caption: val }))}
+                            placeholder="Write the Instagram/YouTube caption and hashtags…"
+                            minRows={3}
+                            className="text-[14px] leading-[1.7] text-stone-700 placeholder:text-stone-300"
+                          />
+                        </div>
+                        <input
+                          value={form.cta_text || ''}
+                          onChange={(e) => setForm((prev) => ({ ...prev, cta_text: e.target.value }))}
+                          placeholder="Spoken or pinned CTA line (optional)"
+                          className="w-full rounded-xl border border-stone-200 bg-stone-50/40 px-3.5 py-2 text-[13.5px] text-stone-800 outline-none focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-600/10"
+                        />
+                      </div>
+                    )}
+                  </section>
                 </div>
-                <p className="self-end pb-2 text-[11px] text-slate-400">
-                  {form.platform || 'Instagram Reels'} · {form.format || 'AI Video'}
-                  {form.duration_sec ? ` · ${form.duration_sec}s` : ''}
-                  {form.target_specialty ? ` · ${form.target_specialty}` : ''}
-                </p>
-              </div>
 
-              {/* Hook */}
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-800">
-                  Opening Hook (First 3 Seconds)
-                </label>
-                <textarea
-                  rows={2}
-                  value={form.hook || ''}
-                  onChange={(e) => setForm((prev) => ({ ...prev, hook: e.target.value }))}
-                  placeholder="Write the scroll-stopping opening line..."
-                  className="w-full rounded-xl border border-slate-200 bg-amber-50/30 px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-600/15"
-                />
-              </div>
+                {/* Right 30% — Calm Properties Rail */}
+                <aside className="space-y-5 lg:border-l lg:border-stone-200/80 lg:pl-7">
+                  <p className="text-[12px] font-semibold text-stone-500">Properties</p>
 
-              {/* Script Body */}
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-800">
-                  Full Script
-                </label>
-                <textarea
-                  rows={9}
-                  value={form.script_body || ''}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, script_body: e.target.value }))
-                  }
-                  placeholder="[0-3s HOOK] ...&#10;[3-15s PROBLEM / COMEDY] ...&#10;[15-24s APOINZA SOLUTION] ...&#10;[24-30s CTA] ..."
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm leading-relaxed text-slate-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
-                />
-              </div>
+                  <div className="space-y-4">
+                    <RailField label="Target Specialty">
+                      <select
+                        value={form.target_specialty || 'All Clinics'}
+                        onChange={(e) => setForm((prev) => ({ ...prev, target_specialty: e.target.value }))}
+                        className={RAIL_INPUT_CLS}
+                      >
+                        {SPECIALTIES.map((sp) => (
+                          <option key={sp} value={sp}>{sp}</option>
+                        ))}
+                      </select>
+                    </RailField>
 
-              {/* Visual Cues & Caption */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-800">
-                    Visual / Editing Cues
-                  </label>
-                  <textarea
-                    rows={4}
-                    value={form.visual_cues || ''}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, visual_cues: e.target.value }))
-                    }
-                    placeholder="Camera angles, Flow character shots, captions, B-roll..."
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs leading-relaxed text-slate-800 outline-none focus:border-teal-600"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-800">
-                    Caption & Hashtags
-                  </label>
-                  <textarea
-                    rows={4}
-                    value={form.caption || ''}
-                    onChange={(e) => setForm((prev) => ({ ...prev, caption: e.target.value }))}
-                    placeholder="Post caption, hashtags, and call-to-action..."
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs leading-relaxed text-slate-800 outline-none focus:border-teal-600"
-                  />
-                </div>
-              </div>
-
-              {/* Collapsible Production Details */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/60">
-                <button
-                  type="button"
-                  onClick={() => setShowDetails((v) => !v)}
-                  className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold text-slate-700 hover:text-slate-900"
-                >
-                  <span>Production details (platform, pillar, specialty, cast, links)</span>
-                  <ChevronDown
-                    className={`h-4 w-4 text-slate-400 transition-transform ${showDetails ? 'rotate-180' : ''}`}
-                  />
-                </button>
-                {showDetails && (
-                  <div className="space-y-4 border-t border-slate-200 bg-white p-4 rounded-b-2xl">
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div>
-                        <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                          Platform
-                        </label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <RailField label="Platform">
                         <select
                           value={form.platform || 'Instagram Reels'}
-                          onChange={(e) =>
-                            setForm((prev) => ({ ...prev, platform: e.target.value }))
-                          }
-                          className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-teal-600"
+                          onChange={(e) => setForm((prev) => ({ ...prev, platform: e.target.value }))}
+                          className={RAIL_INPUT_CLS}
                         >
                           {PLATFORMS.map((p) => (
-                            <option key={p} value={p}>
-                              {p}
-                            </option>
+                            <option key={p} value={p}>{p}</option>
                           ))}
                         </select>
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                          Format
-                        </label>
+                      </RailField>
+                      <RailField label="Format">
                         <select
                           value={form.format || 'AI Video'}
-                          onChange={(e) =>
-                            setForm((prev) => ({ ...prev, format: e.target.value }))
-                          }
-                          className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-teal-600"
+                          onChange={(e) => setForm((prev) => ({ ...prev, format: e.target.value }))}
+                          className={RAIL_INPUT_CLS}
                         >
                           {FORMATS.map((f) => (
-                            <option key={f} value={f}>
-                              {f}
-                            </option>
+                            <option key={f} value={f}>{f}</option>
                           ))}
                         </select>
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                          Duration (sec)
-                        </label>
+                      </RailField>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <RailField label="Duration (sec)">
                         <input
                           type="number"
                           min={5}
@@ -728,71 +1013,48 @@ export function ScriptEditorModal({
                             }))
                           }
                           placeholder="30"
-                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 outline-none focus:border-teal-600"
+                          className={`${RAIL_INPUT_CLS} tabular-nums`}
                         />
-                      </div>
+                      </RailField>
+                      <RailField label="Priority">
+                        <select
+                          value={form.priority || 'medium'}
+                          onChange={(e) => setForm((prev) => ({ ...prev, priority: e.target.value as Priority }))}
+                          className={RAIL_INPUT_CLS}
+                        >
+                          <option value="high">High</option>
+                          <option value="medium">Medium</option>
+                          <option value="low">Low</option>
+                        </select>
+                      </RailField>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div>
-                        <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                          Content Pillar
-                        </label>
-                        <select
-                          value={form.pillar || PILLARS[0]}
-                          onChange={(e) => setForm((prev) => ({ ...prev, pillar: e.target.value }))}
-                          className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-teal-600"
-                        >
-                          {PILLARS.map((p) => (
-                            <option key={p} value={p}>
-                              {p}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                          Target Specialty
-                        </label>
-                        <select
-                          value={form.target_specialty || 'All Clinics'}
-                          onChange={(e) =>
-                            setForm((prev) => ({ ...prev, target_specialty: e.target.value }))
-                          }
-                          className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-teal-600"
-                        >
-                          {SPECIALTIES.map((sp) => (
-                            <option key={sp} value={sp}>
-                              {sp}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                          CTA Type
-                        </label>
-                        <select
-                          value={form.cta_type || CTA_TYPES[0]}
-                          onChange={(e) =>
-                            setForm((prev) => ({ ...prev, cta_type: e.target.value }))
-                          }
-                          className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-teal-600"
-                        >
-                          {CTA_TYPES.map((c) => (
-                            <option key={c} value={c}>
-                              {c}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
+                    <RailField label="Pillar">
+                      <select
+                        value={form.pillar || PILLARS[0]}
+                        onChange={(e) => setForm((prev) => ({ ...prev, pillar: e.target.value }))}
+                        className={RAIL_INPUT_CLS}
+                      >
+                        {PILLARS.map((p) => (
+                          <option key={p} value={p}>{p}</option>
+                        ))}
+                      </select>
+                    </RailField>
 
-                    <div>
-                      <label className="mb-1.5 block text-[11px] font-semibold text-slate-500">
-                        Apoinza AI Flow Characters Used
-                      </label>
-                      <div className="flex flex-wrap gap-2">
+                    <RailField label="CTA Type">
+                      <select
+                        value={form.cta_type || CTA_TYPES[0]}
+                        onChange={(e) => setForm((prev) => ({ ...prev, cta_type: e.target.value }))}
+                        className={RAIL_INPUT_CLS}
+                      >
+                        {CTA_TYPES.map((c) => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                    </RailField>
+
+                    <RailField label="Characters Used">
+                      <div className="flex flex-wrap gap-1.5">
                         {CHARACTERS.map((char) => {
                           const active = (form.characters_used || []).includes(char)
                           return (
@@ -800,10 +1062,10 @@ export function ScriptEditorModal({
                               key={char}
                               type="button"
                               onClick={() => toggleCharacter(char)}
-                              className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                              className={`rounded-md border px-2 py-1 text-[11.5px] font-medium transition ${
                                 active
-                                  ? 'border-teal-600 bg-teal-50 text-teal-800'
-                                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                                  ? 'border-teal-600/60 bg-teal-50 text-teal-800'
+                                  : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50'
                               }`}
                             >
                               {char}
@@ -811,458 +1073,473 @@ export function ScriptEditorModal({
                           )
                         })}
                       </div>
-                    </div>
+                    </RailField>
+                  </div>
 
-                    <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
-                      <div>
-                        <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                          Production Asset / Google Flow Link
-                        </label>
+                  <div className="space-y-4 border-t border-stone-200/80 pt-5">
+                    <RailField label="Scheduled Date">
+                      <input
+                        type="date"
+                        value={form.scheduled_date || ''}
+                        onChange={(e) => setForm((prev) => ({ ...prev, scheduled_date: e.target.value }))}
+                        className={RAIL_INPUT_CLS}
+                      />
+                    </RailField>
+                    <RailField label="Published Date">
+                      <input
+                        type="date"
+                        value={form.published_date || ''}
+                        onChange={(e) => setForm((prev) => ({ ...prev, published_date: e.target.value }))}
+                        className={RAIL_INPUT_CLS}
+                      />
+                    </RailField>
+                    <RailField label="Video URL">
+                      <div className="flex gap-1.5">
+                        <input
+                          value={form.video_url || ''}
+                          onChange={(e) => setForm((prev) => ({ ...prev, video_url: e.target.value }))}
+                          placeholder="https://instagram.com/reel/…"
+                          className={RAIL_INPUT_CLS}
+                        />
+                        {form.video_url && (
+                          <a
+                            href={safeExternalUrl(form.video_url)}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label="Open video URL"
+                            className="inline-flex shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-white px-2 text-stone-500 hover:text-teal-700"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                      </div>
+                    </RailField>
+                    <RailField label="Asset / Flow URL">
+                      <div className="flex gap-1.5">
                         <input
                           value={form.asset_url || ''}
-                          onChange={(e) =>
-                            setForm((prev) => ({ ...prev, asset_url: e.target.value }))
-                          }
-                          placeholder="https://flow.google.com/project/..."
-                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-teal-600"
+                          onChange={(e) => setForm((prev) => ({ ...prev, asset_url: e.target.value }))}
+                          placeholder="https://flow.google.com/…"
+                          className={RAIL_INPUT_CLS}
                         />
+                        {form.asset_url && (
+                          <a
+                            href={safeExternalUrl(form.asset_url)}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label="Open asset URL"
+                            className="inline-flex shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-white px-2 text-stone-500 hover:text-teal-700"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        )}
                       </div>
-                      <div>
-                        <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                          Target Publish Date
-                        </label>
-                        <input
-                          type="date"
-                          value={form.scheduled_date || ''}
-                          onChange={(e) =>
-                            setForm((prev) => ({ ...prev, scheduled_date: e.target.value }))
-                          }
-                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-teal-600"
-                        />
-                      </div>
-                    </div>
+                    </RailField>
                   </div>
-                )}
-              </div>
 
-              {/* Delete */}
-              <div className="flex justify-end border-t border-slate-100 pt-4">
-                <button
-                  onClick={async () => {
-                    if (window.confirm(`Delete ${item.code} "${item.title}"?`)) {
-                      await onDeleteItem(item)
-                      onClose()
-                    }
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Delete this {item.stream === 'organic' ? 'episode' : 'ad'}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: FOUNDER NOTES & IDEAS */}
-          {tab === 'notes' && (
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <div>
-                  <p className="text-xs font-semibold text-slate-900">
-                    Founder Review Actions
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    Leave notes safely without overwriting the script. Every note is signed and
-                    timestamped.
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    disabled={busySub}
-                    onClick={() => handleQuickApproval(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-                  >
-                    <ThumbsUp className="h-3.5 w-3.5" />
-                    Approve Script
-                  </button>
-                  <button
-                    disabled={busySub}
-                    onClick={() => handleQuickApproval(false)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-60"
-                  >
-                    <AlertTriangle className="h-3.5 w-3.5" />
-                    Needs Changes
-                  </button>
-                </div>
-              </div>
-
-              <form onSubmit={handleAddNote} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
-                <div className="flex flex-wrap gap-1.5">
-                  {(['note', 'idea', 'feedback', 'change_request'] as NoteType[]).map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => setNewNoteType(t)}
-                      className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize transition ${
-                        newNoteType === t
-                          ? 'border-teal-600 bg-teal-50 text-teal-800'
-                          : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
-                      }`}
-                    >
-                      {t.replace('_', ' ')}
-                    </button>
-                  ))}
-                </div>
-                <textarea
-                  rows={3}
-                  value={newNoteBody}
-                  onChange={(e) => setNewNoteBody(e.target.value)}
-                  placeholder="Write an idea, hook suggestion, or feedback for this script..."
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
-                />
-                <div className="flex justify-end">
-                  <button
-                    type="submit"
-                    disabled={busySub || !newNoteBody.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50"
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                    Post Note
-                  </button>
-                </div>
-              </form>
-
-              <div className="space-y-3">
-                {notes.map((n) => {
-                  const author = profiles.find((p) => p.id === n.author_id)
-                  return (
-                    <div
-                      key={n.id}
-                      className="rounded-2xl border border-slate-200 bg-white p-4"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <Avatar profile={author} size="sm" />
-                          <div>
-                            <p className="text-xs font-semibold text-slate-900">
-                              {author?.full_name || 'Team Member'}{' '}
-                              <span className="font-normal text-slate-400">
-                                ({author?.role || 'team'})
-                              </span>
-                            </p>
-                            <p className="text-[11px] text-slate-400">
-                              {formatDate(n.created_at)} · {formatRelativeTime(n.created_at)}
-                            </p>
-                          </div>
-                        </div>
-                        <NoteTypeBadge type={n.note_type} />
-                      </div>
-                      <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
-                        {n.body}
-                      </p>
-                    </div>
-                  )
-                })}
-                {notes.length === 0 && (
-                  <p className="py-8 text-center text-xs text-slate-400">
-                    No notes yet. Share this link with the founder so they can drop ideas here.
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: ANALYTICS & POST-MORTEM */}
-          {tab === 'analytics' && (
-            <div className="space-y-6">
-              {/* Published URL & Date */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Published Video Link (Instagram / YouTube / Meta Ad)
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      value={form.video_url || ''}
-                      onChange={(e) => setForm((prev) => ({ ...prev, video_url: e.target.value }))}
-                      placeholder="https://www.instagram.com/reel/..."
-                      className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-teal-600"
-                    />
-                    {form.video_url && (
-                      <a
-                        href={safeExternalUrl(form.video_url)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                  {/* Compact Bottom Actions */}
+                  <div className="space-y-1.5 border-t border-stone-200/80 pt-5">
+                    {item.stream === 'organic' && (
+                      <button
+                        type="button"
+                        onClick={() => void onPromoteToAd(item)}
+                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] font-medium text-amber-800 transition hover:bg-amber-50"
                       >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                        Open
-                      </a>
+                        <Rocket className="h-3.5 w-3.5" />
+                        Promote to Paid Ad
+                      </button>
                     )}
+                    <button
+                      type="button"
+                      onClick={handleCopyShareLink}
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] font-medium text-stone-600 transition hover:bg-stone-100 hover:text-stone-900"
+                    >
+                      {copiedLink ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-600" />
+                          Link copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          Copy share link
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (window.confirm(`Delete ${item.code} "${item.title}"?`)) {
+                          await onDeleteItem(item)
+                          onClose()
+                        }
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] font-medium text-rose-600 transition hover:bg-rose-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Delete {item.stream === 'organic' ? 'episode' : 'ad'}
+                    </button>
+                  </div>
+                </aside>
+              </div>
+            )}
+
+            {/* TAB 2: PERFORMANCE */}
+            {tab === 'performance' && (
+              <div className="space-y-8">
+                {/* Summary Strip */}
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="rounded-xl border border-stone-200/80 bg-[#F8F8F6] px-5 py-4">
+                    <p className="text-[12px] font-medium text-stone-500">Engagement Rate</p>
+                    <p className="mt-1 text-2xl font-bold tracking-tight text-stone-900 tabular-nums">
+                      {engRate}%
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-stone-200/80 bg-[#F8F8F6] px-5 py-4">
+                    <p className="text-[12px] font-medium text-stone-500">Save Rate</p>
+                    <p className="mt-1 text-2xl font-bold tracking-tight text-stone-900 tabular-nums">
+                      {saveRate}%
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-stone-200/80 bg-[#F8F8F6] px-5 py-4">
+                    <p className="text-[12px] font-medium text-stone-500">Cost per Lead</p>
+                    <p className="mt-1 text-2xl font-bold tracking-tight text-teal-800 tabular-nums">
+                      {cpl !== null ? formatINR(cpl) : '—'}
+                    </p>
                   </div>
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Published Date
-                  </label>
-                  <input
-                    type="date"
-                    value={form.published_date || ''}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, published_date: e.target.value }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-teal-600"
-                  />
-                </div>
-              </div>
 
-              {/* Calculated summary strip */}
-              <div className="grid grid-cols-3 gap-3 rounded-2xl border border-teal-100 bg-teal-50/50 p-4">
-                <div>
-                  <p className="text-[11px] font-medium text-teal-800">Engagement Rate</p>
-                  <p className="text-xl font-bold text-teal-950 tabular-nums">{engRate}%</p>
-                </div>
-                <div>
-                  <p className="text-[11px] font-medium text-teal-800">Save Rate</p>
-                  <p className="text-xl font-bold text-teal-950 tabular-nums">{saveRate}%</p>
-                </div>
-                <div>
-                  <p className="text-[11px] font-medium text-teal-800">Cost / Lead (CPL)</p>
-                  <p className="text-xl font-bold text-teal-950 tabular-nums">
-                    {cpl !== null ? formatINR(cpl) : '—'}
-                  </p>
-                </div>
-              </div>
-
-              {/* Metric Inputs */}
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {[
-                  { key: 'views', label: 'Views' },
-                  { key: 'likes', label: 'Likes' },
-                  { key: 'comments_count', label: 'Comments' },
-                  { key: 'shares', label: 'Shares' },
-                  { key: 'saves', label: 'Saves' },
-                  { key: 'leads', label: 'Leads / Inquiries' },
-                  { key: 'retention_pct', label: 'Retention %' },
-                  { key: 'avg_watch_sec', label: 'Avg Watch (s)' },
-                ].map((m) => (
-                  <div key={m.key}>
-                    <label className="mb-1 block text-[11px] font-medium text-slate-500">
-                      {m.label}
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      step={m.key === 'retention_pct' || m.key === 'avg_watch_sec' ? '0.1' : '1'}
-                      value={(form as Record<string, unknown>)[m.key] as number ?? 0}
-                      onChange={(e) =>
-                        setForm((prev) => ({ ...prev, [m.key]: Number(e.target.value) }))
-                      }
-                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-900 tabular-nums outline-none focus:border-teal-600"
-                    />
-                  </div>
-                ))}
-              </div>
-
-              {/* Paid & Funnel Metrics (collapsible for organic reels) */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/60">
-                <button
-                  type="button"
-                  onClick={() => setShowPaidMetrics((v) => !v)}
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-left text-xs font-semibold text-slate-700 hover:text-slate-900"
-                >
-                  <span>Paid &amp; funnel metrics (clicks, demos, won, ad spend)</span>
-                  <ChevronDown
-                    className={`h-4 w-4 text-slate-400 transition-transform ${showPaidMetrics ? 'rotate-180' : ''}`}
-                  />
-                </button>
-                {showPaidMetrics && (
-                  <div className="grid grid-cols-2 gap-3 rounded-b-2xl border-t border-slate-200 bg-white p-4 sm:grid-cols-4">
+                {/* Metric Input Cards */}
+                <section>
+                  <h3 className="mb-3 text-[13px] font-semibold text-stone-700">Metrics</h3>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                     {[
-                      { key: 'clicks', label: 'Link Clicks' },
+                      { key: 'views', label: 'Views' },
+                      { key: 'likes', label: 'Likes' },
+                      { key: 'comments_count', label: 'Comments' },
+                      { key: 'shares', label: 'Shares' },
+                      { key: 'saves', label: 'Saves' },
+                      { key: 'clicks', label: 'Clicks' },
+                      { key: 'leads', label: 'Leads' },
                       { key: 'demos_booked', label: 'Demos Booked' },
                       { key: 'customers_won', label: 'Customers Won' },
                       { key: 'ad_spend_inr', label: 'Ad Spend (₹)' },
+                      { key: 'retention_pct', label: 'Retention %' },
+                      { key: 'avg_watch_sec', label: 'Avg Watch (s)' },
                     ].map((m) => (
-                      <div key={m.key}>
-                        <label className="mb-1 block text-[11px] font-medium text-slate-500">
+                      <div
+                        key={m.key}
+                        className="rounded-xl border border-stone-200/80 bg-white px-3.5 py-3 transition focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600/10"
+                      >
+                        <label className="block text-[11.5px] font-medium text-stone-500">
                           {m.label}
                         </label>
                         <input
                           type="number"
                           min={0}
-                          step="1"
-                          value={(form as Record<string, unknown>)[m.key] as number ?? 0}
+                          step={m.key === 'retention_pct' || m.key === 'avg_watch_sec' ? '0.1' : '1'}
+                          value={((form as Record<string, unknown>)[m.key] as number) ?? 0}
                           onChange={(e) =>
                             setForm((prev) => ({ ...prev, [m.key]: Number(e.target.value) }))
                           }
-                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-900 tabular-nums outline-none focus:border-teal-600"
+                          className="mt-1 w-full bg-transparent text-[16px] font-semibold text-stone-900 tabular-nums outline-none"
                         />
                       </div>
                     ))}
                   </div>
-                )}
-              </div>
+                </section>
 
-              {/* Log Snapshot */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-xs font-semibold text-slate-900">
-                      Growth Curve Check-ins
-                    </p>
-                    <p className="text-[11px] text-slate-500">
-                      Log snapshots (Day 1, Day 3, Day 7) so you never lose past view numbers.
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      value={snapLabel}
-                      onChange={(e) => setSnapLabel(e.target.value)}
-                      placeholder="e.g. Day 7"
-                      className="w-28 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-teal-600"
-                    />
-                    <button
-                      disabled={busySub}
-                      onClick={handleLogSnapshot}
-                      className="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
-                    >
-                      Save Snapshot
-                    </button>
-                  </div>
-                </div>
-                {chartData.length > 0 && (
-                  <div className="mt-4 h-44 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={chartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                        <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748B' }} />
-                        <YAxis tick={{ fontSize: 11, fill: '#64748B' }} width={40} />
-                        <Tooltip formatter={(v: unknown) => formatNumber(Number(v))} />
-                        <Line
-                          type="monotone"
-                          dataKey="views"
-                          stroke="#0F766E"
-                          strokeWidth={2.5}
-                          dot={{ r: 3.5 }}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
-              </div>
-
-              {/* Post-Mortem */}
-              <div className="space-y-4 border-t border-slate-100 pt-5">
-                <h4 className="text-sm font-bold text-slate-900">
-                  Post-Mortem Review (What We Learned)
-                </h4>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      What Did Really Well
-                    </label>
-                    <textarea
-                      rows={4}
-                      value={form.went_well || ''}
-                      onChange={(e) =>
-                        setForm((prev) => ({ ...prev, went_well: e.target.value }))
-                      }
-                      placeholder="Winning hook, pacing, character comedy, comments from doctors..."
-                      className="w-full rounded-xl border border-emerald-200 bg-emerald-50/30 px-3.5 py-2.5 text-xs leading-relaxed outline-none focus:border-emerald-500 focus:bg-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-rose-800">
-                      <AlertTriangle className="h-3.5 w-3.5" />
-                      What Went Wrong
-                    </label>
-                    <textarea
-                      rows={4}
-                      value={form.went_wrong || ''}
-                      onChange={(e) =>
-                        setForm((prev) => ({ ...prev, went_wrong: e.target.value }))
-                      }
-                      placeholder="Drop-off at 4s, confusing CTA, slow intro, low audio..."
-                      className="w-full rounded-xl border border-rose-200 bg-rose-50/30 px-3.5 py-2.5 text-xs leading-relaxed outline-none focus:border-rose-500 focus:bg-white"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-800">
-                    Next Action / Remix Idea
-                  </label>
-                  <input
-                    value={form.next_action || ''}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, next_action: e.target.value }))
-                    }
-                    placeholder="e.g. Test faster 2s hook as AD02-V1, or make Part 2 for dental clinics"
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs outline-none focus:border-teal-600"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 4: VERSION HISTORY */}
-          {tab === 'history' && (
-            <div className="space-y-3">
-              <p className="text-xs text-slate-500">
-                Every time you save script edits, a snapshot is saved automatically so nothing is
-                ever lost.
-              </p>
-              {revisions.map((rev) => {
-                const editor = profiles.find((p) => p.id === rev.edited_by)
-                return (
-                  <div
-                    key={rev.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-4"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-800">
-                          v{rev.version_num}
-                        </span>
-                        <div>
-                          <p className="text-xs font-semibold text-slate-900">
-                            {rev.change_summary || 'Script updated'}
-                          </p>
-                          <p className="text-[11px] text-slate-400">
-                            {editor?.full_name || 'Team'} · {formatDate(rev.created_at)} (
-                            {formatRelativeTime(rev.created_at)})
-                          </p>
-                        </div>
-                      </div>
+                {/* Growth Curve Snapshots */}
+                <section className="rounded-xl border border-stone-200/80 bg-[#F8F8F6]/70 p-5">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <h3 className="text-[13.5px] font-semibold text-stone-900">Snapshot Growth</h3>
+                      <p className="text-[12px] text-stone-500">
+                        Log check-ins (Day 1, Day 3, Day 7) to track momentum over time.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        value={snapLabel}
+                        onChange={(e) => setSnapLabel(e.target.value)}
+                        placeholder="Day 7 check"
+                        className="w-32 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-[12.5px] outline-none focus:border-teal-600"
+                      />
                       <button
-                        onClick={() => handleRestoreRevision(rev)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50"
+                        type="button"
+                        disabled={busySub}
+                        onClick={() => void handleLogSnapshot()}
+                        className="rounded-lg bg-stone-900 px-3 py-1.5 text-[12.5px] font-medium text-white hover:bg-stone-800 disabled:opacity-60"
                       >
-                        <RotateCcw className="h-3 w-3" />
-                        Restore
+                        + Log Snapshot
                       </button>
                     </div>
-                    {rev.hook && (
-                      <p className="mt-2.5 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                        <span className="font-semibold text-slate-700">Hook:</span> {rev.hook}
+                  </div>
+                  {chartData.length > 0 ? (
+                    <div className="mt-5 h-52 w-full">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={chartData}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#E7E5E4" vertical={false} />
+                          <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#78716C' }} axisLine={false} tickLine={false} />
+                          <YAxis tick={{ fontSize: 11, fill: '#78716C' }} axisLine={false} tickLine={false} width={44} />
+                          <Tooltip
+                            formatter={(v: unknown) => formatNumber(Number(v))}
+                            contentStyle={{ borderRadius: 10, borderColor: '#E7E5E4', fontSize: 12 }}
+                          />
+                          <Line
+                            type="monotone"
+                            dataKey="views"
+                            stroke="#0F766E"
+                            strokeWidth={2.25}
+                            dot={{ r: 3.5, fill: '#0F766E' }}
+                            activeDot={{ r: 5 }}
+                          />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+                  ) : (
+                    <p className="mt-5 py-6 text-center text-[12.5px] text-stone-400">
+                      No snapshots logged yet. Save your first check-in to start the chart.
+                    </p>
+                  )}
+                </section>
+
+                {/* Post-Mortem */}
+                <section className="space-y-4 border-t border-stone-200/80 pt-7">
+                  <h3 className="text-[14px] font-semibold text-stone-900">Post-Mortem</h3>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="rounded-xl border border-emerald-200/70 bg-emerald-50/35 p-4">
+                      <label className="mb-2 flex items-center gap-1.5 text-[12.5px] font-semibold text-emerald-800">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        What Worked
+                      </label>
+                      <AutoTextarea
+                        value={form.went_well || ''}
+                        onChange={(val) => setForm((prev) => ({ ...prev, went_well: val }))}
+                        placeholder="Winning hook, pacing, doctor comments, shares…"
+                        minRows={4}
+                        className="text-[13.5px] leading-relaxed text-stone-800 placeholder:text-stone-400"
+                      />
+                    </div>
+                    <div className="rounded-xl border border-rose-200/70 bg-rose-50/35 p-4">
+                      <label className="mb-2 flex items-center gap-1.5 text-[12.5px] font-semibold text-rose-800">
+                        <AlertTriangle className="h-3.5 w-3.5" />
+                        What Didn&apos;t
+                      </label>
+                      <AutoTextarea
+                        value={form.went_wrong || ''}
+                        onChange={(val) => setForm((prev) => ({ ...prev, went_wrong: val }))}
+                        placeholder="Drop-off timing, weak CTA, pacing, audio…"
+                        minRows={4}
+                        className="text-[13.5px] leading-relaxed text-stone-800 placeholder:text-stone-400"
+                      />
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-stone-200/80 bg-white px-4 py-3 focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600/10">
+                    <label className="mb-1 block text-[12px] font-semibold text-stone-700">
+                      Next Action
+                    </label>
+                    <input
+                      value={form.next_action || ''}
+                      onChange={(e) => setForm((prev) => ({ ...prev, next_action: e.target.value }))}
+                      placeholder="e.g. Remix the opening 2s as AD02-V1 or shoot a dental sequel"
+                      className="w-full bg-transparent text-[13.5px] text-stone-800 outline-none placeholder:text-stone-400"
+                    />
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* TAB 3: NOTES & HISTORY */}
+            {tab === 'notes_history' && (
+              <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
+                {/* Left Column: Founder Feedback / Notes Thread */}
+                <section className="space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="flex items-center gap-1.5 text-[14px] font-semibold text-stone-900">
+                      <MessageSquare className="h-4 w-4 text-stone-400" />
+                      Feedback &amp; Approval
+                    </h3>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={busySub}
+                        onClick={() => void handleQuickApproval(true)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11.5px] font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+                      >
+                        <ThumbsUp className="h-3 w-3" />
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busySub}
+                        onClick={() => void handleQuickApproval(false)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11.5px] font-medium text-amber-800 hover:bg-amber-100 disabled:opacity-60"
+                      >
+                        <AlertTriangle className="h-3 w-3" />
+                        Needs Changes
+                      </button>
+                    </div>
+                  </div>
+
+                  <form
+                    onSubmit={(e) => void handleAddNote(e)}
+                    className="space-y-3 rounded-xl border border-stone-200/80 bg-[#F8F8F6]/60 p-4"
+                  >
+                    <div className="flex flex-wrap gap-1.5">
+                      {(['note', 'idea', 'feedback', 'change_request'] as NoteType[]).map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => setNewNoteType(t)}
+                          className={`rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium capitalize transition ${
+                            newNoteType === t
+                              ? 'border-teal-600 bg-teal-50 text-teal-800'
+                              : 'border-stone-200 bg-white text-stone-500 hover:text-stone-800'
+                          }`}
+                        >
+                          {t.replace('_', ' ')}
+                        </button>
+                      ))}
+                    </div>
+                    <textarea
+                      rows={3}
+                      value={newNoteBody}
+                      onChange={(e) => setNewNoteBody(e.target.value)}
+                      placeholder="Write a hook suggestion, feedback, or note…"
+                      className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-[13.5px] text-stone-800 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10"
+                    />
+                    <div className="flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={busySub || !newNoteBody.trim()}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-teal-800 disabled:opacity-50"
+                      >
+                        <Send className="h-3.5 w-3.5" />
+                        Post Note
+                      </button>
+                    </div>
+                  </form>
+
+                  <div className="divide-y divide-stone-200/70">
+                    {notes.map((n) => {
+                      const author = profiles.find((p) => p.id === n.author_id)
+                      return (
+                        <article key={n.id} className="py-4 first:pt-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5">
+                              <Avatar profile={author} size="sm" />
+                              <div>
+                                <p className="text-[12.5px] font-semibold text-stone-900">
+                                  {author?.full_name || 'Team Member'}{' '}
+                                  <span className="font-normal text-stone-400">
+                                    {formatRole(author?.role)}
+                                  </span>
+                                </p>
+                                <p className="text-[11px] text-stone-400">
+                                  {formatRelativeTime(n.created_at)}
+                                </p>
+                              </div>
+                            </div>
+                            <NoteTypeBadge type={n.note_type} />
+                          </div>
+                          <p className="mt-2.5 pl-9 whitespace-pre-wrap text-[13.5px] leading-relaxed text-stone-700">
+                            {n.body}
+                          </p>
+                        </article>
+                      )
+                    })}
+                    {notes.length === 0 && (
+                      <p className="py-10 text-center text-[13px] text-stone-400">
+                        No notes yet. Post feedback or share the link for founder review.
                       </p>
                     )}
-                    {rev.script_body && (
-                      <pre className="mt-2 max-h-28 overflow-y-auto whitespace-pre-wrap rounded-lg bg-slate-50 px-3 py-2 font-sans text-xs text-slate-600">
-                        {rev.script_body}
-                      </pre>
+                  </div>
+                </section>
+
+                {/* Right Column: Filterable Revision History */}
+                <section className="space-y-5 lg:border-l lg:border-stone-200/80 lg:pl-8">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="flex items-center gap-1.5 text-[14px] font-semibold text-stone-900">
+                      <History className="h-4 w-4 text-stone-400" />
+                      Revision History
+                    </h3>
+                    <div className="inline-flex rounded-lg border border-stone-200 bg-stone-50 p-0.5">
+                      {([
+                        { id: 'all', label: 'All' },
+                        { id: 'script', label: 'Script' },
+                        { id: 'hook', label: 'Hook' },
+                        { id: 'caption', label: 'Caption' },
+                      ] as { id: HistoryFilter; label: string }[]).map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setHistoryFilter(f.id)}
+                          className={`rounded-md px-2 py-0.5 text-[11.5px] font-medium transition ${
+                            historyFilter === f.id
+                              ? 'bg-white text-stone-900 shadow-xs'
+                              : 'text-stone-500 hover:text-stone-800'
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="divide-y divide-stone-200/70">
+                    {filteredRevisions.map((rev) => {
+                      const editor = profiles.find((p) => p.id === rev.edited_by)
+                      return (
+                        <div key={rev.id} className="py-4 first:pt-1">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-center gap-2.5">
+                              <span className="rounded-md bg-stone-100 px-2 py-0.5 font-mono text-[11.5px] font-semibold text-stone-700">
+                                v{rev.version_num}
+                              </span>
+                              <div>
+                                <p className="text-[12.5px] font-semibold text-stone-900">
+                                  {rev.change_summary || 'Script updated'}
+                                </p>
+                                <p className="text-[11px] text-stone-400">
+                                  {editor?.full_name || 'Team'} · {formatDate(rev.created_at)}
+                                </p>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => void handleRestoreRevision(rev)}
+                              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[11.5px] font-medium text-stone-700 transition hover:bg-stone-50"
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                              Restore
+                            </button>
+                          </div>
+                          {rev.hook && (
+                            <p className="mt-2.5 rounded-lg bg-teal-50/50 px-3 py-2 text-[12.5px] leading-relaxed text-stone-700">
+                              <span className="font-semibold text-teal-800">Hook:</span> {rev.hook}
+                            </p>
+                          )}
+                          {rev.script_body && (
+                            <pre className="mt-2 max-h-28 overflow-y-auto whitespace-pre-wrap rounded-lg bg-stone-50 px-3 py-2 font-sans text-[12.5px] leading-relaxed text-stone-600">
+                              {rev.script_body}
+                            </pre>
+                          )}
+                        </div>
+                      )
+                    })}
+                    {filteredRevisions.length === 0 && (
+                      <p className="py-10 text-center text-[13px] text-stone-400">
+                        {revisions.length === 0
+                          ? 'No revisions yet. Save an edit to create the first snapshot.'
+                          : 'No revisions match this filter.'}
+                      </p>
                     )}
                   </div>
-                )
-              })}
-              {revisions.length === 0 && (
-                <p className="py-10 text-center text-xs text-slate-400">
-                  No revision snapshots yet. Save an edit to create the first snapshot.
-                </p>
-              )}
-            </div>
-          )}
+                </section>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
