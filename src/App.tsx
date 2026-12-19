@@ -554,24 +554,36 @@ export function App() {
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
+            {tab !== 'ideas' && (
+              <button
+                onClick={() => setQuickIdeaOpen(true)}
+                title="Quick Idea"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:px-3"
+              >
+                <Lightbulb className="h-3.5 w-3.5 text-amber-600" />
+                <span className="hidden sm:inline">Quick Idea</span>
+              </button>
+            )}
             <button
-              onClick={() => setQuickIdeaOpen(true)}
-              className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:inline-flex"
-            >
-              <Lightbulb className="h-3.5 w-3.5 text-amber-600" />
-              Quick Idea
-            </button>
-            <button
-              onClick={() =>
-                setNewSeriesStream(tab === 'inorganic' ? 'inorganic' : 'organic')
-              }
+              onClick={() => {
+                if (tab === 'ideas') setQuickIdeaOpen(true)
+                else setNewSeriesStream(tab === 'inorganic' ? 'inorganic' : 'organic')
+              }}
               className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-800"
             >
-              <Plus className="h-3.5 w-3.5" />
+              {tab === 'ideas' ? (
+                <Lightbulb className="h-3.5 w-3.5" />
+              ) : (
+                <Plus className="h-3.5 w-3.5" />
+              )}
               <span className="hidden sm:inline">
-                {tab === 'inorganic' ? 'New Ad Campaign' : 'New Series'}
+                {tab === 'inorganic'
+                  ? 'New Ad Campaign'
+                  : tab === 'ideas'
+                    ? 'Quick Idea'
+                    : 'New Series'}
               </span>
-              <span className="sm:hidden">New</span>
+              <span className="sm:hidden">{tab === 'ideas' ? 'Idea' : 'New'}</span>
             </button>
           </div>
         </header>
@@ -589,6 +601,7 @@ export function App() {
               onOpenItem={(item) => setActiveItem(item)}
               onNavigate={(next) => setTab(next as NavTab)}
               onOpenQuickIdea={() => setQuickIdeaOpen(true)}
+              onNewSeries={(stream) => setNewSeriesStream(stream)}
             />
           )}
 
@@ -628,6 +641,7 @@ export function App() {
               onOpenQuickIdea={() => setQuickIdeaOpen(true)}
               onPromoteIdea={handlePromoteIdea}
               onDeleteIdea={handleDeleteIdea}
+              onNewSeries={() => setNewSeriesStream('organic')}
             />
           )}
 

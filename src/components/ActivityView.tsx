@@ -49,8 +49,7 @@ export function ActivityView({
           </h2>
         </div>
         <p className="mt-1 text-xs text-slate-500">
-          Append-only record written automatically by PostgreSQL triggers whenever anyone
-          creates, edits, comments, approves, or updates metrics. Cannot be forged or erased.
+          Automatic record of every script created, edited, commented on, approved, or updated.
         </p>
 
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">

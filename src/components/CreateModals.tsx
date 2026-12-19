@@ -1,4 +1,4 @@
-import { type FormEvent, useMemo, useState } from 'react'
+import { type FormEvent, useEffect, useMemo, useState } from 'react'
 import { Modal } from './Modal'
 import type {
   ContentItem,
@@ -41,6 +41,17 @@ export function NewSeriesModal({
   const [specialty, setSpecialty] = useState('All Clinics')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!open) return
+    setStream(defaultStream)
+    setKind(defaultStream === 'organic' ? 'series' : 'ad_campaign')
+    setTitle('')
+    setDescription('')
+    setGoal('')
+    setSpecialty('All Clinics')
+    setError(null)
+  }, [open, defaultStream])
 
   const nextSeqAndCode = useMemo(() => {
     const matches = existingSeries.filter((s) => s.kind === kind)
@@ -222,10 +233,22 @@ export function NewContentModal({
   )
   const [format, setFormat] = useState('AI Video')
   const [pillar, setPillar] = useState(PILLARS[0])
-  const [specialty] = useState(series?.target_specialty || 'All Clinics')
+  const [specialty, setSpecialty] = useState(series?.target_specialty || 'All Clinics')
   const [ctaType, setCtaType] = useState(CTA_TYPES[0])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!open || !series) return
+    setTitle('')
+    setHook('')
+    setPlatform(series.stream === 'inorganic' ? 'Meta Ads' : 'Instagram Reels')
+    setFormat('AI Video')
+    setPillar(PILLARS[0])
+    setSpecialty(series.target_specialty || 'All Clinics')
+    setCtaType(CTA_TYPES[0])
+    setError(null)
+  }, [open, series?.id, series?.stream, series?.target_specialty])
 
   const nextSeqAndCode = useMemo(() => {
     if (!series) return { seq: 1, code: 'NEW-01' }

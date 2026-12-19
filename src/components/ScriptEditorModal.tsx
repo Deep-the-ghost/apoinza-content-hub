@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useMemo, useState } from 'react'
+import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import {
   CartesianGrid,
   Line,
@@ -13,6 +13,7 @@ import {
   BarChart3,
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
   ExternalLink,
   FileText,
@@ -59,6 +60,54 @@ import { Avatar, CodeBadge, NoteTypeBadge, StatusBadge } from './Badge'
 
 type Tab = 'script' | 'notes' | 'analytics' | 'history'
 
+const EDITABLE_KEYS: (keyof ContentItem)[] = [
+  'title',
+  'hook',
+  'script_body',
+  'visual_cues',
+  'caption',
+  'cta_text',
+  'cta_type',
+  'platform',
+  'format',
+  'pillar',
+  'target_specialty',
+  'duration_sec',
+  'status',
+  'priority',
+  'video_url',
+  'asset_url',
+  'scheduled_date',
+  'published_date',
+  'views',
+  'likes',
+  'comments_count',
+  'shares',
+  'saves',
+  'avg_watch_sec',
+  'retention_pct',
+  'clicks',
+  'leads',
+  'demos_booked',
+  'customers_won',
+  'ad_spend_inr',
+  'went_well',
+  'went_wrong',
+  'next_action',
+]
+
+function checkFormDirty(form: Partial<ContentItem>, item: ContentItem | null): boolean {
+  if (!item) return false
+  for (const key of EDITABLE_KEYS) {
+    const a = form[key] ?? ''
+    const b = item[key] ?? ''
+    if (String(a) !== String(b)) return true
+  }
+  const aChars = (form.characters_used || []).join('|')
+  const bChars = (item.characters_used || []).join('|')
+  return aChars !== bChars
+}
+
 export function ScriptEditorModal({
   item,
   seriesList,
@@ -85,6 +134,8 @@ export function ScriptEditorModal({
   const [saving, setSaving] = useState(false)
   const [savedToast, setSavedToast] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
+  const [showDetails, setShowDetails] = useState(false)
+  const [showPaidMetrics, setShowPaidMetrics] = useState(false)
 
   // Notes, revisions, metric snapshots
   const [notes, setNotes] = useState<ContentNote[]>([])
@@ -95,21 +146,37 @@ export function ScriptEditorModal({
   const [snapLabel, setSnapLabel] = useState('Day 7 check')
   const [busySub, setBusySub] = useState(false)
 
+  const isDirty = useMemo(() => checkFormDirty(form, item), [form, item])
+
   useEffect(() => {
     if (!item) return
     setForm({ ...item })
     setTab('script')
+    setShowDetails(false)
+    setShowPaidMetrics(item.stream === 'inorganic')
     void loadRelated(item.id)
   }, [item?.id])
+
+  const attemptClose = useCallback(() => {
+    if (isDirty && !window.confirm('You have unsaved changes. Discard them and close?')) {
+      return
+    }
+    onClose()
+  }, [isDirty, onClose])
 
   useEffect(() => {
     if (!item) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        attemptClose()
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault()
+        if (!saving) void handleSave()
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [item, onClose])
+  })
 
   async function loadRelated(contentId: string) {
     const [nRes, rRes, mRes] = await Promise.all([
@@ -224,6 +291,25 @@ export function ScriptEditorModal({
     }
   }
 
+  async function handleSendForReview() {
+    if (!item || !currentUser) return
+    setBusySub(true)
+    try {
+      await onSaveItem(item.id, { status: 'review' })
+      setForm((prev) => ({ ...prev, status: 'review' }))
+      await supabase.from('content_notes').insert({
+        content_id: item.id,
+        author_id: currentUser.id,
+        note_type: 'note',
+        body: 'Sent for founder review.',
+      })
+      await loadRelated(item.id)
+      onNoteAdded()
+    } finally {
+      setBusySub(false)
+    }
+  }
+
   async function handleQuickApproval(approve: boolean) {
     if (!item || !currentUser) return
     setBusySub(true)
@@ -325,7 +411,7 @@ export function ScriptEditorModal({
     <div
       className="fixed inset-0 z-50 flex justify-end bg-slate-950/45 backdrop-blur-[2px]"
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose()
+        if (e.target === e.currentTarget) attemptClose()
       }}
     >
       <div className="flex h-full w-full max-w-4xl flex-col bg-white shadow-2xl">
@@ -348,7 +434,7 @@ export function ScriptEditorModal({
                 className="w-full bg-transparent text-lg font-bold tracking-tight text-slate-900 outline-none focus:rounded-md focus:bg-slate-50 focus:px-1 sm:text-xl"
               />
               <p className="text-[11px] text-slate-400">
-                Created by {creator?.full_name || 'Starter template'} · Last edited by{' '}
+                Created by {creator?.full_name || 'Team'} · Last edited by{' '}
                 {updater?.full_name || 'Team'} {formatRelativeTime(item.updated_at)}
               </p>
             </div>
@@ -372,10 +458,17 @@ export function ScriptEditorModal({
                 )}
               </button>
 
+              {isDirty && (
+                <span className="hidden rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 sm:inline-flex">
+                  Unsaved
+                </span>
+              )}
+
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-60"
+                title="Save changes (Ctrl/Cmd + S)"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-60 sm:px-4"
               >
                 {savedToast ? (
                   <>
@@ -391,7 +484,7 @@ export function ScriptEditorModal({
               </button>
 
               <button
-                onClick={onClose}
+                onClick={attemptClose}
                 className="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                 aria-label="Close editor"
               >
@@ -432,15 +525,48 @@ export function ScriptEditorModal({
               ))}
             </div>
 
-            {item.stream === 'organic' && (
-              <button
-                onClick={() => onPromoteToAd(item)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 transition hover:bg-amber-100"
-              >
-                <Rocket className="h-3 w-3" />
-                Promote to Paid Ad
-              </button>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {((form.status || item.status) === 'idea' ||
+                (form.status || item.status) === 'scripting') && (
+                <button
+                  disabled={busySub}
+                  onClick={handleSendForReview}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-[11px] font-semibold text-teal-800 transition hover:bg-teal-100 disabled:opacity-60"
+                >
+                  <Send className="h-3 w-3" />
+                  Send for Review
+                </button>
+              )}
+              {(form.status || item.status) === 'review' && (
+                <>
+                  <button
+                    disabled={busySub}
+                    onClick={() => handleQuickApproval(true)}
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    <ThumbsUp className="h-3 w-3" />
+                    Approve
+                  </button>
+                  <button
+                    disabled={busySub}
+                    onClick={() => handleQuickApproval(false)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 transition hover:bg-amber-100 disabled:opacity-60"
+                  >
+                    <AlertTriangle className="h-3 w-3" />
+                    Needs Changes
+                  </button>
+                </>
+              )}
+              {item.stream === 'organic' && (
+                <button
+                  onClick={() => onPromoteToAd(item)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 transition hover:bg-amber-100"
+                >
+                  <Rocket className="h-3 w-3" />
+                  Promote to Paid Ad
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -449,9 +575,9 @@ export function ScriptEditorModal({
           {/* TAB 1: SCRIPT STUDIO */}
           {tab === 'script' && (
             <div className="space-y-5">
-              {/* Quick metadata row */}
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div>
+              {/* Status row */}
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="w-full sm:w-52">
                   <label className="mb-1 block text-[11px] font-semibold text-slate-500">
                     Status
                   </label>
@@ -469,56 +595,11 @@ export function ScriptEditorModal({
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                    Platform
-                  </label>
-                  <select
-                    value={form.platform || 'Instagram Reels'}
-                    onChange={(e) => setForm((prev) => ({ ...prev, platform: e.target.value }))}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-800 outline-none focus:border-teal-600"
-                  >
-                    {PLATFORMS.map((p) => (
-                      <option key={p} value={p}>
-                        {p}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                    Format
-                  </label>
-                  <select
-                    value={form.format || 'AI Video'}
-                    onChange={(e) => setForm((prev) => ({ ...prev, format: e.target.value }))}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-800 outline-none focus:border-teal-600"
-                  >
-                    {FORMATS.map((f) => (
-                      <option key={f} value={f}>
-                        {f}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                    Duration (sec)
-                  </label>
-                  <input
-                    type="number"
-                    min={5}
-                    value={form.duration_sec ?? ''}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        duration_sec: e.target.value ? Number(e.target.value) : null,
-                      }))
-                    }
-                    placeholder="30"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-800 outline-none focus:border-teal-600"
-                  />
-                </div>
+                <p className="self-end pb-2 text-[11px] text-slate-400">
+                  {form.platform || 'Instagram Reels'} · {form.format || 'AI Video'}
+                  {form.duration_sec ? ` · ${form.duration_sec}s` : ''}
+                  {form.target_specialty ? ` · ${form.target_specialty}` : ''}
+                </p>
               </div>
 
               {/* Hook */}
@@ -581,112 +662,187 @@ export function ScriptEditorModal({
                 </div>
               </div>
 
-              {/* Pillar, Specialty, CTA */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                    Content Pillar
-                  </label>
-                  <select
-                    value={form.pillar || PILLARS[0]}
-                    onChange={(e) => setForm((prev) => ({ ...prev, pillar: e.target.value }))}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-teal-600"
-                  >
-                    {PILLARS.map((p) => (
-                      <option key={p} value={p}>
-                        {p}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                    Target Specialty
-                  </label>
-                  <select
-                    value={form.target_specialty || 'All Clinics'}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, target_specialty: e.target.value }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-teal-600"
-                  >
-                    {SPECIALTIES.map((sp) => (
-                      <option key={sp} value={sp}>
-                        {sp}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                    CTA Type
-                  </label>
-                  <select
-                    value={form.cta_type || CTA_TYPES[0]}
-                    onChange={(e) => setForm((prev) => ({ ...prev, cta_type: e.target.value }))}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-teal-600"
-                  >
-                    {CTA_TYPES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Cast / Characters Used */}
-              <div>
-                <label className="mb-1.5 block text-[11px] font-semibold text-slate-500">
-                  Apoinza AI Flow Characters Used
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {CHARACTERS.map((char) => {
-                    const active = (form.characters_used || []).includes(char)
-                    return (
-                      <button
-                        key={char}
-                        type="button"
-                        onClick={() => toggleCharacter(char)}
-                        className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                          active
-                            ? 'border-teal-600 bg-teal-50 text-teal-800'
-                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                        }`}
-                      >
-                        {char}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-
-              {/* Asset Link & Scheduled Date */}
-              <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                    Production Asset / Google Flow Link
-                  </label>
-                  <input
-                    value={form.asset_url || ''}
-                    onChange={(e) => setForm((prev) => ({ ...prev, asset_url: e.target.value }))}
-                    placeholder="https://flow.google.com/project/..."
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-teal-600"
+              {/* Collapsible Production Details */}
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/60">
+                <button
+                  type="button"
+                  onClick={() => setShowDetails((v) => !v)}
+                  className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold text-slate-700 hover:text-slate-900"
+                >
+                  <span>Production details (platform, pillar, specialty, cast, links)</span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-slate-400 transition-transform ${showDetails ? 'rotate-180' : ''}`}
                   />
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-500">
-                    Target Publish Date
-                  </label>
-                  <input
-                    type="date"
-                    value={form.scheduled_date || ''}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, scheduled_date: e.target.value }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-teal-600"
-                  />
-                </div>
+                </button>
+                {showDetails && (
+                  <div className="space-y-4 border-t border-slate-200 bg-white p-4 rounded-b-2xl">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <div>
+                        <label className="mb-1 block text-[11px] font-semibold text-slate-500">
+                          Platform
+                        </label>
+                        <select
+                          value={form.platform || 'Instagram Reels'}
+                          onChange={(e) =>
+                            setForm((prev) => ({ ...prev, platform: e.target.value }))
+                          }
+                          className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-teal-600"
+                        >
+                          {PLATFORMS.map((p) => (
+                            <option key={p} value={p}>
+                              {p}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-[11px] font-semibold text-slate-500">
+                          Format
+                        </label>
+                        <select
+                          value={form.format || 'AI Video'}
+                          onChange={(e) =>
+                            setForm((prev) => ({ ...prev, format: e.target.value }))
+                          }
+                          className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-teal-600"
+                        >
+                          {FORMATS.map((f) => (
+                            <option key={f} value={f}>
+                              {f}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-[11px] font-semibold text-slate-500">
+                          Duration (sec)
+                        </label>
+                        <input
+                          type="number"
+                          min={5}
+                          value={form.duration_sec ?? ''}
+                          onChange={(e) =>
+                            setForm((prev) => ({
+                              ...prev,
+                              duration_sec: e.target.value ? Number(e.target.value) : null,
+                            }))
+                          }
+                          placeholder="30"
+                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 outline-none focus:border-teal-600"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <div>
+                        <label className="mb-1 block text-[11px] font-semibold text-slate-500">
+                          Content Pillar
+                        </label>
+                        <select
+                          value={form.pillar || PILLARS[0]}
+                          onChange={(e) => setForm((prev) => ({ ...prev, pillar: e.target.value }))}
+                          className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-teal-600"
+                        >
+                          {PILLARS.map((p) => (
+                            <option key={p} value={p}>
+                              {p}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-[11px] font-semibold text-slate-500">
+                          Target Specialty
+                        </label>
+                        <select
+                          value={form.target_specialty || 'All Clinics'}
+                          onChange={(e) =>
+                            setForm((prev) => ({ ...prev, target_specialty: e.target.value }))
+                          }
+                          className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-teal-600"
+                        >
+                          {SPECIALTIES.map((sp) => (
+                            <option key={sp} value={sp}>
+                              {sp}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-[11px] font-semibold text-slate-500">
+                          CTA Type
+                        </label>
+                        <select
+                          value={form.cta_type || CTA_TYPES[0]}
+                          onChange={(e) =>
+                            setForm((prev) => ({ ...prev, cta_type: e.target.value }))
+                          }
+                          className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-teal-600"
+                        >
+                          {CTA_TYPES.map((c) => (
+                            <option key={c} value={c}>
+                              {c}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-[11px] font-semibold text-slate-500">
+                        Apoinza AI Flow Characters Used
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {CHARACTERS.map((char) => {
+                          const active = (form.characters_used || []).includes(char)
+                          return (
+                            <button
+                              key={char}
+                              type="button"
+                              onClick={() => toggleCharacter(char)}
+                              className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                                active
+                                  ? 'border-teal-600 bg-teal-50 text-teal-800'
+                                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                              }`}
+                            >
+                              {char}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-[11px] font-semibold text-slate-500">
+                          Production Asset / Google Flow Link
+                        </label>
+                        <input
+                          value={form.asset_url || ''}
+                          onChange={(e) =>
+                            setForm((prev) => ({ ...prev, asset_url: e.target.value }))
+                          }
+                          placeholder="https://flow.google.com/project/..."
+                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-teal-600"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-[11px] font-semibold text-slate-500">
+                          Target Publish Date
+                        </label>
+                        <input
+                          type="date"
+                          value={form.scheduled_date || ''}
+                          onChange={(e) =>
+                            setForm((prev) => ({ ...prev, scheduled_date: e.target.value }))
+                          }
+                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-teal-600"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Delete */}
@@ -886,13 +1042,9 @@ export function ScriptEditorModal({
                   { key: 'comments_count', label: 'Comments' },
                   { key: 'shares', label: 'Shares' },
                   { key: 'saves', label: 'Saves' },
-                  { key: 'clicks', label: 'Link Clicks' },
                   { key: 'leads', label: 'Leads / Inquiries' },
-                  { key: 'demos_booked', label: 'Demos Booked' },
-                  { key: 'customers_won', label: 'Customers Won' },
                   { key: 'retention_pct', label: 'Retention %' },
                   { key: 'avg_watch_sec', label: 'Avg Watch (s)' },
-                  { key: 'ad_spend_inr', label: 'Ad Spend (₹)' },
                 ].map((m) => (
                   <div key={m.key}>
                     <label className="mb-1 block text-[11px] font-medium text-slate-500">
@@ -910,6 +1062,46 @@ export function ScriptEditorModal({
                     />
                   </div>
                 ))}
+              </div>
+
+              {/* Paid & Funnel Metrics (collapsible for organic reels) */}
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/60">
+                <button
+                  type="button"
+                  onClick={() => setShowPaidMetrics((v) => !v)}
+                  className="flex w-full items-center justify-between px-4 py-2.5 text-left text-xs font-semibold text-slate-700 hover:text-slate-900"
+                >
+                  <span>Paid &amp; funnel metrics (clicks, demos, won, ad spend)</span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-slate-400 transition-transform ${showPaidMetrics ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {showPaidMetrics && (
+                  <div className="grid grid-cols-2 gap-3 rounded-b-2xl border-t border-slate-200 bg-white p-4 sm:grid-cols-4">
+                    {[
+                      { key: 'clicks', label: 'Link Clicks' },
+                      { key: 'demos_booked', label: 'Demos Booked' },
+                      { key: 'customers_won', label: 'Customers Won' },
+                      { key: 'ad_spend_inr', label: 'Ad Spend (₹)' },
+                    ].map((m) => (
+                      <div key={m.key}>
+                        <label className="mb-1 block text-[11px] font-medium text-slate-500">
+                          {m.label}
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          step="1"
+                          value={(form as Record<string, unknown>)[m.key] as number ?? 0}
+                          onChange={(e) =>
+                            setForm((prev) => ({ ...prev, [m.key]: Number(e.target.value) }))
+                          }
+                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-900 tabular-nums outline-none focus:border-teal-600"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Log Snapshot */}
@@ -1018,8 +1210,8 @@ export function ScriptEditorModal({
           {tab === 'history' && (
             <div className="space-y-3">
               <p className="text-xs text-slate-500">
-                Every time someone saves script edits, PostgreSQL automatically creates a
-                snapshot. Nobody&apos;s work is ever lost.
+                Every time you save script edits, a snapshot is saved automatically so nothing is
+                ever lost.
               </p>
               {revisions.map((rev) => {
                 const editor = profiles.find((p) => p.id === rev.edited_by)

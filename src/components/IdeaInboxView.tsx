@@ -11,6 +11,7 @@ export function IdeaInboxView({
   onOpenQuickIdea,
   onPromoteIdea,
   onDeleteIdea,
+  onNewSeries,
 }: {
   ideas: QuickIdea[]
   series: Series[]
@@ -18,6 +19,7 @@ export function IdeaInboxView({
   onOpenQuickIdea: () => void
   onPromoteIdea: (idea: QuickIdea, series: Series) => Promise<void>
   onDeleteIdea: (id: string) => Promise<void>
+  onNewSeries: () => void
 }) {
   const [targetSeriesByIdea, setTargetSeriesByIdea] = useState<Record<string, string>>({})
   const inbox = ideas.filter((i) => i.status === 'inbox')
@@ -87,7 +89,7 @@ export function IdeaInboxView({
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
-                  {series.length > 0 && (
+                  {series.length > 0 ? (
                     <>
                       <select
                         value={chosenId}
@@ -113,6 +115,13 @@ export function IdeaInboxView({
                         <ArrowRight className="h-3 w-3" />
                       </button>
                     </>
+                  ) : (
+                    <button
+                      onClick={onNewSeries}
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                    >
+                      Create a Series first to promote
+                    </button>
                   )}
                   <button
                     onClick={() => onDeleteIdea(idea.id)}

@@ -86,6 +86,19 @@ export function AnalyticsView({
     [items],
   )
 
+  if (items.length === 0) {
+    return (
+      <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+        <TrendingUp className="mx-auto h-8 w-8 text-slate-300" />
+        <h2 className="mt-3 text-base font-bold text-slate-900">No analytics yet</h2>
+        <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">
+          Once you create and publish your first organic reel or paid ad, views, engagement rate,
+          leads, CPL, and post-mortem learnings will show up here automatically.
+        </p>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6">
       {/* Top KPI strip */}

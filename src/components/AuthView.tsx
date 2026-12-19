@@ -92,8 +92,8 @@ export function AuthView() {
               },
               {
                 icon: ShieldCheck,
-                title: 'Locked inside Supabase',
-                desc: 'Protected by email/password auth and PostgreSQL Row Level Security.',
+                title: 'Private team workspace',
+                desc: 'Protected with email/password sign-in for Apoinza team members.',
               },
             ].map((item) => (
               <div key={item.title} className="flex items-start gap-3">
@@ -258,7 +258,7 @@ export function AuthView() {
 
             <div className="mt-6 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
               <Lock className="h-3 w-3" />
-              Secured by Supabase Auth & PostgreSQL RLS
+              Private access for Apoinza team members
             </div>
           </div>
         </div>
