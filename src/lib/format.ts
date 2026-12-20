@@ -182,6 +182,7 @@ export const CTA_TYPES = [
   '30-min demo',
   'WhatsApp inquiry',
   'Follow / Share',
+  'Get Free Report',
 ]
 
 export function formatNumber(n: number | null | undefined): string {
