@@ -252,3 +252,33 @@ export interface GrowthStrategy {
   created_at: string
   updated_at: string
 }
+
+export type TargetPriorityTier = 'primary' | 'secondary' | 'expansion' | 'retargeting'
+export type TargetProfileStatus = 'active' | 'testing' | 'paused' | 'archived'
+
+export interface TargetProfile {
+  id: string
+  code: string
+  name: string
+  role_type: string
+  priority_tier: TargetPriorityTier
+  status: TargetProfileStatus
+  age_min: number
+  age_max: number
+  gender: string
+  locations: string[]
+  meta_interests: string[]
+  signals: string[]
+  languages: string
+  placements: string
+  advantage_audience: boolean
+  recommended_cta: string
+  messaging_angle: string
+  linked_content_codes: string[]
+  notes: string
+  sort_order: number
+  created_by: string | null
+  updated_by: string | null
+  created_at: string
+  updated_at: string
+}

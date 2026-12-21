@@ -12,6 +12,7 @@ import {
   Menu,
   Plus,
   RefreshCw,
+  Target,
   Users,
   X,
 } from 'lucide-react'
@@ -27,6 +28,7 @@ import type {
   QuickIdea,
   Series,
   SeriesKind,
+  TargetProfile,
 } from './types/database'
 import { formatRole, padSeq } from './lib/format'
 import { AuthView } from './components/AuthView'
@@ -36,6 +38,7 @@ import { LibraryView } from './components/LibraryView'
 import { IdeaInboxView } from './components/IdeaInboxView'
 import { GrowthStrategyView } from './components/GrowthStrategyView'
 import { InfluencersView } from './components/InfluencersView'
+import { TargetProfilesView } from './components/TargetProfilesView'
 import { AnalyticsView } from './components/AnalyticsView'
 import { ActivityView } from './components/ActivityView'
 import { ScriptEditorModal } from './components/ScriptEditorModal'
@@ -51,6 +54,7 @@ type NavTab =
   | 'inorganic'
   | 'ideas'
   | 'strategy'
+  | 'targets'
   | 'influencers'
   | 'analytics'
   | 'activity'
@@ -76,6 +80,7 @@ export function App() {
   const [items, setItems] = useState<ContentItem[]>([])
   const [ideas, setIdeas] = useState<QuickIdea[]>([])
   const [influencers, setInfluencers] = useState<Influencer[]>([])
+  const [targetProfiles, setTargetProfiles] = useState<TargetProfile[]>([])
   const [strategies, setStrategies] = useState<GrowthStrategy[]>([])
   const [activity, setActivity] = useState<ActivityLog[]>([])
   const [noteCounts, setNoteCounts] = useState<Record<string, number>>({})
@@ -87,6 +92,7 @@ export function App() {
   const [newContentSeries, setNewContentSeries] = useState<Series | null>(null)
   const [quickIdeaOpen, setQuickIdeaOpen] = useState(false)
   const [createInfluencerOpen, setCreateInfluencerOpen] = useState(false)
+  const [createTargetOpen, setCreateTargetOpen] = useState(false)
   const [createStrategyOpen, setCreateStrategyOpen] = useState(false)
 
   const showToast = useCallback((msg: string) => {
@@ -111,7 +117,7 @@ export function App() {
     if (!session) return
     setLoading(true)
     try {
-      const [pRes, sRes, iRes, qRes, aRes, nRes, stRes, infRes, gsRes] = await Promise.all([
+      const [pRes, sRes, iRes, qRes, aRes, nRes, stRes, infRes, gsRes, tpRes] = await Promise.all([
         supabase.from('profiles').select('*').order('created_at', { ascending: true }),
         supabase.from('series').select('*').order('seq_number', { ascending: true }),
         supabase.from('content_items').select('*').order('code', { ascending: true }),
@@ -126,6 +132,11 @@ export function App() {
         supabase.from('influencers').select('*').order('created_at', { ascending: false }),
         supabase
           .from('growth_strategies')
+          .select('*')
+          .order('sort_order', { ascending: true })
+          .order('code', { ascending: true }),
+        supabase
+          .from('target_profiles')
           .select('*')
           .order('sort_order', { ascending: true })
           .order('code', { ascending: true }),
@@ -152,6 +163,7 @@ export function App() {
       }
       if (infRes.data) setInfluencers(infRes.data as Influencer[])
       if (gsRes.data) setStrategies(gsRes.data as GrowthStrategy[])
+      if (tpRes.data) setTargetProfiles(tpRes.data as TargetProfile[])
     } finally {
       setLoading(false)
     }
@@ -519,6 +531,70 @@ export function App() {
     void refreshActivity()
   }
 
+  async function handleCreateTargetProfile(
+    payload: Omit<TargetProfile, 'id' | 'created_at' | 'updated_at' | 'created_by' | 'updated_by'>,
+  ) {
+    const { data, error } = await supabase
+      .from('target_profiles')
+      .insert({
+        ...payload,
+        created_by: session?.user.id || null,
+        updated_by: session?.user.id || null,
+      })
+      .select('*')
+      .single()
+    if (error) throw error
+    if (data) {
+      setTargetProfiles((prev) =>
+        [...prev, data as TargetProfile].sort(
+          (a, b) => a.sort_order - b.sort_order || a.code.localeCompare(b.code),
+        ),
+      )
+    }
+    showToast(`Added ${payload.code} — ${payload.name}`)
+    void refreshActivity()
+  }
+
+  async function handleUpdateTargetProfile(
+    id: string,
+    patch: Partial<TargetProfile>,
+    toastMsg?: string,
+  ) {
+    const { data, error } = await supabase
+      .from('target_profiles')
+      .update({
+        ...patch,
+        updated_by: session?.user.id || null,
+      })
+      .eq('id', id)
+      .select('*')
+      .single()
+    if (error) {
+      showToast(error.message)
+      throw error
+    }
+    if (data) {
+      setTargetProfiles((prev) =>
+        prev
+          .map((row) => (row.id === id ? (data as TargetProfile) : row))
+          .sort((a, b) => a.sort_order - b.sort_order || a.code.localeCompare(b.code)),
+      )
+    }
+    if (toastMsg) showToast(toastMsg)
+    void refreshActivity()
+  }
+
+  async function handleDeleteTargetProfile(target: TargetProfile) {
+    const { error } = await supabase.from('target_profiles').delete().eq('id', target.id)
+    if (error) {
+      showToast(error.message)
+      throw error
+    }
+    setTargetProfiles((prev) => prev.filter((row) => row.id !== target.id))
+    showToast(`Deleted ${target.code}`)
+    void refreshActivity()
+  }
+
   async function handleSaveNorthStar(next: NorthStarSettings) {
     setNorthStar(next)
     await supabase.from('app_settings').upsert({
@@ -566,6 +642,7 @@ export function App() {
       label: 'Growth',
       items: [
         { id: 'strategy', label: 'Growth Roadmap', icon: Compass },
+        { id: 'targets', label: 'Target Profiles', icon: Target },
         { id: 'influencers', label: 'Influencers', icon: Users },
       ],
     },
@@ -586,14 +663,17 @@ export function App() {
       ? 'New Ad Campaign'
       : tab === 'ideas'
         ? 'Capture Idea'
-        : tab === 'influencers'
-          ? 'Add Influencer'
-          : tab === 'strategy'
-            ? 'Add Strategy'
-            : 'New Series'
+        : tab === 'targets'
+          ? 'New Profile'
+          : tab === 'influencers'
+            ? 'Add Influencer'
+            : tab === 'strategy'
+              ? 'Add Strategy'
+              : 'New Series'
 
   const handlePrimaryCta = () => {
     if (tab === 'ideas') setQuickIdeaOpen(true)
+    else if (tab === 'targets') setCreateTargetOpen(true)
     else if (tab === 'influencers') setCreateInfluencerOpen(true)
     else if (tab === 'strategy') setCreateStrategyOpen(true)
     else setNewSeriesStream(tab === 'inorganic' ? 'inorganic' : 'organic')
@@ -887,6 +967,23 @@ export function App() {
               onCreate={handleCreateStrategy}
               onUpdate={handleUpdateStrategy}
               onDelete={handleDeleteStrategy}
+            />
+          )}
+
+          {tab === 'targets' && (
+            <TargetProfilesView
+              profiles={targetProfiles}
+              items={items}
+              createOpen={createTargetOpen}
+              onOpenCreate={() => setCreateTargetOpen(true)}
+              onCloseCreate={() => setCreateTargetOpen(false)}
+              onCreate={handleCreateTargetProfile}
+              onUpdate={handleUpdateTargetProfile}
+              onDelete={handleDeleteTargetProfile}
+              onOpenContentByCode={(code) => {
+                const found = items.find((i) => i.code.toUpperCase() === code.toUpperCase())
+                if (found) setActiveItem(found)
+              }}
             />
           )}
 
