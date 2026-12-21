@@ -29,10 +29,10 @@ export function IdeaInboxView({
       {/* Simple 1-line Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-3">
-          <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[#1F1C18]">
-            Idea Inbox
+          <h2 className="font-display text-[24px] font-medium tracking-[-0.02em] text-[#1F1C18]">
+            Quick captures
           </h2>
-          <span className="text-[13.5px] text-[#6E675D] tabular-nums">
+          <span className="text-[13px] text-[#6E675D] tabular-nums">
             {inbox.length} waiting
           </span>
         </div>
@@ -40,7 +40,7 @@ export function IdeaInboxView({
         <button
           type="button"
           onClick={onOpenQuickIdea}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#D96343] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#C35032]"
+          className="btn-accent inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-[13px] font-semibold"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           New Idea
@@ -67,22 +67,22 @@ export function IdeaInboxView({
                       </span>
                       {idea.pillar && (
                         <>
-                          <span className="text-slate-300">·</span>
+                          <span className="text-[#C9C1B5]">·</span>
                           <span>{idea.pillar}</span>
                         </>
                       )}
-                      <span className="text-slate-300">·</span>
+                      <span className="text-[#C9C1B5]">·</span>
                       <span>
                         {author?.full_name || 'Team'}, {formatRelativeTime(idea.created_at)}
                       </span>
                     </div>
 
-                    <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-[#1F1C18]">
+                    <h3 className="font-display text-[19px] font-medium leading-snug tracking-[-0.015em] text-[#1F1C18]">
                       {idea.title}
                     </h3>
 
                     {idea.thought && (
-                      <p className="max-w-2xl text-[13.5px] leading-relaxed text-[#575046]">
+                      <p className="max-w-2xl text-[13.5px] leading-[1.68] text-[#575046]">
                         {idea.thought}
                       </p>
                     )}
@@ -111,7 +111,7 @@ export function IdeaInboxView({
                         <button
                           type="button"
                           onClick={() => chosenSeries && onPromoteIdea(idea, chosenSeries)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#1F1C18] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-slate-800"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#1F1C18] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#332E28]"
                         >
                           Turn into Script
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -121,7 +121,7 @@ export function IdeaInboxView({
                       <button
                         type="button"
                         onClick={onNewSeries}
-                        className="rounded-xl bg-[#1F1C18] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-slate-800"
+                        className="rounded-xl bg-[#1F1C18] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#332E28]"
                       >
                         Create a series first
                       </button>
@@ -144,9 +144,9 @@ export function IdeaInboxView({
         </div>
       ) : (
         <div className="surface-card px-6 py-16 text-center">
-          <Lightbulb className="mx-auto h-7 w-7 text-slate-300" aria-hidden="true" />
-          <p className="mt-3 text-[15px] font-semibold text-[#1F1C18]">Inbox is clear</p>
-          <p className="mx-auto mt-1 max-w-sm text-[13.5px] text-[#6E675D]">
+          <Lightbulb className="mx-auto h-7 w-7 text-[#C9C1B5]" aria-hidden="true" />
+          <p className="mt-3 font-display text-[20px] font-medium text-[#1F1C18]">Inbox is clear</p>
+          <p className="mx-auto mt-1 max-w-sm text-[13.5px] leading-relaxed text-[#6E675D]">
             Drop a quick reel or ad idea here and turn it into a script later.
           </p>
         </div>
@@ -162,7 +162,7 @@ export function IdeaInboxView({
             {promoted.slice(0, 8).map((p) => (
               <span
                 key={p.id}
-                className="rounded-lg bg-white/80 px-3 py-1.5 text-[12.5px] text-[#6E675D] ring-1 ring-slate-900/[0.06]"
+                className="rounded-lg border border-[#E8E3DA] bg-white px-3 py-1.5 text-[12.5px] text-[#6E675D]"
               >
                 {p.title}
               </span>

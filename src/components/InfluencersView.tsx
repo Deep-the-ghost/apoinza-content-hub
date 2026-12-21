@@ -228,7 +228,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
         setCopied(true)
         setTimeout(() => setCopied(false), 1400)
       }}
-      className="shrink-0 rounded-md p-1 text-slate-300 transition hover:bg-[#F4F2EC] hover:text-[#464038] group-hover/contact:text-[#6E675D]"
+      className="shrink-0 rounded-md p-1 text-[#C9C1B5] transition hover:bg-[#F4F2EC] hover:text-[#464038] group-hover/contact:text-[#6E675D]"
     >
       {copied ? (
         <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -400,10 +400,10 @@ export function InfluencersView({
       {/* Simple 1-line Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-3">
-          <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[#1F1C18]">
-            Influencers
+          <h2 className="font-display text-[24px] font-medium tracking-[-0.02em] text-[#1F1C18]">
+            Creator directory
           </h2>
-          <span className="text-[13.5px] text-[#6E675D] tabular-nums">
+          <span className="text-[13px] text-[#6E675D] tabular-nums">
             {kpis.total} verified doctors
           </span>
         </div>
@@ -421,7 +421,7 @@ export function InfluencersView({
           <button
             type="button"
             onClick={onOpenCreate}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#D96343] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#C35032]"
+            className="btn-accent inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-[13px] font-semibold"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Add
@@ -432,25 +432,25 @@ export function InfluencersView({
       {/* Ultra-clean 4-number strip */}
       <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         <div className="surface-card px-5 py-4.5">
-          <p className="text-[28px] font-bold leading-none tracking-[-0.03em] text-[#1F1C18] tabular-nums">
+          <p className="font-display text-[32px] font-medium leading-none tracking-[-0.025em] text-[#1F1C18] tabular-nums">
             {kpis.total}
           </p>
           <p className="mt-1.5 text-[12.5px] text-[#6E675D]">Total doctors</p>
         </div>
         <div className="surface-card px-5 py-4.5">
-          <p className="text-[28px] font-bold leading-none tracking-[-0.03em] text-[#D96343] tabular-nums">
+          <p className="font-display text-[32px] font-medium leading-none tracking-[-0.025em] text-[#D96343] tabular-nums">
             {kpis.contacted}
           </p>
           <p className="mt-1.5 text-[12.5px] text-[#6E675D]">Contacted</p>
         </div>
         <div className="surface-card px-5 py-4.5">
-          <p className="text-[28px] font-bold leading-none tracking-[-0.03em] text-[#1F1C18] tabular-nums">
+          <p className="font-display text-[32px] font-medium leading-none tracking-[-0.025em] text-[#1F1C18] tabular-nums">
             {kpis.replied}
           </p>
           <p className="mt-1.5 text-[12.5px] text-[#6E675D]">Replied</p>
         </div>
         <div className="surface-card px-5 py-4.5">
-          <p className="text-[28px] font-bold leading-none tracking-[-0.03em] text-[#1F1C18] tabular-nums">
+          <p className="font-display text-[32px] font-medium leading-none tracking-[-0.025em] text-[#1F1C18] tabular-nums">
             {kpis.agreed}
           </p>
           <p className="mt-1.5 text-[12.5px] text-[#6E675D]">Agreed</p>
@@ -530,7 +530,7 @@ export function InfluencersView({
       {/* Empty State */}
       {filtered.length === 0 ? (
         <div className="surface-card px-6 py-16 text-center">
-          <Users className="mx-auto h-7 w-7 text-slate-300" aria-hidden="true" />
+          <Users className="mx-auto h-7 w-7 text-[#C9C1B5]" aria-hidden="true" />
           <p className="mt-3 text-[15px] font-semibold text-[#1F1C18]">
             {influencers.length === 0 ? 'No doctors added yet' : 'No matching doctors'}
           </p>
@@ -577,7 +577,7 @@ export function InfluencersView({
                     <th className="px-6 py-3.5 text-right">Next Step</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-900/[0.05]">
+                <tbody className="divide-y divide-[#EFEAE1]">
                   {filtered.map((inf) => {
                     const sMeta =
                       OUTREACH_STATUS_META[inf.outreach_status] || OUTREACH_STATUS_META.not_contacted
@@ -685,7 +685,7 @@ export function InfluencersView({
                               className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors disabled:opacity-60 ${
                                 inf.contacted
                                   ? 'border-[#D96343] bg-[#D96343]'
-                                  : 'border-slate-300 bg-slate-200'
+                                  : 'border-[#D9CFC0] bg-[#E8E3DA]'
                               }`}
                             >
                               <span
@@ -823,7 +823,7 @@ export function InfluencersView({
                     >
                       <span
                         className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors ${
-                          inf.contacted ? 'border-[#D96343] bg-[#D96343]' : 'border-slate-300 bg-slate-200'
+                          inf.contacted ? 'border-[#D96343] bg-[#D96343]' : 'border-[#D9CFC0] bg-[#E8E3DA]'
                         }`}
                       >
                         <span
@@ -1046,7 +1046,7 @@ function InfluencerDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-950/35 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-[#1F1C18]/30 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) handleSafeClose()
       }}
@@ -1061,7 +1061,7 @@ function InfluencerDrawer({
         <header className="shrink-0 border-b border-[#EFEAE1] px-6 py-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h3 className="truncate text-[18px] font-bold tracking-[-0.02em] text-[#1F1C18]">
+              <h3 className="truncate font-display text-[22px] font-medium tracking-[-0.02em] text-[#1F1C18]">
                 {isEdit ? form.name || influencer?.name : 'Add Doctor'}
               </h3>
               <p className="mt-0.5 text-[13px] text-[#6E675D]">
@@ -1166,7 +1166,7 @@ function InfluencerDrawer({
                       }))
                     }}
                     className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors ${
-                      form.contacted ? 'border-[#D96343] bg-[#D96343]' : 'border-slate-300 bg-slate-200'
+                      form.contacted ? 'border-[#D96343] bg-[#D96343]' : 'border-[#D9CFC0] bg-[#E8E3DA]'
                     }`}
                   >
                     <span
@@ -1513,7 +1513,7 @@ function InfluencerDrawer({
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-xl bg-[#D96343] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#C35032] disabled:opacity-60"
+                className="btn-accent rounded-xl px-4 py-2 text-[13px] font-semibold disabled:opacity-60"
               >
                 {saving ? 'Saving…' : isEdit ? 'Save' : 'Add Doctor'}
               </button>

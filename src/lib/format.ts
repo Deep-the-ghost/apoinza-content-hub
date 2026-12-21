@@ -16,7 +16,7 @@ export const STATUS_META: Record<
     label: 'Idea',
     bg: 'bg-[#F4F2EC]',
     text: 'text-[#464038]',
-    dot: 'bg-slate-400',
+    dot: 'bg-[#9B9388]',
     border: 'border-[#E8E3DA]',
   },
   scripting: {
@@ -270,7 +270,7 @@ export const OUTREACH_STATUS_META: Record<
     label: 'Not Contacted',
     bg: 'bg-[#F4F2EC]',
     text: 'text-[#464038]',
-    dot: 'bg-slate-400',
+    dot: 'bg-[#9B9388]',
     border: 'border-[#E8E3DA]',
   },
   dm_sent: {
@@ -431,8 +431,8 @@ export const STRATEGY_CATEGORY_META: Record<
     prefix: 'EXP',
     bg: 'bg-[#F4F2EC]',
     text: 'text-[#464038]',
-    border: 'border-slate-300',
-    dot: 'bg-[#FAF9F6]0',
+    border: 'border-[#D9CFC0]',
+    dot: 'bg-[#8A8175]',
   },
 }
 
@@ -456,7 +456,7 @@ export const STRATEGY_STATUS_META: Record<
     bg: 'bg-[#F4F2EC]',
     text: 'text-[#464038]',
     border: 'border-[#E8E3DA]',
-    dot: 'bg-slate-400',
+    dot: 'bg-[#9B9388]',
   },
   planned: {
     label: 'Planned',
@@ -534,7 +534,7 @@ export const PRIORITY_META: Record<
     bg: 'bg-[#F4F2EC]',
     text: 'text-[#575046]',
     border: 'border-[#E8E3DA]',
-    dot: 'bg-slate-400',
+    dot: 'bg-[#9B9388]',
     rank: 2,
   },
 }

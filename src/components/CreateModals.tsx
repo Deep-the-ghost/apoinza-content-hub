@@ -9,8 +9,8 @@ import type {
 import { CTA_TYPES, FORMATS, PILLARS, PLATFORMS, SPECIALTIES, padSeq } from '../lib/format'
 
 const inputCls =
-  'w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-[14px] text-stone-900 placeholder:text-stone-400 outline-none transition focus:border-[#D96343] focus:ring-2 focus:ring-[#D96343]/15'
-const labelCls = 'mb-1.5 block text-[13px] font-medium text-stone-700'
+  'w-full rounded-xl border border-[#E8E3DA] bg-white px-3.5 py-2.5 text-[14px] text-[#1F1C18] placeholder:text-[#9B9388] outline-none transition focus:border-[#D96343] focus:ring-2 focus:ring-[#D96343]/15'
+const labelCls = 'mb-1.5 block text-[13px] font-medium text-[#464038]'
 
 export function NewSeriesModal({
   open,
@@ -116,7 +116,7 @@ export function NewSeriesModal({
           </div>
         )}
 
-        <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-stone-100 p-1">
+        <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[#F4F2EC] p-1">
           {[
             { value: 'series' as SeriesKind, label: 'Organic Series', s: 'organic' as ContentStream },
             { value: 'ad_campaign' as SeriesKind, label: 'Ad Campaign', s: 'inorganic' as ContentStream },
@@ -131,8 +131,8 @@ export function NewSeriesModal({
               }}
               className={`rounded-lg px-3 py-2 text-[12.5px] font-medium transition-colors ${
                 kind === opt.value
-                  ? 'bg-white font-semibold text-stone-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
-                  : 'text-stone-500 hover:text-stone-700'
+                  ? 'bg-white font-semibold text-[#1F1C18] shadow-[0_1px_2px_rgba(31,28,24,0.06)]'
+                  : 'text-[#6E675D] hover:text-[#1F1C18]'
               }`}
             >
               {opt.label}
@@ -196,14 +196,14 @@ export function NewSeriesModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-stone-200 px-4 py-2.5 text-[13px] font-medium text-stone-700 transition-colors hover:bg-stone-50"
+            className="rounded-xl border border-[#E8E3DA] px-4 py-2.5 text-[13px] font-medium text-[#464038] transition-colors hover:bg-[#FAF9F6]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-[#D96343] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#C35032] disabled:opacity-60"
+            className="btn-accent rounded-xl px-5 py-2.5 text-[13px] font-semibold disabled:opacity-60"
           >
             {saving ? 'Creating...' : `Create ${nextSeqAndCode.code}`}
           </button>
@@ -401,14 +401,14 @@ export function NewContentModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-stone-200 px-4 py-2.5 text-[13px] font-medium text-stone-700 transition-colors hover:bg-stone-50"
+            className="rounded-xl border border-[#E8E3DA] px-4 py-2.5 text-[13px] font-medium text-[#464038] transition-colors hover:bg-[#FAF9F6]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-[#D96343] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#C35032] disabled:opacity-60"
+            className="btn-accent rounded-xl px-5 py-2.5 text-[13px] font-semibold disabled:opacity-60"
           >
             {saving ? 'Creating...' : `Create ${nextSeqAndCode.code}`}
           </button>
@@ -468,7 +468,7 @@ export function QuickIdeaModal({
       subtitle="Save a concept now, sort it into a series later."
     >
       <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-stone-100 p-1">
+        <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#F4F2EC] p-1">
           {(['organic', 'inorganic'] as ContentStream[]).map((s) => (
             <button
               key={s}
@@ -476,8 +476,8 @@ export function QuickIdeaModal({
               onClick={() => setStream(s)}
               className={`rounded-lg px-3 py-2 text-[12.5px] font-medium transition-colors ${
                 stream === s
-                  ? 'bg-white font-semibold text-stone-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
-                  : 'text-stone-500 hover:text-stone-700'
+                  ? 'bg-white font-semibold text-[#1F1C18] shadow-[0_1px_2px_rgba(31,28,24,0.06)]'
+                  : 'text-[#6E675D] hover:text-[#1F1C18]'
               }`}
             >
               {s === 'organic' ? 'Organic Reel' : 'Paid Ad'}
@@ -542,14 +542,14 @@ export function QuickIdeaModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-stone-200 px-4 py-2.5 text-[13px] font-medium text-stone-700 transition-colors hover:bg-stone-50"
+            className="rounded-xl border border-[#E8E3DA] px-4 py-2.5 text-[13px] font-medium text-[#464038] transition-colors hover:bg-[#FAF9F6]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-[#D96343] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#C35032] disabled:opacity-60"
+            className="btn-accent rounded-xl px-5 py-2.5 text-[13px] font-semibold disabled:opacity-60"
           >
             {saving ? 'Saving...' : 'Save idea'}
           </button>

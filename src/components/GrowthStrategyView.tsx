@@ -92,9 +92,9 @@ function getStatusTone(status: StrategyStatus): string {
     case 'dropped':
       return 'bg-rose-50/70 text-rose-700 border-rose-200/80'
     case 'paused':
-      return 'bg-stone-100 text-stone-500 border-stone-200'
+      return 'bg-[#F4F2EC] text-[#6E675D] border-[#E8E3DA]'
     default:
-      return 'bg-white text-stone-600 border-stone-200'
+      return 'bg-white text-[#575046] border-[#E8E3DA]'
   }
 }
 
@@ -112,7 +112,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
     const raw = match[0]
     if (raw.startsWith('**') && raw.endsWith('**')) {
       tokens.push(
-        <strong key={key++} className="font-semibold text-stone-900">
+        <strong key={key++} className="font-semibold text-[#1F1C18]">
           {raw.slice(2, -2)}
         </strong>,
       )
@@ -120,7 +120,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
       tokens.push(
         <code
           key={key++}
-          className="rounded-md bg-stone-100 px-1.5 py-0.5 font-mono text-[12px] text-stone-800"
+          className="rounded-md bg-[#F4F2EC] px-1.5 py-0.5 font-mono text-[12px] text-[#2E2A25]"
         >
           {raw.slice(1, -1)}
         </code>,
@@ -167,7 +167,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
 function FormattedBrief({ text }: { text: string }) {
   if (!text.trim()) {
     return (
-      <p className="text-[14px] text-stone-400">
+      <p className="text-[14px] text-[#9B9388]">
         No notes yet. Click Edit to add steps or details.
       </p>
     )
@@ -185,7 +185,7 @@ function FormattedBrief({ text }: { text: string }) {
       blocks.push(
         <ol
           key={blockKey++}
-          className="list-decimal space-y-2.5 pl-5 text-[14.5px] leading-relaxed text-stone-700 marker:font-medium marker:text-[#C35032]"
+          className="list-decimal space-y-2.5 pl-5 text-[14.5px] leading-[1.75] text-[#3D3730] marker:font-medium marker:text-[#C35032]"
         >
           {listItems.map((it, idx) => (
             <li key={idx} className="pl-1">
@@ -196,12 +196,12 @@ function FormattedBrief({ text }: { text: string }) {
       )
     } else {
       blocks.push(
-        <ul key={blockKey++} className="space-y-2.5 text-[14.5px] leading-relaxed text-stone-700">
+        <ul key={blockKey++} className="space-y-2.5 text-[14.5px] leading-[1.75] text-[#3D3730]">
           {listItems.map((it, idx) => (
             <li key={idx} className="flex gap-2.5">
               <span
                 aria-hidden="true"
-                className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#D96343]/70"
+                className="mt-[0.68em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#D96343]/75"
               />
               <span className="min-w-0">{renderInlineMarkdown(it.content)}</span>
             </li>
@@ -220,14 +220,14 @@ function FormattedBrief({ text }: { text: string }) {
     }
     if (/^[-*_]{3,}$/.test(line)) {
       flushList()
-      blocks.push(<hr key={blockKey++} className="my-2 border-stone-200/80" />)
+      blocks.push(<hr key={blockKey++} className="my-2 border-[#E8E3DA]" />)
       continue
     }
     const h3Match = line.match(/^###\s+(.+)/)
     if (h3Match) {
       flushList()
       blocks.push(
-        <h4 key={blockKey++} className="pt-2 text-[14.5px] font-semibold text-stone-900">
+        <h4 key={blockKey++} className="pt-2 font-display text-[17px] font-medium text-[#1F1C18]">
           {renderInlineMarkdown(h3Match[1])}
         </h4>,
       )
@@ -239,7 +239,7 @@ function FormattedBrief({ text }: { text: string }) {
       blocks.push(
         <h3
           key={blockKey++}
-          className="pt-3 text-[16px] font-semibold tracking-[-0.01em] text-stone-900"
+          className="pt-3 font-display text-[20px] font-medium tracking-[-0.015em] text-[#1F1C18]"
         >
           {renderInlineMarkdown(hMatch[1])}
         </h3>,
@@ -260,7 +260,7 @@ function FormattedBrief({ text }: { text: string }) {
     }
     flushList()
     blocks.push(
-      <p key={blockKey++} className="text-[14.5px] leading-[1.7] text-stone-700">
+      <p key={blockKey++} className="max-w-[65ch] text-[14.5px] leading-[1.76] text-[#3D3730]">
         {renderInlineMarkdown(line)}
       </p>,
     )
@@ -434,18 +434,18 @@ export function GrowthStrategyView({
       <header className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-[26px] font-bold tracking-[-0.025em] text-[#1F1C18]">
-              Growth Roadmap
+            <h2 className="font-display text-[25px] font-medium tracking-[-0.02em] text-[#1F1C18]">
+              Path to {northStar.target_clinics} paying clinics
             </h2>
-            <p className="mt-0.5 text-[14px] text-[#6E675D] tabular-nums">
-              {northStar.current_clinics} → {northStar.target_clinics} paying clinics
+            <p className="mt-0.5 text-[13.5px] text-[#6E675D] tabular-nums">
+              Currently at {northStar.current_clinics} paying clinics · phased execution plan
             </p>
           </div>
 
           <button
             type="button"
             onClick={onOpenCreate}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#C35032] px-4 py-2 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#A93E22]"
+            className="btn-accent inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-[13.5px] font-semibold"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add Play
@@ -509,7 +509,7 @@ export function GrowthStrategyView({
                       {allDone ? <Check className="h-4 w-4" aria-hidden="true" /> : phase.step}
                     </span>
                     <div>
-                      <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-[#1F1C18]">
+                      <h3 className="font-display text-[19px] font-medium tracking-[-0.015em] text-[#1F1C18]">
                         {phase.title}
                       </h3>
                       <p className="text-[12.5px] text-[#6E675D]">{phase.timing}</p>
@@ -632,9 +632,9 @@ export function GrowthStrategyView({
                       openRead(play)
                     }
                   }}
-                  className="group flex cursor-pointer flex-col rounded-2xl border border-[#E8E3DA]/80 bg-white p-5 transition-colors hover:border-slate-300 hover:bg-[#FAF9F6]/40"
+                  className="group flex cursor-pointer flex-col rounded-2xl border border-[#E8E3DA] bg-white p-5.5 transition-colors hover:border-[#E9BFB0] hover:bg-[#FAF9F6]/60"
                 >
-                  <h3 className="text-[16px] font-semibold leading-snug text-[#1F1C18] group-hover:text-[#C35032]">
+                  <h3 className="font-display text-[19px] font-medium leading-snug tracking-[-0.015em] text-[#1F1C18] group-hover:text-[#C35032]">
                     {play.title}
                   </h3>
 
@@ -946,11 +946,11 @@ function PlayDrawer({
           {mode === 'read' && strategy ? (
             <div className="space-y-6">
               <div>
-                <h2 className="text-[22px] font-bold leading-snug tracking-[-0.02em] text-[#1F1C18]">
+                <h2 className="font-display text-[26px] font-medium leading-tight tracking-[-0.02em] text-[#1F1C18]">
                   {strategy.title}
                 </h2>
                 {strategy.summary && (
-                  <p className="mt-2 text-[15px] leading-relaxed text-[#575046]">
+                  <p className="mt-2.5 max-w-[60ch] text-[15px] leading-[1.65] text-[#575046]">
                     {strategy.summary}
                   </p>
                 )}
@@ -1270,7 +1270,7 @@ function PlayDrawer({
             <button
               type="button"
               onClick={() => setMode('edit')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#C35032] px-4 py-2 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#A93E22]"
+              className="btn-accent inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-[13.5px] font-semibold"
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               Edit
@@ -1298,7 +1298,7 @@ function PlayDrawer({
                 type="submit"
                 form="growth-play-form"
                 disabled={saving}
-                className="rounded-xl bg-[#C35032] px-4 py-2 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#A93E22] disabled:opacity-60"
+                className="btn-accent rounded-xl px-4 py-2 text-[13.5px] font-semibold disabled:opacity-60"
               >
                 {saving ? 'Saving…' : isEditExisting ? 'Save' : 'Add Play'}
               </button>

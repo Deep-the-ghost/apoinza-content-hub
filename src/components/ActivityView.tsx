@@ -44,10 +44,10 @@ export function ActivityView({
       {/* Simple 1-line Header & Filters */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-baseline gap-3">
-          <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[#1F1C18]">
-            Activity
+          <h2 className="font-display text-[24px] font-medium tracking-[-0.02em] text-[#1F1C18]">
+            Recent activity
           </h2>
-          <span className="text-[13.5px] text-[#6E675D] tabular-nums">
+          <span className="text-[13px] text-[#6E675D] tabular-nums">
             {filtered.length} updates
           </span>
         </div>
@@ -99,7 +99,7 @@ export function ActivityView({
       {/* Calm Vertical Timeline */}
       <div className="surface-card px-6 py-2 sm:px-8">
         {filtered.length > 0 ? (
-          <ol className="relative divide-y divide-slate-900/[0.05]">
+          <ol className="relative divide-y divide-[#EFEAE1]">
             {filtered.map((log) => {
               const actor = profiles.find((p) => p.id === log.actor_id)
               const verb = ACTION_LABEL[log.action] || log.action.replace('_', ' ')

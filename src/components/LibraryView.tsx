@@ -80,19 +80,19 @@ export function LibraryView({
       {/* Clean Single-Row Search & Status Filter */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9B9388]" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search scripts, problems, or features..."
-            className="w-full rounded-xl border border-stone-200/80 bg-white py-2.5 pl-10 pr-4 text-[14px] text-stone-900 placeholder:text-stone-400 shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition focus:border-[#D96343] focus:ring-2 focus:ring-[#D96343]/15"
+            className="w-full rounded-xl border border-[#E8E3DA] bg-white py-2.5 pl-10 pr-4 text-[14px] text-[#1F1C18] placeholder:text-[#9B9388] shadow-[0_1px_2px_rgba(31,28,24,0.03)] outline-none transition focus:border-[#D96343] focus:ring-2 focus:ring-[#D96343]/15"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as 'all' | ContentStatus)}
           aria-label="Filter by status"
-          className="shrink-0 rounded-xl border border-stone-200/80 bg-white px-3.5 py-2.5 text-[14px] font-medium text-stone-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition focus:border-[#D96343] focus:ring-2 focus:ring-[#D96343]/15 sm:w-48"
+          className="shrink-0 rounded-xl border border-[#E8E3DA] bg-white px-3.5 py-2.5 text-[14px] font-medium text-[#464038] shadow-[0_1px_2px_rgba(31,28,24,0.03)] outline-none transition focus:border-[#D96343] focus:ring-2 focus:ring-[#D96343]/15 sm:w-48"
         >
           <option value="all">All statuses</option>
           {STATUS_ORDER.map((st) => (
@@ -106,16 +106,16 @@ export function LibraryView({
       {/* Empty Series State */}
       {streamSeries.length === 0 ? (
         <div className="surface-card p-12 text-center">
-          <h3 className="text-base font-semibold text-stone-900">
+          <h3 className="font-display text-[22px] font-medium text-[#1F1C18]">
             No {stream === 'organic' ? 'organic series' : 'ad campaigns'} yet
           </h3>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-stone-500">
+          <p className="mx-auto mt-1.5 max-w-sm text-[13.5px] leading-relaxed text-[#6E675D]">
             Create your first {stream === 'organic' ? 'series' : 'campaign'} to start writing.
           </p>
           <button
             type="button"
             onClick={onNewSeries}
-            className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#D96343] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#C35032]"
+            className="btn-accent mt-5 inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-[13px] font-semibold"
           >
             <Plus className="h-4 w-4" />
             New {stream === 'organic' ? 'Series' : 'Campaign'}
@@ -149,10 +149,10 @@ export function LibraryView({
                     }
                   }}
                   style={{ borderLeft: `4px solid ${accent}` }}
-                  className="group/header flex cursor-pointer items-center justify-between gap-4 bg-[#FAFAF8] px-5 py-4 transition-colors hover:bg-[#FAF9F6]/80 sm:px-6"
+                  className="group/header flex cursor-pointer items-center justify-between gap-4 bg-[#FAF9F6] px-5 py-4 transition-colors hover:bg-[#F4F2EC]/80 sm:px-6"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="shrink-0 text-stone-400 transition-colors group-hover/header:text-stone-700">
+                    <span className="shrink-0 text-[#9B9388] transition-colors group-hover/header:text-[#464038]">
                       {isOpen ? (
                         <ChevronDown className="h-4 w-4" />
                       ) : (
@@ -160,7 +160,7 @@ export function LibraryView({
                       )}
                     </span>
                     <CodeBadge code={s.code} stream={s.stream} kind={s.kind} />
-                    <h2 className="truncate text-[16px] font-semibold tracking-[-0.015em] text-stone-900">
+                    <h2 className="truncate font-display text-[19px] font-medium tracking-[-0.015em] text-[#1F1C18] sm:text-[20px]">
                       {s.title}
                     </h2>
                   </div>
@@ -170,10 +170,10 @@ export function LibraryView({
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="hidden items-center gap-2.5 md:flex">
-                      <span className="text-[12.5px] font-medium text-stone-500 tabular-nums">
+                      <span className="text-[12.5px] font-medium text-[#6E675D] tabular-nums">
                         {totalInSeries} {totalInSeries === 1 ? itemNoun : `${itemNoun}s`}
                       </span>
-                      <div className="h-1 w-16 overflow-hidden rounded-full bg-stone-200/90">
+                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#E8E3DA]">
                         <div
                           className="h-full rounded-full transition-all duration-300"
                           style={{ width: `${pct}%`, backgroundColor: accent }}
@@ -184,7 +184,7 @@ export function LibraryView({
                     <button
                       type="button"
                       onClick={() => onNewContent(s)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-stone-800 transition-colors hover:border-[#D96343] hover:bg-[#D96343] hover:text-white"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E3DDD2] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#1F1C18] transition-colors hover:border-[#D96343] hover:bg-[#D96343] hover:text-white"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Add
@@ -203,7 +203,7 @@ export function LibraryView({
                           void onDeleteSeries(s)
                         }
                       }}
-                      className="rounded-lg p-1.5 text-stone-400 transition-all hover:bg-rose-50 hover:text-rose-600 sm:opacity-0 sm:focus:opacity-100 sm:group-hover/header:opacity-100"
+                      className="rounded-lg p-1.5 text-[#9B9388] transition-all hover:bg-rose-50 hover:text-rose-600 sm:opacity-0 sm:focus:opacity-100 sm:group-hover/header:opacity-100"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -212,10 +212,10 @@ export function LibraryView({
 
                 {/* Airy Script Rows */}
                 {isOpen && (
-                  <div className="border-t border-stone-900/[0.06]">
+                  <div className="border-t border-[#EFEAE1]">
                     {list.length === 0 ? (
                       <div className="px-6 py-9 text-center">
-                        <p className="text-sm text-stone-500">No {itemNoun}s yet.</p>
+                        <p className="text-[13.5px] text-[#6E675D]">No {itemNoun}s yet.</p>
                         <button
                           type="button"
                           onClick={() => onNewContent(s)}
@@ -226,50 +226,57 @@ export function LibraryView({
                         </button>
                       </div>
                     ) : (
-                      <div className="divide-y divide-stone-900/[0.05]">
+                      <div className="divide-y divide-[#EFEAE1]">
                         {list.map((item) => {
                           const hasProblem = Boolean((item.problem_solved || '').trim())
                           const hasFeature = Boolean((item.apoinza_feature || '').trim())
+                          const hasHook = Boolean((item.hook || '').trim())
 
                           return (
                             <button
                               key={item.id}
                               type="button"
                               onClick={() => onOpenItem(item)}
-                              className="group flex w-full items-start gap-4 px-5 py-4 text-left transition-colors hover:bg-[#F4F2EC] sm:items-center sm:px-6"
+                              className="group flex w-full items-start gap-4 px-5 py-4.5 text-left transition-colors hover:bg-[#FAF9F6] sm:items-center sm:px-6"
                             >
                               <div className="shrink-0 pt-0.5 sm:pt-0">
                                 <CodeBadge code={item.code} stream={item.stream} />
                               </div>
 
                               <div className="min-w-0 flex-1 space-y-1">
-                                <p className="truncate text-[14.5px] font-semibold text-stone-900 transition-colors group-hover:text-[#D96343]">
+                                <p className="truncate font-display text-[17.5px] font-medium leading-snug tracking-[-0.01em] text-[#1F1C18] transition-colors group-hover:text-[#D96343]">
                                   {item.title}
                                 </p>
 
                                 {hasProblem && (
-                                  <p className="truncate text-[12.5px] leading-snug text-stone-500">
+                                  <p className="truncate text-[12.5px] leading-snug text-[#575046]">
                                     <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-rose-400 align-middle" />
-                                    <span className="font-medium text-stone-400">Problem:</span>{' '}
+                                    <span className="font-medium text-[#9B9388]">Problem:</span>{' '}
                                     {item.problem_solved}
                                   </p>
                                 )}
 
                                 {hasFeature && (
-                                  <p className="truncate text-[12.5px] leading-snug text-[#C35032]">
-                                    <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#FDF0EB]0 align-middle" />
-                                    <span className="font-medium text-[#D96343]/80">Feature:</span>{' '}
+                                  <p className="truncate text-[12.5px] leading-snug text-[#B54325]">
+                                    <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#D96343] align-middle" />
+                                    <span className="font-medium text-[#D96343]/85">Feature:</span>{' '}
                                     {item.apoinza_feature}
+                                  </p>
+                                )}
+
+                                {!hasProblem && !hasFeature && hasHook && (
+                                  <p className="truncate text-[13px] italic leading-snug text-[#6E675D]">
+                                    &ldquo;{item.hook}&rdquo;
                                   </p>
                                 )}
                               </div>
 
                               <div className="flex shrink-0 items-center gap-3 self-center">
                                 <StatusBadge status={item.status} />
-                                <span className="hidden w-9 text-right text-[12.5px] font-medium text-stone-400 tabular-nums md:inline">
+                                <span className="hidden w-9 text-right font-mono text-[11.5px] font-medium text-[#9B9388] tabular-nums md:inline">
                                   {item.duration_sec ? `${item.duration_sec}s` : '—'}
                                 </span>
-                                <ChevronRight className="h-4 w-4 text-stone-300 transition-transform group-hover:translate-x-0.5 group-hover:text-[#D96343]" />
+                                <ChevronRight className="h-4 w-4 text-[#C9C1B5] transition-transform group-hover:translate-x-0.5 group-hover:text-[#D96343]" />
                               </div>
                             </button>
                           )
@@ -284,14 +291,14 @@ export function LibraryView({
 
           {isFiltering && totalMatching === 0 && (
             <div className="surface-card p-10 text-center">
-              <p className="text-[15px] font-semibold text-stone-900">No matching scripts</p>
+              <p className="font-display text-[19px] font-medium text-[#1F1C18]">No matching scripts</p>
               <button
                 type="button"
                 onClick={() => {
                   setQuery('')
                   setStatusFilter('all')
                 }}
-                className="mt-3 rounded-xl bg-[#FAF9F6] px-4 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-200/70"
+                className="mt-3 rounded-xl border border-[#E8E3DA] bg-[#FAF9F6] px-4 py-2 text-[12.5px] font-semibold text-[#464038] transition-colors hover:bg-[#EFEAE1]"
               >
                 Clear filters
               </button>

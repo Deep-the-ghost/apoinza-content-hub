@@ -86,9 +86,9 @@ export function AnalyticsView({
   if (items.length === 0) {
     return (
       <div className="surface-card px-6 py-20 text-center">
-        <TrendingUp className="mx-auto h-7 w-7 text-slate-300" aria-hidden="true" />
-        <h2 className="mt-3 text-[16px] font-semibold text-[#1F1C18]">No analytics yet</h2>
-        <p className="mx-auto mt-1.5 max-w-sm text-[13.5px] text-[#6E675D]">
+        <TrendingUp className="mx-auto h-7 w-7 text-[#C9C1B5]" aria-hidden="true" />
+        <h2 className="mt-3 font-display text-[21px] font-medium text-[#1F1C18]">No analytics yet</h2>
+        <p className="mx-auto mt-1.5 max-w-sm text-[13.5px] leading-relaxed text-[#6E675D]">
           Publish your first reel or ad to see views, engagement, leads, and spend here.
         </p>
       </div>
@@ -100,21 +100,21 @@ export function AnalyticsView({
       {/* Clean 4-stat top row */}
       <section className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         <div className="surface-card px-6 py-5">
-          <p className="text-[30px] font-bold leading-none tracking-[-0.03em] text-[#1F1C18] tabular-nums">
+          <p className="font-display text-[34px] font-medium leading-none tracking-[-0.025em] text-[#1F1C18] tabular-nums">
             {formatNumber(summary.totalViews)}
           </p>
           <p className="mt-2 text-[13px] text-[#6E675D]">Total views</p>
         </div>
 
         <div className="surface-card px-6 py-5">
-          <p className="text-[30px] font-bold leading-none tracking-[-0.03em] text-[#D96343] tabular-nums">
+          <p className="font-display text-[34px] font-medium leading-none tracking-[-0.025em] text-[#D96343] tabular-nums">
             {summary.avgEng}%
           </p>
           <p className="mt-2 text-[13px] text-[#6E675D]">Avg. engagement</p>
         </div>
 
         <div className="surface-card px-6 py-5">
-          <p className="text-[30px] font-bold leading-none tracking-[-0.03em] text-[#1F1C18] tabular-nums">
+          <p className="font-display text-[34px] font-medium leading-none tracking-[-0.025em] text-[#1F1C18] tabular-nums">
             {summary.totalLeads}
           </p>
           <p className="mt-2 text-[13px] text-[#6E675D] tabular-nums">
@@ -123,7 +123,7 @@ export function AnalyticsView({
         </div>
 
         <div className="surface-card px-6 py-5">
-          <p className="text-[30px] font-bold leading-none tracking-[-0.03em] text-[#1F1C18] tabular-nums">
+          <p className="font-display text-[34px] font-medium leading-none tracking-[-0.025em] text-[#1F1C18] tabular-nums">
             {formatINR(summary.totalSpend)}
           </p>
           <p className="mt-2 text-[13px] text-[#6E675D] tabular-nums">
@@ -135,22 +135,22 @@ export function AnalyticsView({
       {/* Airy Charts */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="surface-card p-6 sm:p-7">
-          <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#1F1C18]">
+          <h3 className="font-display text-[20px] font-medium tracking-[-0.015em] text-[#1F1C18]">
             Organic vs Paid
           </h3>
           <p className="mt-0.5 mb-6 text-[13px] text-[#6E675D]">Views by channel</p>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={streamData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#EDE8E0" vertical={false} />
                 <XAxis
                   dataKey="name"
-                  tick={{ fontSize: 12.5, fill: '#334155', fontWeight: 500 }}
+                  tick={{ fontSize: 12.5, fill: '#464038', fontWeight: 500 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fontSize: 12, fill: '#64748B' }}
+                  tick={{ fontSize: 12, fill: '#8A8175' }}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -158,8 +158,8 @@ export function AnalyticsView({
                   cursor={{ fill: '#F4F2EC' }}
                   contentStyle={{
                     borderRadius: 12,
-                    border: '1px solid rgba(15,23,42,0.08)',
-                    boxShadow: '0 8px 24px -8px rgba(15,23,42,0.12)',
+                    border: '1px solid #E8E3DA',
+                    boxShadow: '0 8px 24px -10px rgba(31,28,24,0.14)',
                     fontSize: 12.5,
                   }}
                   formatter={(v: unknown) => [formatNumber(Number(v)), 'Views']}
@@ -171,7 +171,7 @@ export function AnalyticsView({
         </div>
 
         <div className="surface-card p-6 sm:p-7">
-          <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#1F1C18]">
+          <h3 className="font-display text-[20px] font-medium tracking-[-0.015em] text-[#1F1C18]">
             Views by pillar
           </h3>
           <p className="mt-0.5 mb-6 text-[13px] text-[#6E675D]">Top storytelling angles</p>
@@ -187,7 +187,7 @@ export function AnalyticsView({
                       {formatNumber(p.views)} · {p.leads} leads
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#F1F0EC]">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#F4F2EC]">
                     <div
                       className="h-full rounded-full bg-[#D96343]"
                       style={{ width: `${Math.max(p.views > 0 ? 4 : 0, pct)}%` }}
@@ -203,7 +203,7 @@ export function AnalyticsView({
       {/* Simple Scannable Performance Table */}
       <section className="surface-card overflow-hidden">
         <div className="border-b border-[#E8E3DA] px-6 py-5">
-          <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#1F1C18]">
+          <h3 className="font-display text-[20px] font-medium tracking-[-0.015em] text-[#1F1C18]">
             Performance
           </h3>
           <p className="mt-0.5 text-[13px] text-[#6E675D]">Every video sorted by views</p>
@@ -211,7 +211,7 @@ export function AnalyticsView({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-left text-[13.5px]">
             <thead>
-              <tr className="border-b border-[#E8E3DA] bg-[#FAFAF8] text-[11px] font-semibold tracking-[0.06em] text-[#6E675D] uppercase">
+              <tr className="border-b border-[#E8E3DA] bg-[#FAF9F6] text-[11px] font-semibold tracking-[0.06em] text-[#6E675D] uppercase">
                 <th className="px-6 py-3.5">Video</th>
                 <th className="px-4 py-3.5 text-right">Views</th>
                 <th className="px-4 py-3.5 text-right">Eng.</th>
@@ -221,7 +221,7 @@ export function AnalyticsView({
                 <th className="px-6 py-3.5 text-right">Link</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-900/[0.05]">
+            <tbody className="divide-y divide-[#EFEAE1]">
               {sortedItems.map((i) => {
                 const cpl = getCPL(i)
                 return (
@@ -266,7 +266,7 @@ export function AnalyticsView({
                           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                         </a>
                       ) : (
-                        <span className="text-slate-300">—</span>
+                        <span className="text-[#C9C1B5]">—</span>
                       )}
                     </td>
                   </tr>
@@ -280,7 +280,7 @@ export function AnalyticsView({
       {/* Learnings */}
       {postMortems.length > 0 && (
         <section className="surface-card p-6 sm:p-7">
-          <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#1F1C18]">
+          <h3 className="font-display text-[20px] font-medium tracking-[-0.015em] text-[#1F1C18]">
             Learnings
           </h3>
           <p className="mt-0.5 mb-5 text-[13px] text-[#6E675D]">Notes from published videos</p>
@@ -289,7 +289,7 @@ export function AnalyticsView({
               <div
                 key={pm.id}
                 onClick={() => onOpenItem(pm)}
-                className="surface-inset cursor-pointer p-5 transition hover:bg-[#F0EFEA]"
+                className="surface-inset cursor-pointer border border-[#EFEAE1] p-5 transition hover:border-[#E9BFB0] hover:bg-[#EFEAE1]/80"
               >
                 <div className="flex items-baseline gap-2">
                   <span className="font-mono text-[12px] text-[#9B9388]">{pm.code}</span>

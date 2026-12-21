@@ -70,7 +70,7 @@ const STATUS_META: Record<
     label: 'Paused',
     bg: 'bg-[#F4F2EC]',
     text: 'text-[#575046]',
-    dot: 'bg-slate-400',
+    dot: 'bg-[#9B9388]',
     border: 'border-[#E8E3DA]',
   },
   archived: {
@@ -479,27 +479,27 @@ export function TargetProfilesView({
     <div className="space-y-6">
       {/* Compact Stats Row */}
       <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-        <div className="rounded-2xl border border-[#E8E3DA] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="surface-card px-5 py-4.5">
           <p className="text-[11.5px] font-medium text-[#6E675D]">Total Profiles</p>
-          <p className="mt-1 text-[26px] font-bold tracking-[-0.03em] text-[#1F1C18] tabular-nums">
+          <p className="mt-1 font-display text-[32px] font-medium leading-none tracking-[-0.025em] text-[#1F1C18] tabular-nums">
             {counts.total}
           </p>
         </div>
-        <div className="rounded-2xl border border-[#E8E3DA] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="surface-card px-5 py-4.5">
           <p className="text-[11.5px] font-medium text-[#6E675D]">Active Ready</p>
-          <p className="mt-1 text-[26px] font-bold tracking-[-0.03em] text-emerald-700 tabular-nums">
+          <p className="mt-1 font-display text-[32px] font-medium leading-none tracking-[-0.025em] text-emerald-700 tabular-nums">
             {counts.active}
           </p>
         </div>
-        <div className="rounded-2xl border border-[#E8E3DA] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="surface-card px-5 py-4.5">
           <p className="text-[11.5px] font-medium text-[#6E675D]">Primary Beachhead</p>
-          <p className="mt-1 text-[26px] font-bold tracking-[-0.03em] text-[#D96343] tabular-nums">
+          <p className="mt-1 font-display text-[32px] font-medium leading-none tracking-[-0.025em] text-[#D96343] tabular-nums">
             {counts.primary}
           </p>
         </div>
-        <div className="rounded-2xl border border-[#E8E3DA] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="surface-card px-5 py-4.5">
           <p className="text-[11.5px] font-medium text-[#6E675D]">Meta Interests Saved</p>
-          <p className="mt-1 text-[26px] font-bold tracking-[-0.03em] text-[#1F1C18] tabular-nums">
+          <p className="mt-1 font-display text-[32px] font-medium leading-none tracking-[-0.025em] text-[#1F1C18] tabular-nums">
             {counts.interests}
           </p>
         </div>
@@ -548,15 +548,15 @@ export function TargetProfilesView({
 
       {/* Profile Cards Grid */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-6 py-16 text-center">
-          <Target className="mx-auto h-9 w-9 text-slate-300" />
-          <p className="mt-3 text-[15px] font-semibold text-[#2E2A25]">No matching target profiles</p>
+        <div className="rounded-2xl border border-dashed border-[#D9CFC0] bg-white/80 px-6 py-16 text-center">
+          <Target className="mx-auto h-9 w-9 text-[#C9C1B5]" />
+          <p className="mt-3 font-display text-[20px] font-medium text-[#1F1C18]">No matching target profiles</p>
           <p className="mt-1 text-[13px] text-[#6E675D]">
             Clear your filter or create a new Meta Ads audience profile.
           </p>
           <button
             onClick={onOpenCreate}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#D96343] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#C35032]"
+            className="btn-accent mt-4 inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-[13px] font-semibold"
           >
             <Plus className="h-4 w-4" />
             New Target Profile
@@ -571,7 +571,7 @@ export function TargetProfilesView({
               <div
                 key={p.id}
                 onClick={() => setEditing(p)}
-                className="group flex cursor-pointer flex-col rounded-2xl border border-[#E8E3DA] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] transition-all hover:border-[#D96343]/35 hover:shadow-[0_8px_24px_-12px_rgba(15,23,42,0.14)]"
+                className="group flex cursor-pointer flex-col rounded-2xl border border-[#E8E3DA] bg-white p-5.5 shadow-[0_1px_2px_rgba(31,28,24,0.03)] transition-all hover:border-[#E9BFB0] hover:shadow-[0_12px_28px_-16px_rgba(217,99,67,0.24)]"
               >
                 {/* Header */}
                 <div className="flex items-start justify-between gap-3">
@@ -592,7 +592,7 @@ export function TargetProfilesView({
                         {st.label}
                       </span>
                     </div>
-                    <h3 className="mt-2 text-[16.5px] font-bold tracking-[-0.02em] text-[#1F1C18] group-hover:text-[#D96343]">
+                    <h3 className="mt-2 font-display text-[20px] font-medium leading-snug tracking-[-0.015em] text-[#1F1C18] group-hover:text-[#D96343]">
                       {p.name}
                     </h3>
                     <p className="mt-0.5 text-[12.5px] text-[#6E675D]">
@@ -745,7 +745,7 @@ export function TargetProfilesView({
                 <p className="text-[11px] font-semibold tracking-[0.08em] text-[#D96343] uppercase">
                   {editing ? `Edit Profile · ${editing.code}` : 'New Target Profile'}
                 </p>
-                <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[#1F1C18]">
+                <h2 className="font-display text-[22px] font-medium leading-tight tracking-[-0.02em] text-[#1F1C18]">
                   {editing ? editing.name : 'Create Meta Ads Audience'}
                 </h2>
               </div>
@@ -1053,7 +1053,7 @@ export function TargetProfilesView({
                   type="button"
                   disabled={saving}
                   onClick={() => void handleSave()}
-                  className="rounded-xl bg-[#D96343] px-5 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-[#C35032] disabled:opacity-60"
+                  className="btn-accent rounded-xl px-5 py-2 text-[13px] font-semibold disabled:opacity-60"
                 >
                   {saving ? 'Saving...' : editing ? 'Save Changes' : 'Create Profile'}
                 </button>
