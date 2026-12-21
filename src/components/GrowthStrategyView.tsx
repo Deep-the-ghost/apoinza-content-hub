@@ -83,9 +83,9 @@ function resolvePhase(strategy: GrowthStrategy): PhaseDef {
 function getStatusTone(status: StrategyStatus): string {
   switch (status) {
     case 'won':
-      return 'bg-teal-50 text-teal-800 border-teal-200'
+      return 'bg-[#FDF0EB] text-[#B54325] border-[#F3D0C4]'
     case 'active':
-      return 'bg-teal-50/70 text-teal-800 border-teal-200/80'
+      return 'bg-[#FDF0EB] text-[#B54325] border-[#F3D0C4]'
     case 'in_progress':
     case 'testing':
       return 'bg-amber-50/70 text-amber-800 border-amber-200/80'
@@ -134,7 +134,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
             href={safeExternalUrl(m[2])}
             target="_blank"
             rel="noreferrer"
-            className="font-medium text-teal-700 underline decoration-teal-300 underline-offset-2 hover:text-teal-900"
+            className="font-medium text-[#C35032] underline decoration-[#E9BFB0] underline-offset-2 hover:text-[#8F321A]"
           >
             {m[1]}
           </a>,
@@ -149,7 +149,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
           href={safeExternalUrl(raw)}
           target="_blank"
           rel="noreferrer"
-          className="break-all font-medium text-teal-700 underline decoration-teal-300 underline-offset-2 hover:text-teal-900"
+          className="break-all font-medium text-[#C35032] underline decoration-[#E9BFB0] underline-offset-2 hover:text-[#8F321A]"
         >
           {raw}
         </a>,
@@ -185,7 +185,7 @@ function FormattedBrief({ text }: { text: string }) {
       blocks.push(
         <ol
           key={blockKey++}
-          className="list-decimal space-y-2.5 pl-5 text-[14.5px] leading-relaxed text-stone-700 marker:font-medium marker:text-teal-700"
+          className="list-decimal space-y-2.5 pl-5 text-[14.5px] leading-relaxed text-stone-700 marker:font-medium marker:text-[#C35032]"
         >
           {listItems.map((it, idx) => (
             <li key={idx} className="pl-1">
@@ -201,7 +201,7 @@ function FormattedBrief({ text }: { text: string }) {
             <li key={idx} className="flex gap-2.5">
               <span
                 aria-hidden="true"
-                className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600/70"
+                className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#D96343]/70"
               />
               <span className="min-w-0">{renderInlineMarkdown(it.content)}</span>
             </li>
@@ -434,10 +434,10 @@ export function GrowthStrategyView({
       <header className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-[26px] font-bold tracking-[-0.025em] text-slate-900">
+            <h2 className="text-[26px] font-bold tracking-[-0.025em] text-[#1F1C18]">
               Growth Roadmap
             </h2>
-            <p className="mt-0.5 text-[14px] text-slate-500 tabular-nums">
+            <p className="mt-0.5 text-[14px] text-[#6E675D] tabular-nums">
               {northStar.current_clinics} → {northStar.target_clinics} paying clinics
             </p>
           </div>
@@ -445,7 +445,7 @@ export function GrowthStrategyView({
           <button
             type="button"
             onClick={onOpenCreate}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-[13.5px] font-semibold text-white transition-colors hover:bg-teal-800"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#C35032] px-4 py-2 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#A93E22]"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add Play
@@ -456,7 +456,7 @@ export function GrowthStrategyView({
         <div
           role="tablist"
           aria-label="Growth roadmap views"
-          className="inline-flex rounded-xl bg-slate-100 p-1"
+          className="inline-flex rounded-xl bg-[#F4F2EC] p-1"
         >
           {(
             [
@@ -475,8 +475,8 @@ export function GrowthStrategyView({
                 onClick={() => setActiveTab(tab.id)}
                 className={`rounded-lg px-3.5 py-1.5 text-[13.5px] font-medium transition-all ${
                   isActive
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#1F1C18] shadow-xs'
+                    : 'text-[#575046] hover:text-[#1F1C18]'
                 }`}
               >
                 {tab.label}
@@ -494,39 +494,39 @@ export function GrowthStrategyView({
             return (
               <div
                 key={phase.id}
-                className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white"
+                className="overflow-hidden rounded-2xl border border-[#E8E3DA]/80 bg-white"
               >
                 {/* Phase Header */}
-                <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
+                <div className="flex items-center justify-between gap-4 border-b border-[#EFEAE1] px-5 py-4 sm:px-6">
                   <div className="flex items-center gap-3.5">
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-bold tabular-nums ${
                         allDone
-                          ? 'bg-teal-700 text-white'
-                          : 'bg-slate-900 text-white'
+                          ? 'bg-[#C35032] text-white'
+                          : 'bg-[#1F1C18] text-white'
                       }`}
                     >
                       {allDone ? <Check className="h-4 w-4" aria-hidden="true" /> : phase.step}
                     </span>
                     <div>
-                      <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-slate-900">
+                      <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-[#1F1C18]">
                         {phase.title}
                       </h3>
-                      <p className="text-[12.5px] text-slate-500">{phase.timing}</p>
+                      <p className="text-[12.5px] text-[#6E675D]">{phase.timing}</p>
                     </div>
                   </div>
-                  <span className="text-[12.5px] font-medium text-slate-400 tabular-nums">
+                  <span className="text-[12.5px] font-medium text-[#9B9388] tabular-nums">
                     {doneCount}/{items.length}
                   </span>
                 </div>
 
                 {/* Phase Rows */}
                 {items.length === 0 ? (
-                  <p className="px-6 py-5 text-[13.5px] text-slate-400">
+                  <p className="px-6 py-5 text-[13.5px] text-[#9B9388]">
                     No plays in this step yet.
                   </p>
                 ) : (
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-[#EFEAE1]">
                     {items.map((play) => {
                       const isBusy = busyId === play.id
                       return (
@@ -541,21 +541,21 @@ export function GrowthStrategyView({
                               openRead(play)
                             }
                           }}
-                          className="group flex cursor-pointer flex-col gap-3 px-5 py-3.5 transition-colors hover:bg-slate-50/80 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                          className="group flex cursor-pointer flex-col gap-3 px-5 py-3.5 transition-colors hover:bg-[#FAF9F6]/80 sm:flex-row sm:items-center sm:justify-between sm:px-6"
                         >
                           <div className="min-w-0 flex-1 flex items-baseline gap-3">
                             <span
                               translate="no"
-                              className="w-[4.25rem] shrink-0 font-mono text-[11.5px] font-medium text-slate-400"
+                              className="w-[4.25rem] shrink-0 font-mono text-[11.5px] font-medium text-[#9B9388]"
                             >
                               {play.code}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <span className="block truncate text-[14.5px] font-semibold text-slate-900 transition-colors group-hover:text-teal-700">
+                              <span className="block truncate text-[14.5px] font-semibold text-[#1F1C18] transition-colors group-hover:text-[#C35032]">
                                 {play.title}
                               </span>
                               {play.summary && (
-                                <p className="mt-0.5 line-clamp-1 text-[13px] text-slate-500">
+                                <p className="mt-0.5 line-clamp-1 text-[13px] text-[#6E675D]">
                                   {play.summary}
                                 </p>
                               )}
@@ -573,12 +573,12 @@ export function GrowthStrategyView({
                               onChange={(e) =>
                                 void handleStatusChange(play, e.target.value as StrategyStatus)
                               }
-                              className={`rounded-lg border px-2.5 py-1 text-[12px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-teal-600/25 disabled:opacity-60 ${getStatusTone(
+                              className={`rounded-lg border px-2.5 py-1 text-[12px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#D96343]/25 disabled:opacity-60 ${getStatusTone(
                                 play.status,
                               )}`}
                             >
                               {STRATEGY_STATUS_ORDER.map((st) => (
-                                <option key={st} value={st} className="bg-white text-slate-800">
+                                <option key={st} value={st} className="bg-white text-[#2E2A25]">
                                   {STRATEGY_STATUS_META[st].label}
                                 </option>
                               ))}
@@ -587,7 +587,7 @@ export function GrowthStrategyView({
                               type="button"
                               aria-label={`Open ${play.title}`}
                               onClick={() => openRead(play)}
-                              className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-teal-700"
+                              className="rounded-lg p-1 text-[#9B9388] transition-colors hover:bg-[#EBE7DE]/60 hover:text-[#C35032]"
                             >
                               <ArrowRight
                                 className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
@@ -610,11 +610,11 @@ export function GrowthStrategyView({
       {activeTab === 'insights' && (
         <section aria-label="Market insights" className="space-y-4">
           {insightPlays.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200/80 bg-white px-6 py-14 text-center">
-              <p className="text-[15px] font-semibold text-slate-900">
+            <div className="rounded-2xl border border-[#E8E3DA]/80 bg-white px-6 py-14 text-center">
+              <p className="text-[15px] font-semibold text-[#1F1C18]">
                 No market insights yet
               </p>
-              <p className="mt-1 text-[13.5px] text-slate-500">
+              <p className="mt-1 text-[13.5px] text-[#6E675D]">
                 Add a play under Market Insights to track competitor benchmarks and takeaways.
               </p>
             </div>
@@ -632,19 +632,19 @@ export function GrowthStrategyView({
                       openRead(play)
                     }
                   }}
-                  className="group flex cursor-pointer flex-col rounded-2xl border border-slate-200/80 bg-white p-5 transition-colors hover:border-slate-300 hover:bg-slate-50/40"
+                  className="group flex cursor-pointer flex-col rounded-2xl border border-[#E8E3DA]/80 bg-white p-5 transition-colors hover:border-slate-300 hover:bg-[#FAF9F6]/40"
                 >
-                  <h3 className="text-[16px] font-semibold leading-snug text-slate-900 group-hover:text-teal-700">
+                  <h3 className="text-[16px] font-semibold leading-snug text-[#1F1C18] group-hover:text-[#C35032]">
                     {play.title}
                   </h3>
 
                   {(play.summary || play.kpi_target) && (
-                    <p className="mt-2 line-clamp-2 text-[13.5px] leading-relaxed text-slate-600">
+                    <p className="mt-2 line-clamp-2 text-[13.5px] leading-relaxed text-[#575046]">
                       {play.summary || play.kpi_target}
                     </p>
                   )}
 
-                  <div className="mt-auto flex items-center justify-end pt-4 text-[13px] font-medium text-teal-700">
+                  <div className="mt-auto flex items-center justify-end pt-4 text-[13px] font-medium text-[#C35032]">
                     <span>Read</span>
                     <ArrowRight
                       className="ml-1 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
@@ -663,7 +663,7 @@ export function GrowthStrategyView({
         <section aria-label="All growth plays" className="space-y-4">
           <div className="relative max-w-md">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9B9388]"
               aria-hidden="true"
             />
             <input
@@ -672,25 +672,25 @@ export function GrowthStrategyView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search plays…"
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-3 text-[14px] text-slate-900 placeholder:text-slate-400 outline-none focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/20"
+              className="w-full rounded-xl border border-[#E8E3DA] bg-white py-2 pl-10 pr-3 text-[14px] text-[#1F1C18] placeholder:text-[#9B9388] outline-none focus-visible:border-[#D96343] focus-visible:ring-2 focus-visible:ring-[#D96343]/20"
             />
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
+          <div className="overflow-hidden rounded-2xl border border-[#E8E3DA]/80 bg-white">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[600px] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-100 text-[12px] font-medium text-slate-500">
+                  <tr className="border-b border-[#EFEAE1] text-[12px] font-medium text-[#6E675D]">
                     <th className="w-[46%] px-5 py-3">Play</th>
                     <th className="w-[20%] px-5 py-3">Category</th>
                     <th className="w-[16%] px-5 py-3">Budget</th>
                     <th className="w-[18%] px-5 py-3">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-[13.5px]">
+                <tbody className="divide-y divide-[#EFEAE1] text-[13.5px]">
                   {filteredTableRows.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-5 py-12 text-center text-slate-400">
+                      <td colSpan={4} className="px-5 py-12 text-center text-[#9B9388]">
                         No plays found.
                       </td>
                     </tr>
@@ -701,23 +701,23 @@ export function GrowthStrategyView({
                         <tr
                           key={play.id}
                           onClick={() => openRead(play)}
-                          className="cursor-pointer transition-colors hover:bg-slate-50/80"
+                          className="cursor-pointer transition-colors hover:bg-[#FAF9F6]/80"
                         >
                           <td className="px-5 py-3.5">
                             <div className="flex items-baseline gap-2.5">
                               <span
                                 translate="no"
-                                className="shrink-0 font-mono text-[11.5px] text-slate-400"
+                                className="shrink-0 font-mono text-[11.5px] text-[#9B9388]"
                               >
                                 {play.code}
                               </span>
-                              <span className="font-medium text-slate-900">{play.title}</span>
+                              <span className="font-medium text-[#1F1C18]">{play.title}</span>
                             </div>
                           </td>
-                          <td className="px-5 py-3.5 text-slate-600">
+                          <td className="px-5 py-3.5 text-[#575046]">
                             {STRATEGY_CATEGORY_META[play.category].shortLabel}
                           </td>
-                          <td className="px-5 py-3.5 text-slate-600">
+                          <td className="px-5 py-3.5 text-[#575046]">
                             {play.budget_tier || '—'}
                           </td>
                           <td className="px-5 py-3.5" onClick={(e) => e.stopPropagation()}>
@@ -728,12 +728,12 @@ export function GrowthStrategyView({
                               onChange={(e) =>
                                 void handleStatusChange(play, e.target.value as StrategyStatus)
                               }
-                              className={`rounded-lg border px-2.5 py-1 text-[12px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-teal-600/25 disabled:opacity-60 ${getStatusTone(
+                              className={`rounded-lg border px-2.5 py-1 text-[12px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-[#D96343]/25 disabled:opacity-60 ${getStatusTone(
                                 play.status,
                               )}`}
                             >
                               {STRATEGY_STATUS_ORDER.map((st) => (
-                                <option key={st} value={st} className="bg-white text-slate-800">
+                                <option key={st} value={st} className="bg-white text-[#2E2A25]">
                                   {STRATEGY_STATUS_META[st].label}
                                 </option>
                               ))}
@@ -919,7 +919,7 @@ function PlayDrawer({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/25 backdrop-blur-[1px] transition-opacity"
+        className="fixed inset-0 bg-[#1F1C18]/25 backdrop-blur-[1px] transition-opacity"
         onClick={handleSafeClose}
         aria-hidden="true"
       />
@@ -927,15 +927,15 @@ function PlayDrawer({
       {/* Sheet */}
       <div className="relative z-10 flex h-full w-full max-w-xl flex-col bg-white shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-          <span className="font-mono text-[12px] font-medium text-slate-400">
+        <div className="flex items-center justify-between border-b border-[#EFEAE1] px-6 py-4">
+          <span className="font-mono text-[12px] font-medium text-[#9B9388]">
             {isEditExisting && strategy ? strategy.code : 'New Play'}
           </span>
           <button
             type="button"
             onClick={handleSafeClose}
             aria-label="Close drawer"
-            className="-mr-1.5 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            className="-mr-1.5 rounded-lg p-1.5 text-[#9B9388] transition-colors hover:bg-[#F4F2EC] hover:text-[#464038]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -946,33 +946,33 @@ function PlayDrawer({
           {mode === 'read' && strategy ? (
             <div className="space-y-6">
               <div>
-                <h2 className="text-[22px] font-bold leading-snug tracking-[-0.02em] text-slate-900">
+                <h2 className="text-[22px] font-bold leading-snug tracking-[-0.02em] text-[#1F1C18]">
                   {strategy.title}
                 </h2>
                 {strategy.summary && (
-                  <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#575046]">
                     {strategy.summary}
                   </p>
                 )}
               </div>
 
               {/* 3 Quiet Inline Stats */}
-              <div className="grid grid-cols-3 gap-4 border-y border-slate-100 py-4 text-[13px]">
+              <div className="grid grid-cols-3 gap-4 border-y border-[#EFEAE1] py-4 text-[13px]">
                 <div>
-                  <p className="text-slate-400">Budget</p>
-                  <p className="mt-0.5 font-semibold text-slate-900">
+                  <p className="text-[#9B9388]">Budget</p>
+                  <p className="mt-0.5 font-semibold text-[#1F1C18]">
                     {strategy.budget_tier || '—'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-slate-400">Impact</p>
-                  <p className="mt-0.5 font-semibold text-slate-900">
+                  <p className="text-[#9B9388]">Impact</p>
+                  <p className="mt-0.5 font-semibold text-[#1F1C18]">
                     {strategy.expected_impact || '—'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-slate-400">KPI</p>
-                  <p className="mt-0.5 font-semibold text-teal-800">
+                  <p className="text-[#9B9388]">KPI</p>
+                  <p className="mt-0.5 font-semibold text-[#B54325]">
                     {strategy.kpi_target || '—'}
                   </p>
                 </div>
@@ -986,7 +986,7 @@ function PlayDrawer({
                   href={safeExternalUrl(strategy.source_url)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[13px] font-medium text-teal-700 hover:underline"
+                  className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#C35032] hover:underline"
                 >
                   Open source
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1009,7 +1009,7 @@ function PlayDrawer({
                 <div>
                   <label
                     htmlFor="play-category"
-                    className="mb-1 block text-[12.5px] font-medium text-slate-600"
+                    className="mb-1 block text-[12.5px] font-medium text-[#575046]"
                   >
                     Category
                   </label>
@@ -1024,7 +1024,7 @@ function PlayDrawer({
                         code: isEditExisting ? prev.code : suggestNextCode(strategies, nextCat),
                       }))
                     }}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13.5px] text-slate-900 outline-none focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/20"
+                    className="w-full rounded-xl border border-[#E8E3DA] bg-white px-3 py-2 text-[13.5px] text-[#1F1C18] outline-none focus-visible:border-[#D96343] focus-visible:ring-2 focus-visible:ring-[#D96343]/20"
                   >
                     {STRATEGY_CATEGORY_ORDER.map((cat) => (
                       <option key={cat} value={cat}>
@@ -1037,7 +1037,7 @@ function PlayDrawer({
                 <div>
                   <label
                     htmlFor="play-code"
-                    className="mb-1 block text-[12.5px] font-medium text-slate-600"
+                    className="mb-1 block text-[12.5px] font-medium text-[#575046]"
                   >
                     Code
                   </label>
@@ -1048,14 +1048,14 @@ function PlayDrawer({
                     value={form.code}
                     onChange={(e) => update('code', e.target.value.toUpperCase())}
                     placeholder="ORG-01"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-[13.5px] text-slate-900 outline-none focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/20"
+                    className="w-full rounded-xl border border-[#E8E3DA] px-3 py-2 font-mono text-[13.5px] text-[#1F1C18] outline-none focus-visible:border-[#D96343] focus-visible:ring-2 focus-visible:ring-[#D96343]/20"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="play-status"
-                    className="mb-1 block text-[12.5px] font-medium text-slate-600"
+                    className="mb-1 block text-[12.5px] font-medium text-[#575046]"
                   >
                     Status
                   </label>
@@ -1063,7 +1063,7 @@ function PlayDrawer({
                     id="play-status"
                     value={form.status}
                     onChange={(e) => update('status', e.target.value as StrategyStatus)}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13.5px] text-slate-900 outline-none focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/20"
+                    className="w-full rounded-xl border border-[#E8E3DA] bg-white px-3 py-2 text-[13.5px] text-[#1F1C18] outline-none focus-visible:border-[#D96343] focus-visible:ring-2 focus-visible:ring-[#D96343]/20"
                   >
                     {STRATEGY_STATUS_ORDER.map((st) => (
                       <option key={st} value={st}>
@@ -1077,7 +1077,7 @@ function PlayDrawer({
               <div>
                 <label
                   htmlFor="play-title"
-                  className="mb-1 block text-[12.5px] font-medium text-slate-600"
+                  className="mb-1 block text-[12.5px] font-medium text-[#575046]"
                 >
                   Title
                 </label>
@@ -1087,14 +1087,14 @@ function PlayDrawer({
                   value={form.title}
                   onChange={(e) => update('title', e.target.value)}
                   placeholder="e.g. Clinic WhatsApp referral loop"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-[14px] text-slate-900 outline-none focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/20"
+                  className="w-full rounded-xl border border-[#E8E3DA] px-3.5 py-2 text-[14px] text-[#1F1C18] outline-none focus-visible:border-[#D96343] focus-visible:ring-2 focus-visible:ring-[#D96343]/20"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="play-summary"
-                  className="mb-1 block text-[12.5px] font-medium text-slate-600"
+                  className="mb-1 block text-[12.5px] font-medium text-[#575046]"
                 >
                   Summary
                 </label>
@@ -1104,7 +1104,7 @@ function PlayDrawer({
                   value={form.summary}
                   onChange={(e) => update('summary', e.target.value)}
                   placeholder="One short line explaining what this does."
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-[14px] leading-relaxed text-slate-900 outline-none focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/20"
+                  className="w-full rounded-xl border border-[#E8E3DA] px-3.5 py-2 text-[14px] leading-relaxed text-[#1F1C18] outline-none focus-visible:border-[#D96343] focus-visible:ring-2 focus-visible:ring-[#D96343]/20"
                 />
               </div>
 
@@ -1112,7 +1112,7 @@ function PlayDrawer({
                 <div>
                   <label
                     htmlFor="play-budget"
-                    className="mb-1 block text-[12.5px] font-medium text-slate-600"
+                    className="mb-1 block text-[12.5px] font-medium text-[#575046]"
                   >
                     Budget
                   </label>
@@ -1121,13 +1121,13 @@ function PlayDrawer({
                     value={form.budget_tier}
                     onChange={(e) => update('budget_tier', e.target.value)}
                     placeholder="₹0"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-[13.5px] text-slate-900 outline-none focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/20"
+                    className="w-full rounded-xl border border-[#E8E3DA] px-3 py-2 text-[13.5px] text-[#1F1C18] outline-none focus-visible:border-[#D96343] focus-visible:ring-2 focus-visible:ring-[#D96343]/20"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="play-impact"
-                    className="mb-1 block text-[12.5px] font-medium text-slate-600"
+                    className="mb-1 block text-[12.5px] font-medium text-[#575046]"
                   >
                     Impact
                   </label>
@@ -1136,13 +1136,13 @@ function PlayDrawer({
                     value={form.expected_impact}
                     onChange={(e) => update('expected_impact', e.target.value)}
                     placeholder="5–10 demos/mo"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-[13.5px] text-slate-900 outline-none focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/20"
+                    className="w-full rounded-xl border border-[#E8E3DA] px-3 py-2 text-[13.5px] text-[#1F1C18] outline-none focus-visible:border-[#D96343] focus-visible:ring-2 focus-visible:ring-[#D96343]/20"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="play-kpi"
-                    className="mb-1 block text-[12.5px] font-medium text-slate-600"
+                    className="mb-1 block text-[12.5px] font-medium text-[#575046]"
                   >
                     KPI
                   </label>
@@ -1151,7 +1151,7 @@ function PlayDrawer({
                     value={form.kpi_target}
                     onChange={(e) => update('kpi_target', e.target.value)}
                     placeholder="3 demos/week"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-[13.5px] text-slate-900 outline-none focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/20"
+                    className="w-full rounded-xl border border-[#E8E3DA] px-3 py-2 text-[13.5px] text-[#1F1C18] outline-none focus-visible:border-[#D96343] focus-visible:ring-2 focus-visible:ring-[#D96343]/20"
                   />
                 </div>
               </div>
@@ -1160,7 +1160,7 @@ function PlayDrawer({
                 <div>
                   <label
                     htmlFor="play-channel"
-                    className="mb-1 block text-[12.5px] font-medium text-slate-600"
+                    className="mb-1 block text-[12.5px] font-medium text-[#575046]"
                   >
                     Channel
                   </label>
@@ -1169,13 +1169,13 @@ function PlayDrawer({
                     value={form.channel}
                     onChange={(e) => update('channel', e.target.value)}
                     placeholder="Instagram, WhatsApp…"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-[13.5px] text-slate-900 outline-none focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/20"
+                    className="w-full rounded-xl border border-[#E8E3DA] px-3 py-2 text-[13.5px] text-[#1F1C18] outline-none focus-visible:border-[#D96343] focus-visible:ring-2 focus-visible:ring-[#D96343]/20"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="play-priority"
-                    className="mb-1 block text-[12.5px] font-medium text-slate-600"
+                    className="mb-1 block text-[12.5px] font-medium text-[#575046]"
                   >
                     Priority
                   </label>
@@ -1183,7 +1183,7 @@ function PlayDrawer({
                     id="play-priority"
                     value={form.priority}
                     onChange={(e) => update('priority', e.target.value as Priority)}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13.5px] text-slate-900 outline-none focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/20"
+                    className="w-full rounded-xl border border-[#E8E3DA] bg-white px-3 py-2 text-[13.5px] text-[#1F1C18] outline-none focus-visible:border-[#D96343] focus-visible:ring-2 focus-visible:ring-[#D96343]/20"
                   >
                     <option value="high">High</option>
                     <option value="medium">Medium</option>
@@ -1195,7 +1195,7 @@ function PlayDrawer({
               <div>
                 <label
                   htmlFor="play-source"
-                  className="mb-1 block text-[12.5px] font-medium text-slate-600"
+                  className="mb-1 block text-[12.5px] font-medium text-[#575046]"
                 >
                   Source URL
                 </label>
@@ -1206,14 +1206,14 @@ function PlayDrawer({
                   value={form.source_url}
                   onChange={(e) => update('source_url', e.target.value)}
                   placeholder="https://…"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-[13.5px] text-slate-900 outline-none focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/20"
+                  className="w-full rounded-xl border border-[#E8E3DA] px-3 py-2 text-[13.5px] text-[#1F1C18] outline-none focus-visible:border-[#D96343] focus-visible:ring-2 focus-visible:ring-[#D96343]/20"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="play-details"
-                  className="mb-1 block text-[12.5px] font-medium text-slate-600"
+                  className="mb-1 block text-[12.5px] font-medium text-[#575046]"
                 >
                   Notes
                 </label>
@@ -1223,12 +1223,12 @@ function PlayDrawer({
                   value={form.details}
                   onChange={(e) => update('details', e.target.value)}
                   placeholder={'- Step one\n- Step two'}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-[14px] leading-relaxed text-slate-900 outline-none focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/20"
+                  className="w-full rounded-xl border border-[#E8E3DA] px-3.5 py-2.5 text-[14px] leading-relaxed text-[#1F1C18] outline-none focus-visible:border-[#D96343] focus-visible:ring-2 focus-visible:ring-[#D96343]/20"
                 />
               </div>
 
               {isEditExisting && strategy && (
-                <div className="border-t border-slate-100 pt-3">
+                <div className="border-t border-[#EFEAE1] pt-3">
                   {!confirmDelete ? (
                     <button
                       type="button"
@@ -1252,7 +1252,7 @@ function PlayDrawer({
                       <button
                         type="button"
                         onClick={() => setConfirmDelete(false)}
-                        className="rounded-lg px-2 py-1 font-medium text-slate-600 hover:bg-white"
+                        className="rounded-lg px-2 py-1 font-medium text-[#575046] hover:bg-white"
                       >
                         Cancel
                       </button>
@@ -1265,12 +1265,12 @@ function PlayDrawer({
         </div>
 
         {/* Bottom Action Bar */}
-        <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 bg-slate-50/70 px-6 py-3.5">
+        <div className="flex items-center justify-end gap-2.5 border-t border-[#EFEAE1] bg-[#FAF9F6]/70 px-6 py-3.5">
           {mode === 'read' && strategy ? (
             <button
               type="button"
               onClick={() => setMode('edit')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-[13.5px] font-semibold text-white transition-colors hover:bg-teal-800"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#C35032] px-4 py-2 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#A93E22]"
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               Edit
@@ -1290,7 +1290,7 @@ function PlayDrawer({
                     handleSafeClose()
                   }
                 }}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-[13.5px] font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-[#E8E3DA] bg-white px-4 py-2 text-[13.5px] font-medium text-[#464038] hover:bg-[#FAF9F6]"
               >
                 Cancel
               </button>
@@ -1298,7 +1298,7 @@ function PlayDrawer({
                 type="submit"
                 form="growth-play-form"
                 disabled={saving}
-                className="rounded-xl bg-teal-700 px-4 py-2 text-[13.5px] font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-60"
+                className="rounded-xl bg-[#C35032] px-4 py-2 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#A93E22] disabled:opacity-60"
               >
                 {saving ? 'Saving…' : isEditExisting ? 'Save' : 'Add Play'}
               </button>

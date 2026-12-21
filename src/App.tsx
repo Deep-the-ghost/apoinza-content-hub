@@ -614,7 +614,7 @@ export function App() {
 
   if (!authReady) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F4F3EF] text-sm font-medium text-slate-600">
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6] text-sm font-medium text-[#6E675D]">
         Loading Apoinza Content Hub...
       </div>
     )
@@ -680,16 +680,22 @@ export function App() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F4F3EF] text-[#0F172A]">
-      {/* Architectural Obsidian Desktop Sidebar */}
-      <aside className="hidden w-[256px] shrink-0 flex-col border-r border-white/[0.06] bg-[#111315] text-[#F8FAFC] lg:sticky lg:top-0 lg:flex lg:h-screen">
-        <div className="flex h-16 items-center gap-3 border-b border-white/[0.06] px-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#14B8A6] to-[#0F766E] text-white shadow-[0_0_20px_rgba(20,184,166,0.35)]">
-            <span className="text-[15px] font-bold tracking-tight">A</span>
+    <div className="flex min-h-screen bg-[#FAF9F6] text-[#1F1C18]">
+      {/* Calm Claude-Inspired Warm Sand Sidebar */}
+      <aside className="hidden w-[252px] shrink-0 flex-col border-r border-[#E8E3DA] bg-[#F4F2EC] text-[#1F1C18] lg:sticky lg:top-0 lg:flex lg:h-screen">
+        <div className="flex h-16 items-center gap-3 border-b border-[#E8E3DA] px-5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E3DDD2] bg-white p-1 shadow-[0_1px_2px_rgba(31,28,24,0.06)]">
+            <img
+              src="./apoinza-logo.png"
+              alt="Apoinza"
+              className="h-full w-full object-contain"
+            />
           </div>
           <div className="leading-tight">
-            <p className="text-[15px] font-bold tracking-[-0.02em] text-white">Apoinza</p>
-            <p className="text-[11.5px] font-medium text-slate-400">Content Studio</p>
+            <p className="font-display text-[19px] font-medium tracking-[-0.02em] text-[#1F1C18]">
+              Apoinza
+            </p>
+            <p className="text-[11px] font-medium text-[#8A8175]">Content Studio</p>
           </div>
         </div>
 
@@ -699,42 +705,38 @@ export function App() {
         >
           {navGroups.map((group) => (
             <div key={group.label}>
-              <p className="mb-2 px-3 text-[10.5px] font-semibold tracking-[0.09em] text-slate-500 uppercase">
+              <p className="mb-1.5 px-3 text-[11px] font-semibold text-[#9B9388]">
                 {group.label}
               </p>
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {group.items.map((n) => {
                   const active = tab === n.id
                   return (
                     <button
                       key={n.id}
                       onClick={() => setTab(n.id)}
-                      className={`group relative flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13.5px] transition-all duration-150 ${
+                      className={`group relative flex w-full items-center justify-between rounded-xl px-3 py-2 text-[13.5px] transition-all duration-150 ${
                         active
-                          ? 'bg-[#14B8A6]/15 font-semibold text-[#5EEAD4] shadow-[inset_0_0_0_1px_rgba(20,184,166,0.28)]'
-                          : 'font-medium text-slate-400 hover:bg-white/[0.05] hover:text-slate-100'
+                          ? 'border border-[#E8E3DA] bg-white font-semibold text-[#1F1C18] shadow-[0_1px_3px_rgba(31,28,24,0.05)]'
+                          : 'border border-transparent font-medium text-[#575046] hover:bg-[#EBE7DE]/70 hover:text-[#1F1C18]'
                       }`}
                     >
-                      {active && (
-                        <span
-                          className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-[#14B8A6] shadow-[0_0_10px_#14B8A6]"
-                          aria-hidden="true"
-                        />
-                      )}
                       <span className="flex items-center gap-2.5">
                         <n.icon
-                          className={`h-[17px] w-[17px] transition-colors ${
-                            active ? 'text-[#2DD4BF]' : 'text-slate-500 group-hover:text-slate-300'
+                          className={`h-[16px] w-[16px] transition-colors ${
+                            active
+                              ? 'text-[#D96343]'
+                              : 'text-[#8A8175] group-hover:text-[#464038]'
                           }`}
                         />
                         {n.label}
                       </span>
                       {typeof n.badge === 'number' && n.badge > 0 && (
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
                             active
-                              ? 'bg-[#14B8A6] text-[#042F2E]'
-                              : 'bg-white/10 text-slate-200'
+                              ? 'bg-[#FDF0EB] text-[#C35032]'
+                              : 'bg-[#E8E3DA] text-[#575046]'
                           }`}
                         >
                           {n.badge}
@@ -748,14 +750,14 @@ export function App() {
           ))}
         </nav>
 
-        <div className="border-t border-white/[0.07] p-3">
-          <div className="flex items-center gap-2.5 rounded-xl bg-white/[0.03] p-2.5 transition-colors hover:bg-white/[0.06]">
+        <div className="border-t border-[#E8E3DA] p-3">
+          <div className="flex items-center gap-2.5 rounded-xl p-2 transition-colors hover:bg-[#EBE7DE]/60">
             <Avatar profile={currentUser} name={session.user.email || 'User'} size="sm" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-slate-100">
+              <p className="truncate text-[13px] font-semibold text-[#1F1C18]">
                 {currentUser?.full_name || session.user.email?.split('@')[0]}
               </p>
-              <p className="truncate text-[11.5px] text-slate-400">
+              <p className="truncate text-[11.5px] text-[#8A8175]">
                 {formatRole(currentUser?.role)}
               </p>
             </div>
@@ -763,7 +765,7 @@ export function App() {
               onClick={handleSignOut}
               title="Sign out"
               aria-label="Sign out"
-              className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-rose-500/15 hover:text-rose-400"
+              className="rounded-lg p-1.5 text-[#8A8175] transition-colors hover:bg-rose-50 hover:text-rose-600"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -774,24 +776,28 @@ export function App() {
       {/* Mobile Drawer */}
       {mobileMenu && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-50 bg-[#1F1C18]/35 backdrop-blur-[2px] lg:hidden"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setMobileMenu(false)
           }}
         >
-          <aside className="flex h-full w-72 flex-col bg-[#111315] text-[#F8FAFC] shadow-2xl">
-            <div className="flex h-16 items-center justify-between border-b border-white/[0.07] px-5">
+          <aside className="flex h-full w-72 flex-col border-r border-[#E8E3DA] bg-[#F4F2EC] text-[#1F1C18] shadow-2xl">
+            <div className="flex h-16 items-center justify-between border-b border-[#E8E3DA] px-5">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#14B8A6] to-[#0F766E] text-white shadow-[0_0_16px_rgba(20,184,166,0.3)]">
-                  <span className="text-sm font-bold">A</span>
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E3DDD2] bg-white p-1">
+                  <img
+                    src="./apoinza-logo.png"
+                    alt="Apoinza"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
-                <span className="text-[15px] font-bold tracking-[-0.02em] text-white">
+                <span className="font-display text-[19px] font-medium tracking-[-0.02em] text-[#1F1C18]">
                   Apoinza Studio
                 </span>
               </div>
               <button
                 onClick={() => setMobileMenu(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+                className="rounded-lg p-1.5 text-[#6E675D] hover:bg-[#EBE7DE] hover:text-[#1F1C18]"
                 aria-label="Close menu"
               >
                 <X className="h-4 w-4" />
@@ -800,10 +806,10 @@ export function App() {
             <nav className="sidebar-scroll flex-1 space-y-5 overflow-y-auto px-3 py-4">
               {navGroups.map((group) => (
                 <div key={group.label}>
-                  <p className="mb-1.5 px-3 text-[10.5px] font-semibold tracking-[0.09em] text-slate-500 uppercase">
+                  <p className="mb-1.5 px-3 text-[11px] font-semibold text-[#9B9388]">
                     {group.label}
                   </p>
-                  <div className="space-y-1">
+                  <div className="space-y-0.5">
                     {group.items.map((n) => {
                       const active = tab === n.id
                       return (
@@ -815,26 +821,20 @@ export function App() {
                           }}
                           className={`relative flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13.5px] transition-colors ${
                             active
-                              ? 'bg-[#14B8A6]/15 font-semibold text-[#5EEAD4] shadow-[inset_0_0_0_1px_rgba(20,184,166,0.28)]'
-                              : 'font-medium text-slate-400 hover:bg-white/[0.05] hover:text-slate-100'
+                              ? 'border border-[#E8E3DA] bg-white font-semibold text-[#1F1C18] shadow-xs'
+                              : 'border border-transparent font-medium text-[#575046] hover:bg-[#EBE7DE]/70'
                           }`}
                         >
-                          {active && (
-                            <span
-                              className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-[#14B8A6]"
-                              aria-hidden="true"
-                            />
-                          )}
                           <span className="flex items-center gap-2.5">
                             <n.icon
-                              className={`h-[17px] w-[17px] ${
-                                active ? 'text-[#2DD4BF]' : 'text-slate-500'
+                              className={`h-[16px] w-[16px] ${
+                                active ? 'text-[#D96343]' : 'text-[#8A8175]'
                               }`}
                             />
                             {n.label}
                           </span>
                           {typeof n.badge === 'number' && n.badge > 0 && (
-                            <span className="rounded-full bg-[#14B8A6] px-2 py-0.5 text-[11px] font-bold text-[#042F2E] tabular-nums">
+                            <span className="rounded-full bg-[#FDF0EB] px-2 py-0.5 text-[11px] font-semibold text-[#C35032] tabular-nums">
                               {n.badge}
                             </span>
                           )}
@@ -845,10 +845,10 @@ export function App() {
                 </div>
               ))}
             </nav>
-            <div className="border-t border-white/[0.07] p-4">
+            <div className="border-t border-[#E8E3DA] p-4">
               <button
                 onClick={handleSignOut}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] py-2.5 text-[13px] font-medium text-slate-200 hover:bg-white/10"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#E3DDD2] bg-white py-2.5 text-[13px] font-medium text-[#464038] hover:bg-[#FAF9F6]"
               >
                 <LogOut className="h-4 w-4" />
                 Sign out
@@ -860,16 +860,16 @@ export function App() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-slate-900/[0.07] bg-[#F4F3EF]/88 px-5 backdrop-blur-md sm:px-8">
+        <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-[#E8E3DA] bg-[#FAF9F6]/90 px-5 backdrop-blur-md sm:px-8">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileMenu(true)}
-              className="rounded-xl p-2 text-slate-700 hover:bg-slate-900/[0.06] lg:hidden"
+              className="rounded-xl p-2 text-[#464038] hover:bg-[#EFECE4] lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <h1 className="text-[21px] font-bold tracking-[-0.03em] text-[#0F172A] sm:text-[22px]">
+            <h1 className="font-display text-[25px] font-medium tracking-[-0.025em] text-[#1F1C18] sm:text-[26px]">
               {currentNav.label}
             </h1>
           </div>
@@ -879,13 +879,13 @@ export function App() {
               onClick={() => void loadWorkspace()}
               title="Refresh workspace"
               aria-label="Refresh workspace"
-              className="rounded-xl border border-slate-900/[0.08] bg-white p-2.5 text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all hover:border-slate-900/15 hover:text-slate-900"
+              className="rounded-xl border border-[#E3DDD2] bg-white p-2.5 text-[#6E675D] transition-all hover:border-[#D9CFC0] hover:text-[#1F1C18]"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
             <button
               onClick={handlePrimaryCta}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_1px_3px_rgba(15,118,110,0.3),0_4px_12px_-4px_rgba(15,118,110,0.4)] transition-all hover:bg-[#0D9488] active:scale-[0.98]"
+              className="btn-accent inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-[13px] font-semibold"
             >
               {tab === 'ideas' ? (
                 <Lightbulb className="h-4 w-4" />
@@ -909,6 +909,7 @@ export function App() {
               activity={activity}
               profiles={profiles}
               northStar={northStar}
+              targetProfileCount={targetProfiles.length}
               onSaveNorthStar={handleSaveNorthStar}
               onOpenItem={(item) => setActiveItem(item)}
               onNavigate={(next) => setTab(next as NavTab)}
@@ -1012,7 +1013,7 @@ export function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-[60] rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg"
+          className="fixed bottom-5 right-5 z-[60] rounded-xl bg-[#1F1C18] px-4 py-2.5 text-xs font-medium text-[#FAF9F6] shadow-lg"
         >
           {toast}
         </div>

@@ -196,7 +196,7 @@ function ScreenplayRenderer({ text }: { text: string }) {
               <span
                 className={`inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold tracking-wide uppercase ${
                   isHookTag
-                    ? 'bg-teal-50 text-teal-800'
+                    ? 'bg-[#FDF0EB] text-[#B54325]'
                     : 'bg-stone-200/65 text-stone-600'
                 }`}
               >
@@ -703,7 +703,7 @@ export function ScriptEditorModal({
                     type="button"
                     disabled={busySub}
                     onClick={() => void handleSendForReview()}
-                    className="inline-flex items-center gap-1 text-[12px] font-medium text-teal-700 transition hover:text-teal-900 hover:underline disabled:opacity-60"
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#C35032] transition hover:text-[#8F321A] hover:underline disabled:opacity-60"
                   >
                     <Send className="h-3 w-3" />
                     Send for review
@@ -837,7 +837,7 @@ export function ScriptEditorModal({
                       </div>
 
                       <div className="min-w-0 border-t border-stone-200/70 pt-3 sm:border-t-0 sm:pt-0">
-                        <p className="mb-1 text-[11px] font-medium tracking-wide text-teal-700/80 uppercase">
+                        <p className="mb-1 text-[11px] font-medium tracking-wide text-[#C35032]/80 uppercase">
                           Apoinza Feature
                         </p>
                         {scriptMode === 'read' ? (
@@ -875,11 +875,11 @@ export function ScriptEditorModal({
                     >
                       {/* 1. Hook */}
                       <section className="pb-6">
-                        <p className="mb-1.5 text-[11px] font-medium tracking-wide text-teal-700 uppercase">
+                        <p className="mb-1.5 text-[11px] font-medium tracking-wide text-[#C35032] uppercase">
                           Hook · 0–1s
                         </p>
                         {form.hook?.trim() ? (
-                          <p className="border-l-2 border-teal-600 pl-4 text-[16.5px] font-medium leading-relaxed text-stone-900">
+                          <p className="border-l-2 border-[#D96343] pl-4 text-[16.5px] font-medium leading-relaxed text-stone-900">
                             {form.hook}
                           </p>
                         ) : (
@@ -1179,7 +1179,7 @@ export function ScriptEditorModal({
                             onClick={() => toggleCharacter(char)}
                             className={`rounded-md px-2 py-1 text-[11.5px] font-medium transition ${
                               active
-                                ? 'bg-teal-50 text-teal-800 ring-1 ring-teal-200'
+                                ? 'bg-[#FDF0EB] text-[#B54325] ring-1 ring-[#F3D0C4]'
                                 : 'bg-stone-50 text-stone-500 hover:bg-stone-100 hover:text-stone-800'
                             }`}
                           >
@@ -1222,7 +1222,7 @@ export function ScriptEditorModal({
                             target="_blank"
                             rel="noreferrer"
                             aria-label="Open video URL"
-                            className="shrink-0 rounded p-1 text-stone-400 hover:bg-stone-100 hover:text-teal-700"
+                            className="shrink-0 rounded p-1 text-stone-400 hover:bg-stone-100 hover:text-[#C35032]"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                           </a>
@@ -1243,7 +1243,7 @@ export function ScriptEditorModal({
                             target="_blank"
                             rel="noreferrer"
                             aria-label="Open asset URL"
-                            className="shrink-0 rounded p-1 text-stone-400 hover:bg-stone-100 hover:text-teal-700"
+                            className="shrink-0 rounded p-1 text-stone-400 hover:bg-stone-100 hover:text-[#C35032]"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                           </a>
@@ -1318,7 +1318,7 @@ export function ScriptEditorModal({
                   </div>
                   <div>
                     <p className="text-[12px] text-stone-400">Cost per Lead</p>
-                    <p className="mt-1 text-2xl font-semibold tracking-tight text-teal-700 tabular-nums">
+                    <p className="mt-1 text-2xl font-semibold tracking-tight text-[#C35032] tabular-nums">
                       {cpl !== null ? formatINR(cpl) : '—'}
                     </p>
                   </div>
@@ -1404,9 +1404,9 @@ export function ScriptEditorModal({
                           <Line
                             type="monotone"
                             dataKey="views"
-                            stroke="#0F766E"
+                            stroke="#D96343"
                             strokeWidth={2}
-                            dot={{ r: 3, fill: '#0F766E' }}
+                            dot={{ r: 3, fill: '#D96343' }}
                             activeDot={{ r: 5 }}
                           />
                         </LineChart>
@@ -1622,7 +1622,7 @@ export function ScriptEditorModal({
                             </button>
                           </div>
                           {rev.hook && (
-                            <p className="mt-2.5 border-l-2 border-teal-500/60 pl-3 text-[12.5px] leading-relaxed text-stone-600">
+                            <p className="mt-2.5 border-l-2 border-[#D96343]/60 pl-3 text-[12.5px] leading-relaxed text-stone-600">
                               {rev.hook}
                             </p>
                           )}

@@ -85,14 +85,14 @@ export function LibraryView({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search scripts, problems, or features..."
-            className="w-full rounded-xl border border-stone-200/80 bg-white py-2.5 pl-10 pr-4 text-[14px] text-stone-900 placeholder:text-stone-400 shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+            className="w-full rounded-xl border border-stone-200/80 bg-white py-2.5 pl-10 pr-4 text-[14px] text-stone-900 placeholder:text-stone-400 shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition focus:border-[#D96343] focus:ring-2 focus:ring-[#D96343]/15"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as 'all' | ContentStatus)}
           aria-label="Filter by status"
-          className="shrink-0 rounded-xl border border-stone-200/80 bg-white px-3.5 py-2.5 text-[14px] font-medium text-stone-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 sm:w-48"
+          className="shrink-0 rounded-xl border border-stone-200/80 bg-white px-3.5 py-2.5 text-[14px] font-medium text-stone-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition focus:border-[#D96343] focus:ring-2 focus:ring-[#D96343]/15 sm:w-48"
         >
           <option value="all">All statuses</option>
           {STATUS_ORDER.map((st) => (
@@ -115,7 +115,7 @@ export function LibraryView({
           <button
             type="button"
             onClick={onNewSeries}
-            className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#0D9488]"
+            className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#D96343] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#C35032]"
           >
             <Plus className="h-4 w-4" />
             New {stream === 'organic' ? 'Series' : 'Campaign'}
@@ -133,7 +133,7 @@ export function LibraryView({
               ['approved', 'production', 'published', 'analyzing'].includes(i.status),
             ).length
             const pct = totalInSeries > 0 ? Math.round((doneInSeries / totalInSeries) * 100) : 0
-            const accent = s.accent_color || (stream === 'organic' ? '#0F766E' : '#D97706')
+            const accent = s.accent_color || (stream === 'organic' ? '#D96343' : '#D97706')
 
             return (
               <section key={s.id} className="surface-card overflow-hidden">
@@ -149,7 +149,7 @@ export function LibraryView({
                     }
                   }}
                   style={{ borderLeft: `4px solid ${accent}` }}
-                  className="group/header flex cursor-pointer items-center justify-between gap-4 bg-[#FAFAF8] px-5 py-4 transition-colors hover:bg-[#F4F3EF]/80 sm:px-6"
+                  className="group/header flex cursor-pointer items-center justify-between gap-4 bg-[#FAFAF8] px-5 py-4 transition-colors hover:bg-[#FAF9F6]/80 sm:px-6"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="shrink-0 text-stone-400 transition-colors group-hover/header:text-stone-700">
@@ -184,7 +184,7 @@ export function LibraryView({
                     <button
                       type="button"
                       onClick={() => onNewContent(s)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-stone-800 transition-colors hover:border-[#0F766E] hover:bg-[#0F766E] hover:text-white"
+                      className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-stone-800 transition-colors hover:border-[#D96343] hover:bg-[#D96343] hover:text-white"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Add
@@ -219,7 +219,7 @@ export function LibraryView({
                         <button
                           type="button"
                           onClick={() => onNewContent(s)}
-                          className="mt-2.5 inline-flex items-center gap-1 text-[13px] font-semibold text-[#0F766E] hover:underline"
+                          className="mt-2.5 inline-flex items-center gap-1 text-[13px] font-semibold text-[#D96343] hover:underline"
                         >
                           <Plus className="h-3.5 w-3.5" />
                           Add first {itemNoun}
@@ -236,14 +236,14 @@ export function LibraryView({
                               key={item.id}
                               type="button"
                               onClick={() => onOpenItem(item)}
-                              className="group flex w-full items-start gap-4 px-5 py-4 text-left transition-colors hover:bg-[#F7F6F3] sm:items-center sm:px-6"
+                              className="group flex w-full items-start gap-4 px-5 py-4 text-left transition-colors hover:bg-[#F4F2EC] sm:items-center sm:px-6"
                             >
                               <div className="shrink-0 pt-0.5 sm:pt-0">
                                 <CodeBadge code={item.code} stream={item.stream} />
                               </div>
 
                               <div className="min-w-0 flex-1 space-y-1">
-                                <p className="truncate text-[14.5px] font-semibold text-stone-900 transition-colors group-hover:text-[#0F766E]">
+                                <p className="truncate text-[14.5px] font-semibold text-stone-900 transition-colors group-hover:text-[#D96343]">
                                   {item.title}
                                 </p>
 
@@ -256,9 +256,9 @@ export function LibraryView({
                                 )}
 
                                 {hasFeature && (
-                                  <p className="truncate text-[12.5px] leading-snug text-teal-700">
-                                    <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-teal-500 align-middle" />
-                                    <span className="font-medium text-teal-600/80">Feature:</span>{' '}
+                                  <p className="truncate text-[12.5px] leading-snug text-[#C35032]">
+                                    <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#FDF0EB]0 align-middle" />
+                                    <span className="font-medium text-[#D96343]/80">Feature:</span>{' '}
                                     {item.apoinza_feature}
                                   </p>
                                 )}
@@ -269,7 +269,7 @@ export function LibraryView({
                                 <span className="hidden w-9 text-right text-[12.5px] font-medium text-stone-400 tabular-nums md:inline">
                                   {item.duration_sec ? `${item.duration_sec}s` : '—'}
                                 </span>
-                                <ChevronRight className="h-4 w-4 text-stone-300 transition-transform group-hover:translate-x-0.5 group-hover:text-[#0F766E]" />
+                                <ChevronRight className="h-4 w-4 text-stone-300 transition-transform group-hover:translate-x-0.5 group-hover:text-[#D96343]" />
                               </div>
                             </button>
                           )
@@ -291,7 +291,7 @@ export function LibraryView({
                   setQuery('')
                   setStatusFilter('all')
                 }}
-                className="mt-3 rounded-xl bg-[#F4F3EF] px-4 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-200/70"
+                className="mt-3 rounded-xl bg-[#FAF9F6] px-4 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-200/70"
               >
                 Clear filters
               </button>

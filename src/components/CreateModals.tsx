@@ -9,7 +9,7 @@ import type {
 import { CTA_TYPES, FORMATS, PILLARS, PLATFORMS, SPECIALTIES, padSeq } from '../lib/format'
 
 const inputCls =
-  'w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-[14px] text-stone-900 placeholder:text-stone-400 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15'
+  'w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-[14px] text-stone-900 placeholder:text-stone-400 outline-none transition focus:border-[#D96343] focus:ring-2 focus:ring-[#D96343]/15'
 const labelCls = 'mb-1.5 block text-[13px] font-medium text-stone-700'
 
 export function NewSeriesModal({
@@ -66,7 +66,7 @@ export function NewSeriesModal({
   }, [existingSeries, kind])
 
   const accentColor =
-    kind === 'special_ad' ? '#be123c' : stream === 'inorganic' ? '#b45309' : '#0f766e'
+    kind === 'special_ad' ? '#be123c' : stream === 'inorganic' ? '#b45309' : '#D96343'
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -203,7 +203,7 @@ export function NewSeriesModal({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-[#0F766E] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#0D9488] disabled:opacity-60"
+            className="rounded-xl bg-[#D96343] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#C35032] disabled:opacity-60"
           >
             {saving ? 'Creating...' : `Create ${nextSeqAndCode.code}`}
           </button>
@@ -408,7 +408,7 @@ export function NewContentModal({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-[#0F766E] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#0D9488] disabled:opacity-60"
+            className="rounded-xl bg-[#D96343] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#C35032] disabled:opacity-60"
           >
             {saving ? 'Creating...' : `Create ${nextSeqAndCode.code}`}
           </button>
@@ -549,7 +549,7 @@ export function QuickIdeaModal({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-[#0F766E] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#0D9488] disabled:opacity-60"
+            className="rounded-xl bg-[#D96343] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#C35032] disabled:opacity-60"
           >
             {saving ? 'Saving...' : 'Save idea'}
           </button>

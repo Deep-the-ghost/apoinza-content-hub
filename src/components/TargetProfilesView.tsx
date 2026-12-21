@@ -24,9 +24,9 @@ const TIER_META: Record<
 > = {
   primary: {
     label: 'Primary',
-    bg: 'bg-teal-50',
-    text: 'text-teal-800',
-    border: 'border-teal-200',
+    bg: 'bg-[#FDF0EB]',
+    text: 'text-[#B54325]',
+    border: 'border-[#F3D0C4]',
   },
   secondary: {
     label: 'Secondary',
@@ -68,10 +68,10 @@ const STATUS_META: Record<
   },
   paused: {
     label: 'Paused',
-    bg: 'bg-slate-100',
-    text: 'text-slate-600',
+    bg: 'bg-[#F4F2EC]',
+    text: 'text-[#575046]',
     dot: 'bg-slate-400',
-    border: 'border-slate-200',
+    border: 'border-[#E8E3DA]',
   },
   archived: {
     label: 'Archived',
@@ -190,10 +190,10 @@ function TagEditor({
 
   const chipClass =
     tone === 'teal'
-      ? 'bg-teal-50 text-teal-800 border-teal-200'
+      ? 'bg-[#FDF0EB] text-[#B54325] border-[#F3D0C4]'
       : tone === 'amber'
         ? 'bg-amber-50 text-amber-800 border-amber-200'
-        : 'bg-slate-100 text-slate-700 border-slate-200'
+        : 'bg-[#F4F2EC] text-[#464038] border-[#E8E3DA]'
 
   const addDraft = () => {
     const parts = draft
@@ -225,10 +225,10 @@ function TagEditor({
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between gap-2">
-        <label className="text-[12px] font-semibold text-slate-700">{label}</label>
-        {hint && <span className="text-[11px] text-slate-400">{hint}</span>}
+        <label className="text-[12px] font-semibold text-[#464038]">{label}</label>
+        {hint && <span className="text-[11px] text-[#9B9388]">{hint}</span>}
       </div>
-      <div className="rounded-xl border border-slate-200 bg-white p-2.5 focus-within:border-[#0F766E] focus-within:ring-2 focus-within:ring-[#0F766E]/15">
+      <div className="rounded-xl border border-[#E8E3DA] bg-white p-2.5 focus-within:border-[#D96343] focus-within:ring-2 focus-within:ring-[#D96343]/15">
         {values.length > 0 && (
           <div className="mb-2 flex flex-wrap gap-1.5">
             {values.map((v) => (
@@ -256,12 +256,12 @@ function TagEditor({
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder={placeholder}
-            className="min-w-0 flex-1 bg-transparent text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-[13px] text-[#1F1C18] placeholder:text-[#9B9388] focus:outline-none"
           />
           <button
             type="button"
             onClick={addDraft}
-            className="shrink-0 rounded-lg bg-slate-100 px-2.5 py-1 text-[11.5px] font-semibold text-slate-700 hover:bg-slate-200"
+            className="shrink-0 rounded-lg bg-[#F4F2EC] px-2.5 py-1 text-[11.5px] font-semibold text-[#464038] hover:bg-[#EBE7DE]"
           >
             Add
           </button>
@@ -479,27 +479,27 @@ export function TargetProfilesView({
     <div className="space-y-6">
       {/* Compact Stats Row */}
       <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-        <div className="rounded-2xl border border-slate-900/[0.06] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <p className="text-[11.5px] font-medium text-slate-500">Total Profiles</p>
-          <p className="mt-1 text-[26px] font-bold tracking-[-0.03em] text-slate-900 tabular-nums">
+        <div className="rounded-2xl border border-[#E8E3DA] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <p className="text-[11.5px] font-medium text-[#6E675D]">Total Profiles</p>
+          <p className="mt-1 text-[26px] font-bold tracking-[-0.03em] text-[#1F1C18] tabular-nums">
             {counts.total}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-900/[0.06] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <p className="text-[11.5px] font-medium text-slate-500">Active Ready</p>
+        <div className="rounded-2xl border border-[#E8E3DA] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <p className="text-[11.5px] font-medium text-[#6E675D]">Active Ready</p>
           <p className="mt-1 text-[26px] font-bold tracking-[-0.03em] text-emerald-700 tabular-nums">
             {counts.active}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-900/[0.06] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <p className="text-[11.5px] font-medium text-slate-500">Primary Beachhead</p>
-          <p className="mt-1 text-[26px] font-bold tracking-[-0.03em] text-[#0F766E] tabular-nums">
+        <div className="rounded-2xl border border-[#E8E3DA] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <p className="text-[11.5px] font-medium text-[#6E675D]">Primary Beachhead</p>
+          <p className="mt-1 text-[26px] font-bold tracking-[-0.03em] text-[#D96343] tabular-nums">
             {counts.primary}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-900/[0.06] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <p className="text-[11.5px] font-medium text-slate-500">Meta Interests Saved</p>
-          <p className="mt-1 text-[26px] font-bold tracking-[-0.03em] text-slate-900 tabular-nums">
+        <div className="rounded-2xl border border-[#E8E3DA] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <p className="text-[11.5px] font-medium text-[#6E675D]">Meta Interests Saved</p>
+          <p className="mt-1 text-[26px] font-bold tracking-[-0.03em] text-[#1F1C18] tabular-nums">
             {counts.interests}
           </p>
         </div>
@@ -525,8 +525,8 @@ export function TargetProfilesView({
               onClick={() => setFilter(id)}
               className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-all ${
                 filter === id
-                  ? 'bg-[#111315] text-white shadow-sm'
-                  : 'border border-slate-900/[0.07] bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  ? 'bg-[#1F1C18] text-white shadow-sm'
+                  : 'border border-[#E8E3DA] bg-white text-[#575046] hover:bg-[#FAF9F6] hover:text-[#1F1C18]'
               }`}
             >
               {label}
@@ -535,13 +535,13 @@ export function TargetProfilesView({
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#9B9388]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search role, city, interest..."
-            className="w-full rounded-xl border border-slate-900/[0.08] bg-white py-2 pr-3 pl-9 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
+            className="w-full rounded-xl border border-[#E3DDD2] bg-white py-2 pr-3 pl-9 text-[13px] text-[#1F1C18] placeholder:text-[#9B9388] focus:border-[#D96343] focus:outline-none focus:ring-2 focus:ring-[#D96343]/15"
           />
         </div>
       </div>
@@ -550,13 +550,13 @@ export function TargetProfilesView({
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-6 py-16 text-center">
           <Target className="mx-auto h-9 w-9 text-slate-300" />
-          <p className="mt-3 text-[15px] font-semibold text-slate-800">No matching target profiles</p>
-          <p className="mt-1 text-[13px] text-slate-500">
+          <p className="mt-3 text-[15px] font-semibold text-[#2E2A25]">No matching target profiles</p>
+          <p className="mt-1 text-[13px] text-[#6E675D]">
             Clear your filter or create a new Meta Ads audience profile.
           </p>
           <button
             onClick={onOpenCreate}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0D9488]"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#D96343] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#C35032]"
           >
             <Plus className="h-4 w-4" />
             New Target Profile
@@ -571,13 +571,13 @@ export function TargetProfilesView({
               <div
                 key={p.id}
                 onClick={() => setEditing(p)}
-                className="group flex cursor-pointer flex-col rounded-2xl border border-slate-900/[0.07] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] transition-all hover:border-[#0F766E]/35 hover:shadow-[0_8px_24px_-12px_rgba(15,23,42,0.14)]"
+                className="group flex cursor-pointer flex-col rounded-2xl border border-[#E8E3DA] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] transition-all hover:border-[#D96343]/35 hover:shadow-[0_8px_24px_-12px_rgba(15,23,42,0.14)]"
               >
                 {/* Header */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-[#111315] px-2 py-0.5 text-[11px] font-bold tracking-wide text-white tabular-nums">
+                      <span className="rounded-md bg-[#1F1C18] px-2 py-0.5 text-[11px] font-bold tracking-wide text-white tabular-nums">
                         {p.code}
                       </span>
                       <span
@@ -592,12 +592,12 @@ export function TargetProfilesView({
                         {st.label}
                       </span>
                     </div>
-                    <h3 className="mt-2 text-[16.5px] font-bold tracking-[-0.02em] text-slate-900 group-hover:text-[#0F766E]">
+                    <h3 className="mt-2 text-[16.5px] font-bold tracking-[-0.02em] text-[#1F1C18] group-hover:text-[#D96343]">
                       {p.name}
                     </h3>
-                    <p className="mt-0.5 text-[12.5px] text-slate-500">
+                    <p className="mt-0.5 text-[12.5px] text-[#6E675D]">
                       {p.role_type} · Age{' '}
-                      <strong className="font-semibold text-slate-800">
+                      <strong className="font-semibold text-[#2E2A25]">
                         {p.age_min}–{p.age_max}
                       </strong>{' '}
                       · {p.gender}
@@ -611,7 +611,7 @@ export function TargetProfilesView({
                     <button
                       onClick={() => void handleCopy(p.id, formatCopyBlock(p))}
                       title="Copy full Meta audience setup"
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E8E3DA] bg-[#FAF9F6] px-2.5 py-1.5 text-[11.5px] font-semibold text-[#575046] hover:bg-[#F4F2EC] hover:text-[#1F1C18]"
                     >
                       {copiedId === p.id ? (
                         <>
@@ -629,37 +629,37 @@ export function TargetProfilesView({
                 </div>
 
                 {/* Locations */}
-                <div className="mt-4 flex flex-wrap items-center gap-1.5 text-[12px] text-slate-600">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                <div className="mt-4 flex flex-wrap items-center gap-1.5 text-[12px] text-[#575046]">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[#9B9388]" />
                   {(p.locations || []).slice(0, 6).map((loc) => (
                     <span
                       key={loc}
-                      className="rounded-md bg-slate-100 px-2 py-0.5 text-[11.5px] font-medium text-slate-700"
+                      className="rounded-md bg-[#F4F2EC] px-2 py-0.5 text-[11.5px] font-medium text-[#464038]"
                     >
                       {loc}
                     </span>
                   ))}
                   {p.locations.length > 6 && (
-                    <span className="text-[11px] text-slate-400">+{p.locations.length - 6}</span>
+                    <span className="text-[11px] text-[#9B9388]">+{p.locations.length - 6}</span>
                   )}
                 </div>
 
                 {/* Meta Interests */}
                 <div className="mt-3">
-                  <p className="mb-1 text-[10.5px] font-semibold tracking-[0.06em] text-slate-400 uppercase">
+                  <p className="mb-1 text-[10.5px] font-semibold tracking-[0.06em] text-[#9B9388] uppercase">
                     Meta Interests
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {(p.meta_interests || []).slice(0, 6).map((int) => (
                       <span
                         key={int}
-                        className="rounded-full border border-teal-200/80 bg-teal-50/70 px-2.5 py-0.5 text-[11.5px] font-medium text-teal-900"
+                        className="rounded-full border border-[#F3D0C4] bg-[#FDF0EB] px-2.5 py-0.5 text-[11.5px] font-medium text-[#8F321A]"
                       >
                         {int}
                       </span>
                     ))}
                     {p.meta_interests.length > 6 && (
-                      <span className="px-1.5 py-0.5 text-[11px] font-medium text-slate-400">
+                      <span className="px-1.5 py-0.5 text-[11px] font-medium text-[#9B9388]">
                         +{p.meta_interests.length - 6} more
                       </span>
                     )}
@@ -669,7 +669,7 @@ export function TargetProfilesView({
                 {/* Signals */}
                 {p.signals?.length > 0 && (
                   <div className="mt-3">
-                    <p className="mb-1 text-[10.5px] font-semibold tracking-[0.06em] text-slate-400 uppercase">
+                    <p className="mb-1 text-[10.5px] font-semibold tracking-[0.06em] text-[#9B9388] uppercase">
                       Signals
                     </p>
                     <div className="flex flex-wrap gap-1.5">
@@ -683,7 +683,7 @@ export function TargetProfilesView({
                         </span>
                       ))}
                       {p.signals.length > 3 && (
-                        <span className="px-1 py-0.5 text-[11px] text-slate-400">
+                        <span className="px-1 py-0.5 text-[11px] text-[#9B9388]">
                           +{p.signals.length - 3} more
                         </span>
                       )}
@@ -692,14 +692,14 @@ export function TargetProfilesView({
                 )}
 
                 {/* Linked Videos + Edit Footer */}
-                <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#EFEAE1] pt-3">
                   <div
                     className="flex flex-wrap items-center gap-1.5"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Film className="h-3.5 w-3.5 text-slate-400" />
+                    <Film className="h-3.5 w-3.5 text-[#9B9388]" />
                     {(p.linked_content_codes || []).length === 0 ? (
-                      <span className="text-[11.5px] text-slate-400">No linked videos</span>
+                      <span className="text-[11.5px] text-[#9B9388]">No linked videos</span>
                     ) : (
                       p.linked_content_codes.map((code) => {
                         const exists = contentCodesAvailable.has(code.toUpperCase())
@@ -709,8 +709,8 @@ export function TargetProfilesView({
                             onClick={() => exists && onOpenContentByCode(code)}
                             className={`rounded-md px-2 py-0.5 text-[11px] font-semibold tabular-nums transition-colors ${
                               exists
-                                ? 'bg-slate-900/[0.06] text-slate-800 hover:bg-[#0F766E] hover:text-white'
-                                : 'bg-slate-100 text-slate-400'
+                                ? 'bg-[#F4F2EC] text-[#2E2A25] hover:bg-[#D96343] hover:text-white'
+                                : 'bg-[#F4F2EC] text-[#9B9388]'
                             }`}
                             title={exists ? `Open ${code} script` : 'Script code not found'}
                           >
@@ -720,7 +720,7 @@ export function TargetProfilesView({
                       })
                     )}
                   </div>
-                  <span className="shrink-0 text-[12px] font-semibold text-[#0F766E]">
+                  <span className="shrink-0 text-[12px] font-semibold text-[#D96343]">
                     Edit →
                   </span>
                 </div>
@@ -733,19 +733,19 @@ export function TargetProfilesView({
       {/* Slide-Over Edit / Create Drawer */}
       {drawerOpen && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-slate-950/45 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex justify-end bg-[#1F1C18]/35 backdrop-blur-[2px]"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) closeDrawer()
           }}
         >
-          <div className="flex h-full w-full max-w-[600px] flex-col bg-[#F9F9F7] shadow-2xl">
+          <div className="flex h-full w-full max-w-[600px] flex-col bg-[#FAF9F6] shadow-2xl">
             {/* Drawer Header */}
-            <div className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
+            <div className="flex items-center justify-between border-b border-[#E8E3DA] bg-white px-6 py-4">
               <div>
-                <p className="text-[11px] font-semibold tracking-[0.08em] text-[#0F766E] uppercase">
+                <p className="text-[11px] font-semibold tracking-[0.08em] text-[#D96343] uppercase">
                   {editing ? `Edit Profile · ${editing.code}` : 'New Target Profile'}
                 </p>
-                <h2 className="text-[18px] font-bold tracking-[-0.02em] text-slate-900">
+                <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[#1F1C18]">
                   {editing ? editing.name : 'Create Meta Ads Audience'}
                 </h2>
               </div>
@@ -754,7 +754,7 @@ export function TargetProfilesView({
                   <button
                     type="button"
                     onClick={() => void handleDuplicate(editing)}
-                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[12px] font-semibold text-slate-600 hover:bg-slate-50"
+                    className="rounded-lg border border-[#E8E3DA] bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#575046] hover:bg-[#FAF9F6]"
                   >
                     Duplicate
                   </button>
@@ -762,7 +762,7 @@ export function TargetProfilesView({
                 <button
                   type="button"
                   onClick={closeDrawer}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  className="rounded-lg p-1.5 text-[#9B9388] hover:bg-[#F4F2EC] hover:text-[#464038]"
                   aria-label="Close drawer"
                 >
                   <X className="h-5 w-5" />
@@ -780,18 +780,18 @@ export function TargetProfilesView({
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-[12px] font-semibold text-[#464038]">
                     Code
                   </label>
                   <input
                     type="text"
                     value={form.code}
                     onChange={(e) => setForm({ ...form, code: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] font-bold uppercase text-slate-900 focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
+                    className="w-full rounded-xl border border-[#E8E3DA] bg-white px-3 py-2 text-[13px] font-bold uppercase text-[#1F1C18] focus:border-[#D96343] focus:outline-none focus:ring-2 focus:ring-[#D96343]/15"
                   />
                 </div>
                 <div className="col-span-2">
-                  <label className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-[12px] font-semibold text-[#464038]">
                     Profile Name
                   </label>
                   <input
@@ -799,20 +799,20 @@ export function TargetProfilesView({
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="e.g., Dental Clinic Owners"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
+                    className="w-full rounded-xl border border-[#E8E3DA] bg-white px-3 py-2 text-[13px] text-[#1F1C18] focus:border-[#D96343] focus:outline-none focus:ring-2 focus:ring-[#D96343]/15"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-[12px] font-semibold text-[#464038]">
                     Target Role
                   </label>
                   <select
                     value={form.role_type}
                     onChange={(e) => setForm({ ...form, role_type: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-[13px] text-slate-900 focus:border-[#0F766E] focus:outline-none"
+                    className="w-full rounded-xl border border-[#E8E3DA] bg-white px-2.5 py-2 text-[13px] text-[#1F1C18] focus:border-[#D96343] focus:outline-none"
                   >
                     {ROLE_OPTIONS.map((r) => (
                       <option key={r} value={r}>
@@ -822,7 +822,7 @@ export function TargetProfilesView({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-[12px] font-semibold text-[#464038]">
                     Priority Tier
                   </label>
                   <select
@@ -830,7 +830,7 @@ export function TargetProfilesView({
                     onChange={(e) =>
                       setForm({ ...form, priority_tier: e.target.value as TargetPriorityTier })
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-[13px] text-slate-900 focus:border-[#0F766E] focus:outline-none"
+                    className="w-full rounded-xl border border-[#E8E3DA] bg-white px-2.5 py-2 text-[13px] text-[#1F1C18] focus:border-[#D96343] focus:outline-none"
                   >
                     <option value="primary">Primary</option>
                     <option value="secondary">Secondary</option>
@@ -839,7 +839,7 @@ export function TargetProfilesView({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-[12px] font-semibold text-[#464038]">
                     Status
                   </label>
                   <select
@@ -847,7 +847,7 @@ export function TargetProfilesView({
                     onChange={(e) =>
                       setForm({ ...form, status: e.target.value as TargetProfileStatus })
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-[13px] text-slate-900 focus:border-[#0F766E] focus:outline-none"
+                    className="w-full rounded-xl border border-[#E8E3DA] bg-white px-2.5 py-2 text-[13px] text-[#1F1C18] focus:border-[#D96343] focus:outline-none"
                   >
                     <option value="active">Active</option>
                     <option value="testing">Testing</option>
@@ -859,7 +859,7 @@ export function TargetProfilesView({
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-[12px] font-semibold text-[#464038]">
                     Age Min
                   </label>
                   <input
@@ -868,11 +868,11 @@ export function TargetProfilesView({
                     max={65}
                     value={form.age_min}
                     onChange={(e) => setForm({ ...form, age_min: Number(e.target.value) })}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] font-semibold text-slate-900 tabular-nums focus:border-[#0F766E] focus:outline-none"
+                    className="w-full rounded-xl border border-[#E8E3DA] bg-white px-3 py-2 text-[13px] font-semibold text-[#1F1C18] tabular-nums focus:border-[#D96343] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-[12px] font-semibold text-[#464038]">
                     Age Max
                   </label>
                   <input
@@ -881,17 +881,17 @@ export function TargetProfilesView({
                     max={65}
                     value={form.age_max}
                     onChange={(e) => setForm({ ...form, age_max: Number(e.target.value) })}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] font-semibold text-slate-900 tabular-nums focus:border-[#0F766E] focus:outline-none"
+                    className="w-full rounded-xl border border-[#E8E3DA] bg-white px-3 py-2 text-[13px] font-semibold text-[#1F1C18] tabular-nums focus:border-[#D96343] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-[12px] font-semibold text-[#464038]">
                     Gender
                   </label>
                   <select
                     value={form.gender}
                     onChange={(e) => setForm({ ...form, gender: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-[13px] text-slate-900 focus:border-[#0F766E] focus:outline-none"
+                    className="w-full rounded-xl border border-[#E8E3DA] bg-white px-2.5 py-2 text-[13px] text-[#1F1C18] focus:border-[#D96343] focus:outline-none"
                   >
                     {GENDER_OPTIONS.map((g) => (
                       <option key={g} value={g}>
@@ -931,7 +931,7 @@ export function TargetProfilesView({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-[12px] font-semibold text-[#464038]">
                     Placements
                   </label>
                   <input
@@ -939,11 +939,11 @@ export function TargetProfilesView({
                     value={form.placements}
                     onChange={(e) => setForm({ ...form, placements: e.target.value })}
                     placeholder="Instagram Reels, Instagram Stories"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#0F766E] focus:outline-none"
+                    className="w-full rounded-xl border border-[#E8E3DA] bg-white px-3 py-2 text-[13px] text-[#1F1C18] focus:border-[#D96343] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-[12px] font-semibold text-[#464038]">
                     Languages
                   </label>
                   <input
@@ -951,15 +951,15 @@ export function TargetProfilesView({
                     value={form.languages}
                     onChange={(e) => setForm({ ...form, languages: e.target.value })}
                     placeholder="English, Hindi, Hinglish"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#0F766E] focus:outline-none"
+                    className="w-full rounded-xl border border-[#E8E3DA] bg-white px-3 py-2 text-[13px] text-[#1F1C18] focus:border-[#D96343] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3">
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#E8E3DA] bg-white px-4 py-3">
                 <div>
-                  <p className="text-[13px] font-semibold text-slate-800">Advantage+ Audience</p>
-                  <p className="text-[11.5px] text-slate-500">
+                  <p className="text-[13px] font-semibold text-[#2E2A25]">Advantage+ Audience</p>
+                  <p className="text-[11.5px] text-[#6E675D]">
                     Keep OFF for India B2B so Meta respects your exact age &amp; interests.
                   </p>
                 </div>
@@ -967,12 +967,12 @@ export function TargetProfilesView({
                   type="checkbox"
                   checked={form.advantage_audience}
                   onChange={(e) => setForm({ ...form, advantage_audience: e.target.checked })}
-                  className="h-4 w-4 rounded accent-[#0F766E]"
+                  className="h-4 w-4 rounded accent-[#D96343]"
                 />
               </label>
 
               <div>
-                <label className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                <label className="mb-1.5 block text-[12px] font-semibold text-[#464038]">
                   Recommended CTA / Offer
                 </label>
                 <input
@@ -980,12 +980,12 @@ export function TargetProfilesView({
                   value={form.recommended_cta}
                   onChange={(e) => setForm({ ...form, recommended_cta: e.target.value })}
                   placeholder="Free 9-Zone Google Review Check (/free-gbp-report)"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#0F766E] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E8E3DA] bg-white px-3 py-2 text-[13px] text-[#1F1C18] focus:border-[#D96343] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                <label className="mb-1.5 block text-[12px] font-semibold text-[#464038]">
                   Messaging Angle
                 </label>
                 <textarea
@@ -993,7 +993,7 @@ export function TargetProfilesView({
                   value={form.messaging_angle}
                   onChange={(e) => setForm({ ...form, messaging_angle: e.target.value })}
                   placeholder="Core pain / hook for this target audience..."
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#0F766E] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E8E3DA] bg-white px-3 py-2 text-[13px] text-[#1F1C18] focus:border-[#D96343] focus:outline-none"
                 />
               </div>
 
@@ -1009,7 +1009,7 @@ export function TargetProfilesView({
               />
 
               <div>
-                <label className="mb-1.5 block text-[12px] font-semibold text-slate-700">
+                <label className="mb-1.5 block text-[12px] font-semibold text-[#464038]">
                   Notes
                 </label>
                 <textarea
@@ -1017,13 +1017,13 @@ export function TargetProfilesView({
                   value={form.notes}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })}
                   placeholder="Wave timing, exclusions, learnings from ad tests..."
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#0F766E] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E8E3DA] bg-white px-3 py-2 text-[13px] text-[#1F1C18] focus:border-[#D96343] focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-between border-t border-slate-200 bg-white px-6 py-4">
+            <div className="flex items-center justify-between border-t border-[#E8E3DA] bg-white px-6 py-4">
               <div>
                 {editing && (
                   <button
@@ -1045,7 +1045,7 @@ export function TargetProfilesView({
                 <button
                   type="button"
                   onClick={closeDrawer}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-50"
+                  className="rounded-xl border border-[#E8E3DA] bg-white px-4 py-2 text-[13px] font-semibold text-[#464038] hover:bg-[#FAF9F6]"
                 >
                   Cancel
                 </button>
@@ -1053,7 +1053,7 @@ export function TargetProfilesView({
                   type="button"
                   disabled={saving}
                   onClick={() => void handleSave()}
-                  className="rounded-xl bg-[#0F766E] px-5 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-[#0D9488] disabled:opacity-60"
+                  className="rounded-xl bg-[#D96343] px-5 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-[#C35032] disabled:opacity-60"
                 >
                   {saving ? 'Saving...' : editing ? 'Save Changes' : 'Create Profile'}
                 </button>

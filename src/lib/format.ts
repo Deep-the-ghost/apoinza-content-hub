@@ -14,10 +14,10 @@ export const STATUS_META: Record<
 > = {
   idea: {
     label: 'Idea',
-    bg: 'bg-slate-100',
-    text: 'text-slate-700',
+    bg: 'bg-[#F4F2EC]',
+    text: 'text-[#464038]',
     dot: 'bg-slate-400',
-    border: 'border-slate-200',
+    border: 'border-[#E8E3DA]',
   },
   scripting: {
     label: 'Scripting',
@@ -49,10 +49,10 @@ export const STATUS_META: Record<
   },
   published: {
     label: 'Published',
-    bg: 'bg-teal-50',
-    text: 'text-teal-800',
-    dot: 'bg-teal-600',
-    border: 'border-teal-200',
+    bg: 'bg-[#FDF0EB]',
+    text: 'text-[#B54325]',
+    dot: 'bg-[#D96343]',
+    border: 'border-[#F3D0C4]',
   },
   analyzing: {
     label: 'Analyzing',
@@ -87,15 +87,15 @@ export const NOTE_TYPE_META: Record<
 > = {
   note: {
     label: 'Note',
-    bg: 'bg-slate-50',
-    text: 'text-slate-700',
-    border: 'border-slate-200',
+    bg: 'bg-[#FAF9F6]',
+    text: 'text-[#464038]',
+    border: 'border-[#E8E3DA]',
   },
   idea: {
     label: 'Idea',
-    bg: 'bg-teal-50',
-    text: 'text-teal-800',
-    border: 'border-teal-200',
+    bg: 'bg-[#FDF0EB]',
+    text: 'text-[#B54325]',
+    border: 'border-[#F3D0C4]',
   },
   feedback: {
     label: 'Feedback',
@@ -268,10 +268,10 @@ export const OUTREACH_STATUS_META: Record<
 > = {
   not_contacted: {
     label: 'Not Contacted',
-    bg: 'bg-slate-100',
-    text: 'text-slate-700',
+    bg: 'bg-[#F4F2EC]',
+    text: 'text-[#464038]',
     dot: 'bg-slate-400',
-    border: 'border-slate-200',
+    border: 'border-[#E8E3DA]',
   },
   dm_sent: {
     label: 'DM Sent',
@@ -289,10 +289,10 @@ export const OUTREACH_STATUS_META: Record<
   },
   whatsapp_sent: {
     label: 'WhatsApp Sent',
-    bg: 'bg-teal-50',
-    text: 'text-teal-800',
-    dot: 'bg-teal-600',
-    border: 'border-teal-200',
+    bg: 'bg-[#FDF0EB]',
+    text: 'text-[#B54325]',
+    dot: 'bg-[#D96343]',
+    border: 'border-[#F3D0C4]',
   },
   replied: {
     label: 'Replied',
@@ -317,10 +317,10 @@ export const OUTREACH_STATUS_META: Record<
   },
   completed: {
     label: 'Completed',
-    bg: 'bg-teal-50',
-    text: 'text-teal-900',
-    dot: 'bg-teal-700',
-    border: 'border-teal-300',
+    bg: 'bg-[#FDF0EB]',
+    text: 'text-[#8F321A]',
+    dot: 'bg-[#C35032]',
+    border: 'border-[#E9BFB0]',
   },
   no_response: {
     label: 'No Response',
@@ -366,10 +366,10 @@ export const STRATEGY_CATEGORY_META: Record<
     label: 'Organic',
     shortLabel: 'Organic',
     prefix: 'ORG',
-    bg: 'bg-teal-50',
-    text: 'text-teal-800',
-    border: 'border-teal-200',
-    dot: 'bg-teal-600',
+    bg: 'bg-[#FDF0EB]',
+    text: 'text-[#B54325]',
+    border: 'border-[#F3D0C4]',
+    dot: 'bg-[#D96343]',
   },
   inorganic: {
     label: 'Inorganic',
@@ -429,10 +429,10 @@ export const STRATEGY_CATEGORY_META: Record<
     label: 'Experiments',
     shortLabel: 'Experiments',
     prefix: 'EXP',
-    bg: 'bg-slate-100',
-    text: 'text-slate-700',
+    bg: 'bg-[#F4F2EC]',
+    text: 'text-[#464038]',
     border: 'border-slate-300',
-    dot: 'bg-slate-500',
+    dot: 'bg-[#FAF9F6]0',
   },
 }
 
@@ -453,9 +453,9 @@ export const STRATEGY_STATUS_META: Record<
 > = {
   reference: {
     label: 'Reference',
-    bg: 'bg-slate-100',
-    text: 'text-slate-700',
-    border: 'border-slate-200',
+    bg: 'bg-[#F4F2EC]',
+    text: 'text-[#464038]',
+    border: 'border-[#E8E3DA]',
     dot: 'bg-slate-400',
   },
   planned: {
@@ -481,10 +481,10 @@ export const STRATEGY_STATUS_META: Record<
   },
   active: {
     label: 'Active',
-    bg: 'bg-teal-50',
-    text: 'text-teal-800',
-    border: 'border-teal-200',
-    dot: 'bg-teal-600',
+    bg: 'bg-[#FDF0EB]',
+    text: 'text-[#B54325]',
+    border: 'border-[#F3D0C4]',
+    dot: 'bg-[#D96343]',
   },
   paused: {
     label: 'Paused',
@@ -531,9 +531,9 @@ export const PRIORITY_META: Record<
   },
   low: {
     label: 'Low',
-    bg: 'bg-slate-100',
-    text: 'text-slate-600',
-    border: 'border-slate-200',
+    bg: 'bg-[#F4F2EC]',
+    text: 'text-[#575046]',
+    border: 'border-[#E8E3DA]',
     dot: 'bg-slate-400',
     rank: 2,
   },

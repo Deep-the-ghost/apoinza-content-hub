@@ -29,10 +29,10 @@ export function IdeaInboxView({
       {/* Simple 1-line Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-3">
-          <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[#0F172A]">
+          <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[#1F1C18]">
             Idea Inbox
           </h2>
-          <span className="text-[13.5px] text-slate-500 tabular-nums">
+          <span className="text-[13.5px] text-[#6E675D] tabular-nums">
             {inbox.length} waiting
           </span>
         </div>
@@ -40,7 +40,7 @@ export function IdeaInboxView({
         <button
           type="button"
           onClick={onOpenQuickIdea}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-teal-800"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#D96343] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#C35032]"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           New Idea
@@ -61,8 +61,8 @@ export function IdeaInboxView({
               <div key={idea.id} className="surface-card p-6">
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                   <div className="min-w-0 flex-1 space-y-1.5">
-                    <div className="flex items-center gap-2 text-[12px] text-slate-500">
-                      <span className="font-medium text-slate-700">
+                    <div className="flex items-center gap-2 text-[12px] text-[#6E675D]">
+                      <span className="font-medium text-[#464038]">
                         {idea.stream === 'organic' ? 'Organic' : 'Paid Ad'}
                       </span>
                       {idea.pillar && (
@@ -77,12 +77,12 @@ export function IdeaInboxView({
                       </span>
                     </div>
 
-                    <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-[#0F172A]">
+                    <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-[#1F1C18]">
                       {idea.title}
                     </h3>
 
                     {idea.thought && (
-                      <p className="max-w-2xl text-[13.5px] leading-relaxed text-slate-600">
+                      <p className="max-w-2xl text-[13.5px] leading-relaxed text-[#575046]">
                         {idea.thought}
                       </p>
                     )}
@@ -100,7 +100,7 @@ export function IdeaInboxView({
                               [idea.id]: e.target.value,
                             }))
                           }
-                          className="rounded-xl border border-slate-200 bg-[#F7F6F3] px-3 py-2 text-[13px] text-slate-700 outline-none focus:border-teal-600 focus:bg-white"
+                          className="rounded-xl border border-[#E8E3DA] bg-[#F4F2EC] px-3 py-2 text-[13px] text-[#464038] outline-none focus:border-[#D96343] focus:bg-white"
                         >
                           {series.map((s) => (
                             <option key={s.id} value={s.id}>
@@ -111,7 +111,7 @@ export function IdeaInboxView({
                         <button
                           type="button"
                           onClick={() => chosenSeries && onPromoteIdea(idea, chosenSeries)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-slate-800"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#1F1C18] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-slate-800"
                         >
                           Turn into Script
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -121,7 +121,7 @@ export function IdeaInboxView({
                       <button
                         type="button"
                         onClick={onNewSeries}
-                        className="rounded-xl bg-[#0F172A] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-slate-800"
+                        className="rounded-xl bg-[#1F1C18] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-slate-800"
                       >
                         Create a series first
                       </button>
@@ -130,7 +130,7 @@ export function IdeaInboxView({
                     <button
                       type="button"
                       onClick={() => onDeleteIdea(idea.id)}
-                      className="rounded-xl p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                      className="rounded-xl p-2 text-[#9B9388] transition hover:bg-rose-50 hover:text-rose-600"
                       title="Delete idea"
                       aria-label="Delete idea"
                     >
@@ -145,8 +145,8 @@ export function IdeaInboxView({
       ) : (
         <div className="surface-card px-6 py-16 text-center">
           <Lightbulb className="mx-auto h-7 w-7 text-slate-300" aria-hidden="true" />
-          <p className="mt-3 text-[15px] font-semibold text-[#0F172A]">Inbox is clear</p>
-          <p className="mx-auto mt-1 max-w-sm text-[13.5px] text-slate-500">
+          <p className="mt-3 text-[15px] font-semibold text-[#1F1C18]">Inbox is clear</p>
+          <p className="mx-auto mt-1 max-w-sm text-[13.5px] text-[#6E675D]">
             Drop a quick reel or ad idea here and turn it into a script later.
           </p>
         </div>
@@ -155,14 +155,14 @@ export function IdeaInboxView({
       {/* Quiet Promoted History */}
       {promoted.length > 0 && (
         <div className="pt-2">
-          <p className="mb-2.5 text-[11px] font-semibold tracking-[0.06em] text-slate-400 uppercase">
+          <p className="mb-2.5 text-[11px] font-semibold tracking-[0.06em] text-[#9B9388] uppercase">
             Moved to scripts ({promoted.length})
           </p>
           <div className="flex flex-wrap gap-2">
             {promoted.slice(0, 8).map((p) => (
               <span
                 key={p.id}
-                className="rounded-lg bg-white/80 px-3 py-1.5 text-[12.5px] text-slate-500 ring-1 ring-slate-900/[0.06]"
+                className="rounded-lg bg-white/80 px-3 py-1.5 text-[12.5px] text-[#6E675D] ring-1 ring-slate-900/[0.06]"
               >
                 {p.title}
               </span>

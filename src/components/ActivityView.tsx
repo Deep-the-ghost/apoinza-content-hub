@@ -44,10 +44,10 @@ export function ActivityView({
       {/* Simple 1-line Header & Filters */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-baseline gap-3">
-          <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[#0F172A]">
+          <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[#1F1C18]">
             Activity
           </h2>
-          <span className="text-[13.5px] text-slate-500 tabular-nums">
+          <span className="text-[13.5px] text-[#6E675D] tabular-nums">
             {filtered.length} updates
           </span>
         </div>
@@ -55,21 +55,21 @@ export function ActivityView({
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[200px] flex-1 sm:w-56 sm:flex-none">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9B9388]"
               aria-hidden="true"
             />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search updates…"
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-[13px] text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/12"
+              className="w-full rounded-xl border border-[#E8E3DA] bg-white py-2 pl-9 pr-3 text-[13px] text-[#1F1C18] placeholder:text-[#9B9388] outline-none focus:border-[#D96343] focus:ring-2 focus:ring-[#D96343]/15"
             />
           </div>
           <select
             value={actorFilter}
             aria-label="Filter by team member"
             onChange={(e) => setActorFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] font-medium text-slate-700 outline-none focus:border-teal-600"
+            className="rounded-xl border border-[#E8E3DA] bg-white px-3 py-2 text-[13px] font-medium text-[#464038] outline-none focus:border-[#D96343]"
           >
             <option value="all">Everyone</option>
             {profiles.map((p) => (
@@ -82,7 +82,7 @@ export function ActivityView({
             value={actionFilter}
             aria-label="Filter by action"
             onChange={(e) => setActionFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] font-medium text-slate-700 outline-none focus:border-teal-600"
+            className="rounded-xl border border-[#E8E3DA] bg-white px-3 py-2 text-[13px] font-medium text-[#464038] outline-none focus:border-[#D96343]"
           >
             <option value="all">All changes</option>
             <option value="created">Created</option>
@@ -113,16 +113,16 @@ export function ActivityView({
                       <Avatar profile={actor} name={log.actor_name} size="sm" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[13.5px] leading-snug text-slate-700">
-                        <span className="font-semibold text-[#0F172A]">{log.actor_name}</span>{' '}
-                        <span className="text-slate-500">{verb}</span>
+                      <p className="text-[13.5px] leading-snug text-[#464038]">
+                        <span className="font-semibold text-[#1F1C18]">{log.actor_name}</span>{' '}
+                        <span className="text-[#6E675D]">{verb}</span>
                         {log.entity_code && (
-                          <span className="ml-1.5 font-mono text-[12px] text-slate-400">
+                          <span className="ml-1.5 font-mono text-[12px] text-[#9B9388]">
                             {log.entity_code}
                           </span>
                         )}
                       </p>
-                      <p className="mt-0.5 text-[13px] leading-relaxed text-slate-500">
+                      <p className="mt-0.5 text-[13px] leading-relaxed text-[#6E675D]">
                         {log.summary}
                       </p>
                     </div>
@@ -130,7 +130,7 @@ export function ActivityView({
 
                   <div
                     title={formatDate(log.created_at)}
-                    className="shrink-0 pl-11 text-[12px] text-slate-400 tabular-nums sm:pl-0 sm:pt-0.5 sm:text-right"
+                    className="shrink-0 pl-11 text-[12px] text-[#9B9388] tabular-nums sm:pl-0 sm:pt-0.5 sm:text-right"
                   >
                     {formatRelativeTime(log.created_at)}
                   </div>
@@ -139,7 +139,7 @@ export function ActivityView({
             })}
           </ol>
         ) : (
-          <p className="py-16 text-center text-[13.5px] text-slate-400">
+          <p className="py-16 text-center text-[13.5px] text-[#9B9388]">
             No activity matches your filters yet.
           </p>
         )}
